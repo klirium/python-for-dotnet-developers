@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3776ab">
+<title>3. An Informal Introduction to Python — for C# / TypeScript developers</title>
+<style>
+  /* Look and feel modelled on docs.python.org (pydoctheme) */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    --mono: menlo, consolas, monospace;
+    --bg: #ffffff;
+    --fg: #222222;
+    --muted: #555555;
+    --link: #0072aa;
+    --link-visited: #6363bb;
+    --link-hover: #0095c4;
+    --bar-bg: #f8f8f8;
+    --bar-border: #cccccc;
+    --heading: #1a1a1a;
+    --rule: #cccccc;
+    --code-bg: #ecf0f3;
+    --pre-bg: #eeffcc;
+    --pre-border: #aacc99;
+    --th-bg: #ededed;
+    --tip-bg: #ddffdd;
+    --tip-border: green;
+    --note-bg: #eeeeee;
+    --note-border: #cccccc;
+    --warn-bg: #ffe4e4;
+    --warn-border: red;
+    --seealso-bg: #ffffcc;
+    --seealso-border: #dddd66;
+    --cs-bg: #f3eefc;
+    --cs-border: #8a63d2;
+    --kw: #007020;
+    --str: #4070a0;
+    --num: #208050;
+    --com: #408090;
+    --prompt: #c65d09;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #222222;
+      --fg: rgba(255,255,255,0.87);
+      --muted: #aaaaaa;
+      --link: #77aaff;
+      --link-visited: #b48ae0;
+      --link-hover: #99c4ff;
+      --bar-bg: #333333;
+      --bar-border: #444444;
+      --heading: #ffffff;
+      --rule: #555555;
+      --code-bg: #424242;
+      --pre-bg: #333333;
+      --pre-border: #555555;
+      --th-bg: #333333;
+      --tip-bg: #2a442a;
+      --tip-border: #4caf50;
+      --note-bg: #333333;
+      --note-border: #555555;
+      --warn-bg: #4a2a2a;
+      --warn-border: #e57373;
+      --seealso-bg: #3d3d24;
+      --seealso-border: #8a8a3a;
+      --cs-bg: #2f2840;
+      --cs-border: #a688e0;
+      --kw: #66d9a6;
+      --str: #8cb4ff;
+      --num: #9ad49a;
+      --com: #8aa8b0;
+      --prompt: #f0a060;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:visited { color: var(--link-visited); }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  .related {
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    padding: 6px 16px;
+    font-size: 0.9em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .related .sep { color: var(--muted); margin: 0 4px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 8px 24px 48px; }
+  h1, h2, h3 { color: var(--heading); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2em; margin: 0.6em 0 0.5em; }
+  h2 { font-size: 1.5em; margin: 1.8em 0 0.6em; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.2em; margin: 1.4em 0 0.4em; }
+  .headerlink { visibility: hidden; margin-left: 6px; font-size: 0.8em; }
+  h1:hover .headerlink, h2:hover .headerlink, h3:hover .headerlink { visibility: visible; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .highlight {
+    margin: 12px 0;
+    overflow-x: auto;
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 3px;
+  }
+  .highlight pre { margin: 0; padding: 8px 12px; font-family: var(--mono); font-size: 0.88em; line-height: 1.45; }
+  .highlight .lang { display: block; font-size: 0.75em; color: var(--muted); padding: 4px 12px 0; font-family: var(--sans); }
+  .highlight .k { color: var(--kw); font-weight: bold; }
+  .highlight .s { color: var(--str); }
+  .highlight .n { color: var(--num); }
+  .highlight .c { color: var(--com); font-style: italic; }
+  .highlight .gp { color: var(--prompt); font-weight: bold; }
+
+  .admonition { margin: 16px 0; padding: 2px 14px 6px; border: 1px solid var(--note-border); background: var(--note-bg); border-radius: 3px; }
+  .admonition-title { font-weight: bold; margin: 8px 0 4px; }
+  .admonition p, .admonition ul { margin: 6px 0; }
+  .admonition.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+  .admonition.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+  .admonition.seealso { background: var(--seealso-bg); border-color: var(--seealso-border); }
+  .admonition.compare { background: var(--cs-bg); border-color: var(--cs-border); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); font-weight: 600; }
+
+  details { margin: 10px 0 16px; border: 1px dashed var(--pre-border); border-radius: 3px; padding: 6px 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--link); }
+
+  .footer {
+    border-top: 1px solid var(--bar-border);
+    background: var(--bar-bg);
+    padding: 12px 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) { .body { padding: 8px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<div class="related">
+  <div>
+    <a href="https://docs.python.org/3/">Python 3 docs</a><span class="sep">»</span>
+    <a href="index.html">The Python Tutorial</a><span class="sep">»</span>
+    3. An Informal Introduction to Python
+  </div>
+  <div>
+    <a href="https://docs.python.org/3/tutorial/introduction.html">original</a>
+    <span class="sep">|</span>
+    <a href="02_using_the_python_interpreter.html">← previous</a>
+    <span class="sep">|</span>
+    <a href="index.html">contents</a>
+    <span class="sep">|</span>
+    <a href="04_more_control_flow_tools.html">next →</a>
+  </div>
+</div>
+
+<main class="body">
+
+<h1 id="top">3. An Informal Introduction to Python<a class="headerlink" href="#top">¶</a></h1>
+
+<p>This chapter uses the REPL as a calculator to show the three most basic types — <strong>numbers</strong>, <strong>strings</strong> and <strong>lists</strong> — and ends with a first small loop. The syntax looks familiar, but many details differ from C# and JavaScript. Those details are the focus here.</p>
+
+<p>Reminder from chapter 2: lines starting with <code>&gt;&gt;&gt;</code> or <code>...</code> are what you type; lines without a prompt are output. A <code>...</code> line on its own means "press Enter on an empty line" to finish a block.</p>
+
+<h3 id="comments">Comments<a class="headerlink" href="#comments">¶</a></h3>
+
+<p>A comment starts with <code>#</code> and runs to the end of the line. Python has <strong>no block comment</strong> like <code>/* ... */</code>. A <code>#</code> inside a string is just a character.</p>
+
+<div class="highlight"><pre><span class="c"># this is a comment</span>
+spam = <span class="n">1</span>  <span class="c"># and this one too</span>
+text = <span class="s">"# This is not a comment because it's inside quotes."</span>
+</pre></div>
+
+<p>You will also see triple-quoted strings (<code>"""..."""</code>) used like block comments. Technically they are string <em>expressions</em> that do nothing. At the start of a function or module they become a <strong>docstring</strong> (Python's XML doc comment, chapter 4). Elsewhere, prefer <code>#</code> on each line; your editor can do it for you.</p>
+
+<h2 id="calculator">3.1. Using Python as a Calculator<a class="headerlink" href="#calculator">¶</a></h2>
+
+<h3 id="numbers">3.1.1. Numbers<a class="headerlink" href="#numbers">¶</a></h3>
+
+<p><code>+</code>, <code>-</code>, <code>*</code> and parentheses work as you expect. The differences are in division, powers and the number types themselves.</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>2 + 2
+4
+<span class="gp">&gt;&gt;&gt; </span>(50 - 5*6) / 4
+5.0
+<span class="gp">&gt;&gt;&gt; </span>8 / 5        <span class="c"># / ALWAYS returns a float</span>
+1.6
+<span class="gp">&gt;&gt;&gt; </span>17 // 3      <span class="c"># floor division</span>
+5
+<span class="gp">&gt;&gt;&gt; </span>17 % 3       <span class="c"># remainder</span>
+2
+<span class="gp">&gt;&gt;&gt; </span>divmod(17, 3)  <span class="c"># both at once, as a tuple</span>
+(5, 2)
+<span class="gp">&gt;&gt;&gt; </span>5 ** 2       <span class="c"># power</span>
+25
+</pre></div>
+
+<h3 id="division">Division: three operators, not one<a class="headerlink" href="#division">¶</a></h3>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C#:</strong> <code>/</code> depends on the operand types: <code>17 / 3 == 5</code> for ints, <code>17.0 / 3 == 5.666…</code> for doubles.</p>
+  <p><strong>JS/TS:</strong> there is only one number type, so <code>17 / 3</code> is always <code>5.666…</code>.</p>
+  <p><strong>Python:</strong> the operator decides, not the types. <code>/</code> is "true division" and always gives a <code>float</code> (<code>6 / 3 == 2.0</code>). <code>//</code> is <em>floor</em> division and gives an <code>int</code> for two ints.</p>
+  <p><strong>Important difference:</strong> <code>//</code> rounds toward <strong>minus infinity</strong>, while C# integer division truncates toward zero. And <code>%</code> takes the sign of the <em>divisor</em>, while C# and JS <code>%</code> takes the sign of the dividend:</p>
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Expression</th><th>Python</th><th>C#</th><th>JS</th></tr>
+  <tr><td><code>-17 / 3</code></td><td><code>-5.666…</code></td><td><code>-5</code> (ints)</td><td><code>-5.666…</code></td></tr>
+  <tr><td><code>-17 // 3</code></td><td><code>-6</code></td><td>—</td><td><code>Math.floor(-17/3) = -6</code></td></tr>
+  <tr><td><code>-17 % 3</code></td><td><code>1</code></td><td><code>-2</code></td><td><code>-2</code></td></tr>
+</table>
+</div>
+
+<p>Python's rule keeps <code>(a // b) * b + a % b == a</code> always true. It is also handy: <code>i % n</code> is never negative for positive <code>n</code>, so it is safe for "wrap-around" indexes. Use <code>math.fmod</code> or <code>int(a / b)</code> if you need the C behavior.</p>
+
+<p><strong>Pattern: Converting units with divmod.</strong></p>
+
+<div class="highlight"><span class="lang">Seconds to h:mm:ss</span><pre><span class="gp">&gt;&gt;&gt; </span>total = <span class="n">7384</span>
+<span class="gp">&gt;&gt;&gt; </span>minutes, seconds = divmod(total, <span class="n">60</span>)
+<span class="gp">&gt;&gt;&gt; </span>hours, minutes = divmod(minutes, <span class="n">60</span>)
+<span class="gp">&gt;&gt;&gt; </span><span class="s">f"{hours}:{minutes:02}:{seconds:02}"</span>
+'2:03:04'
+</pre></div>
+
+<p><code>divmod(a, b)</code> returns <code>(a // b, a % b)</code>. Together with tuple unpacking, it replaces the usual pair of C# lines <code>var m = t / 60; var s = t % 60;</code>. The format spec <code>:02</code> pads with zeros to width 2.</p>
+
+<h3 id="power">The <code>**</code> operator<a class="headerlink" href="#power">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>-3 ** 2       <span class="c"># ** binds tighter than unary minus: -(3**2)</span>
+-9
+<span class="gp">&gt;&gt;&gt; </span>(-3) ** 2
+9
+<span class="gp">&gt;&gt;&gt; </span>2 ** 3 ** 2   <span class="c"># right-to-left: 2 ** (3 ** 2)</span>
+512
+<span class="gp">&gt;&gt;&gt; </span>2 ** -1       <span class="c"># negative exponent gives a float</span>
+0.5
+</pre></div>
+
+<p>C# has no power operator (you call <code>Math.Pow</code>, which returns a <code>double</code>). JS has <code>**</code> but makes <code>-3 ** 2</code> a syntax error to avoid exactly this confusion.</p>
+
+<h3 id="number-types">The number types<a class="headerlink" href="#number-types">¶</a></h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Python type</th><th>What it is</th><th>Closest C# / TS</th></tr>
+  <tr><td><code>int</code></td><td>Integer of <strong>unlimited</strong> size. Never overflows.</td><td><code>BigInteger</code> (but it is the normal int) / <code>bigint</code></td></tr>
+  <tr><td><code>float</code></td><td>64-bit IEEE-754 double. Same as C# <code>double</code> and JS <code>number</code>.</td><td><code>double</code> / <code>number</code></td></tr>
+  <tr><td><code>complex</code></td><td>Built in: <code>3+5j</code> (engineers' <code>j</code>, not <code>i</code>)</td><td><code>System.Numerics.Complex</code></td></tr>
+  <tr><td><code>bool</code></td><td><code>True</code> / <code>False</code> (capitalized). A <strong>subclass of <code>int</code></strong>.</td><td><code>bool</code> / <code>boolean</code></td></tr>
+  <tr><td><code>decimal.Decimal</code></td><td>Exact decimal arithmetic, in the standard library (needs an import)</td><td><code>decimal</code> (a keyword in C#)</td></tr>
+  <tr><td><code>fractions.Fraction</code></td><td>Exact rational numbers</td><td>—</td></tr>
+</table>
+</div>
+
+<p>There are no <code>byte</code>/<code>short</code>/<code>long</code>/<code>uint</code> variants and no <code>f</code>/<code>m</code>/<code>L</code> suffixes. One <code>int</code> type covers everything. Mixed arithmetic converts the <code>int</code> to <code>float</code>: <code>4 * 3.75 - 1 == 14.0</code>.</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>2 ** 100
+1267650600228229401496703205376
+<span class="gp">&gt;&gt;&gt; </span>0.1 + 0.2                     <span class="c"># same IEEE-754 issue as C# and JS</span>
+0.30000000000000004
+<span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> decimal <span class="k">import</span> Decimal
+<span class="gp">&gt;&gt;&gt; </span>Decimal(<span class="s">"0.1"</span>) + Decimal(<span class="s">"0.2"</span>)   <span class="c"># for money: build from STRINGS</span>
+Decimal('0.3')
+<span class="gp">&gt;&gt;&gt; </span>1_000_000, 0xff, 0b1010, 0o17     <span class="c"># underscores, hex, binary, octal</span>
+(1000000, 255, 10, 15)
+<span class="gp">&gt;&gt;&gt; </span>True + True                   <span class="c"># bool is an int: True == 1</span>
+2
+</pre></div>
+
+<p>Note <code>Decimal("0.1")</code>, not <code>Decimal(0.1)</code>: the float <code>0.1</code> is already inexact before <code>Decimal</code> sees it. In C#, <code>0.1m</code> is a literal, so the problem does not exist.</p>
+
+<h3 id="conversion">Converting and rounding<a class="headerlink" href="#conversion">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>int(<span class="s">"42"</span>) + 1, float(<span class="s">"3.5"</span>)     <span class="c"># parse strings: like int.Parse / double.Parse</span>
+(43, 3.5)
+<span class="gp">&gt;&gt;&gt; </span>int(3.9), int(-3.9)           <span class="c"># int() truncates toward zero</span>
+(3, -3)
+<span class="gp">&gt;&gt;&gt; </span>round(2.5), round(3.5)        <span class="c"># "banker's rounding": half to even</span>
+(2, 4)
+<span class="gp">&gt;&gt;&gt; </span>round(2.675, 2)               <span class="c"># 2.675 is really 2.67499999… as a double</span>
+2.67
+</pre></div>
+
+<p><code>round()</code> rounds half to even, like C# <code>Math.Round</code> by default, but unlike JS <code>Math.round(2.5) === 3</code>. A bad string like <code>int("4x")</code> raises <code>ValueError</code>; there is no <code>TryParse</code> — you catch the exception (chapter 8).</p>
+
+<p><strong>Trap: int() and float() are strict, but differently.</strong></p>
+
+<div class="highlight"><span class="lang">What the parsers accept</span><pre><span class="gp">&gt;&gt;&gt; </span>int(<span class="s">" 42\n"</span>)           <span class="c"># surrounding whitespace is fine</span>
+42
+<span class="gp">&gt;&gt;&gt; </span>int(<span class="s">"1_000"</span>)           <span class="c"># underscores, like in literals</span>
+1000
+<span class="gp">&gt;&gt;&gt; </span>int(<span class="s">"3.5"</span>)
+Traceback (most recent call last):
+  ...
+ValueError: invalid literal for int() with base 10: '3.5'
+<span class="gp">&gt;&gt;&gt; </span>int(float(<span class="s">"3.5"</span>))      <span class="c"># parse as float, then truncate</span>
+3
+<span class="gp">&gt;&gt;&gt; </span>float(<span class="s">"1e3"</span>), float(<span class="s">"nan"</span>), float(<span class="s">"-inf"</span>)
+(1000.0, nan, -inf)
+<span class="gp">&gt;&gt;&gt; </span>int(<span class="s">"ff"</span>, <span class="n">16</span>), int(<span class="s">"0b101"</span>, <span class="n">0</span>)   <span class="c"># a base, or 0 = "read the prefix"</span>
+(255, 5)
+</pre></div>
+
+<p>Note that <code>float("nan")</code> succeeds, so "it parsed as a float" does not mean "it is a usable number". Parsing never uses the user's locale: <code>float("3,5")</code> is a <code>ValueError</code>, unlike C# <code>double.Parse</code> on a German machine.</p>
+
+<h3 id="no-increment">There is no <code>++</code><a class="headerlink" href="#no-increment">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>x = 5
+<span class="gp">&gt;&gt;&gt; </span>x++
+SyntaxError: invalid syntax
+<span class="gp">&gt;&gt;&gt; </span>++x       <span class="c"># valid! it means +(+x), so nothing changes</span>
+5
+<span class="gp">&gt;&gt;&gt; </span>x += 1    <span class="c"># the Python way</span>
+<span class="gp">&gt;&gt;&gt; </span>x
+6
+</pre></div>
+
+<p>Python has no <code>++</code>/<code>--</code> operators. <code>x++</code> is an error, but <code>++x</code> is silently accepted and does nothing. Also, assignment (<code>x = 1</code>, <code>x += 1</code>) is a <strong>statement</strong>, not an expression, so you cannot write <code>f(x = 1)</code> the C# way. (The "walrus" operator <code>:=</code> is the exception; chapter 5.)</p>
+
+<h3 id="names-assign">Variables, <code>NameError</code> and <code>_</code><a class="headerlink" href="#names-assign">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>width = 20
+<span class="gp">&gt;&gt;&gt; </span>height = 5 * 9
+<span class="gp">&gt;&gt;&gt; </span>width * height
+900
+<span class="gp">&gt;&gt;&gt; </span>n
+Traceback (most recent call last):
+  File "&lt;stdin&gt;", line 1, in &lt;module&gt;
+NameError: name 'n' is not defined
+</pre></div>
+
+<p>A name exists only after something is assigned to it. Using an unknown name is a <strong>run-time</strong> <code>NameError</code>, not a compile error — the same "late check" from chapter 1.</p>
+
+<p>In the REPL, <code>_</code> holds the last printed value (<code>price * tax</code>, then <code>price + _</code>). Do not assign to <code>_</code> yourself in the REPL: you would create a normal variable that hides the automatic one. In scripts, <code>_</code> has no magic; by <strong>convention</strong> it means "a value I don't use", as in <code>for _ in range(3):</code>.</p>
+
+<h3 id="text">3.1.2. Text<a class="headerlink" href="#text">¶</a></h3>
+
+<p>Text has type <code>str</code>. Single and double quotes mean <strong>exactly the same</strong> thing (unlike C#, where <code>'a'</code> is a <code>char</code>). Pick the one that avoids escaping:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="s">'spam eggs'</span>
+'spam eggs'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'doesn\'t'</span>       <span class="c"># escape with backslash...</span>
+"doesn't"
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"doesn't"</span>        <span class="c"># ...or use the other quote</span>
+"doesn't"
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'"Yes," they said.'</span>
+'"Yes," they said.'
+</pre></div>
+
+<p><strong>Convention:</strong> most projects use double quotes, because the standard formatters (ruff format, Black) convert to them. Escape sequences like <code>\n</code> and <code>\t</code> work the same inside both kinds of quotes.</p>
+
+<h3 id="what-is-str">What a <code>str</code> really is<a class="headerlink" href="#what-is-str">¶</a></h3>
+
+<ul>
+  <li>An <strong>immutable sequence of Unicode code points</strong>. Once created, it never changes.</li>
+  <li>There is <strong>no <code>char</code> type</strong>. <code>"Python"[0]</code> is the string <code>'P'</code>, of length 1.</li>
+  <li>It is <strong>not UTF-16</strong>. C# <code>string</code> and JS strings are sequences of UTF-16 code units, so an emoji counts as 2. In Python it counts as 1:</li>
+</ul>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>len(<span class="s">"😀"</span>)          <span class="c"># C#: "😀".Length == 2,  JS: "😀".length === 2</span>
+1
+<span class="gp">&gt;&gt;&gt; </span>len(<span class="s">"e\u0301"</span>)     <span class="c"># "é" built from e + combining accent: still 2 code points</span>
+2
+</pre></div>
+
+<p>So Python never splits an emoji in half with an index, but "user-visible characters" (grapheme clusters) can still be more than one code point. How CPython stores strings in memory (it picks 1, 2 or 4 bytes per character for each string) is an implementation detail; the language only promises code points.</p>
+
+<h3 id="repr">REPL output vs <code>print()</code>: <code>repr</code> and <code>str</code><a class="headerlink" href="#repr">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>s = <span class="s">'First line.\nSecond line.'</span>
+<span class="gp">&gt;&gt;&gt; </span>s            <span class="c"># REPL shows repr(s): a code-like form, with quotes and escapes</span>
+'First line.\nSecond line.'
+<span class="gp">&gt;&gt;&gt; </span>print(s)     <span class="c"># print shows str(s): the human-readable text</span>
+First line.
+Second line.
+</pre></div>
+
+<p>Every object has <strong>two</strong> text forms. <code>repr(x)</code> is for developers — unambiguous, often valid code you could paste back. <code>str(x)</code> is for users. The REPL echoes with <code>repr</code>; <code>print</code> uses <code>str</code>. This is like C# having both <code>ToString()</code> and the debugger display — you will define both for your own classes (<code>__repr__</code> and <code>__str__</code>, chapter 9).</p>
+
+<h3 id="raw">Raw strings<a class="headerlink" href="#raw">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>print(<span class="s">'C:\this\name'</span>)    <span class="c"># \t is a tab, \n is a newline</span>
+C:      his
+ame
+<span class="gp">&gt;&gt;&gt; </span>print(<span class="s">r'C:\this\name'</span>)   <span class="c"># r"..." = raw: backslash is just a backslash</span>
+C:\this\name
+</pre></div>
+
+<p>Raw strings are like C# verbatim strings <code>@"C:\temp"</code> and JS <code>String.raw</code>. Use them for <strong>regular expressions</strong> (<code>r"\d+"</code>) and Windows paths. One quirk: a raw string cannot end in a single backslash (<code>r"C:\"</code> is a syntax error).</p>
+
+<div class="admonition warning">
+  <p class="admonition-title">Warning</p>
+  <p>An unknown escape like <code>"\d"</code> is kept as-is today, but since Python 3.12 it produces a <code>SyntaxWarning: "\d" is an invalid escape sequence</code>, and it will become an error in a future version. Write regex patterns as raw strings: <code>r"\d+"</code>. For file paths, use <code>pathlib.Path</code> with forward slashes — it works on Windows too.</p>
+</div>
+
+<h3 id="multiline">Multi-line strings<a class="headerlink" href="#multiline">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>print(<span class="s">"""\
+<span class="gp">... </span>Usage: thingy [OPTIONS]
+<span class="gp">... </span>     -h            Display this usage message
+<span class="gp">... </span>"""</span>)
+Usage: thingy [OPTIONS]
+     -h            Display this usage message
+</pre></div>
+
+<p>Triple quotes (<code>"""</code> or <code>'''</code>) allow newlines inside the string, like C# raw string literals <code>"""..."""</code> (C# 11) or JS template literals. The <code>\</code> right after the opening quotes stops the first newline from being included. Unlike C# raw strings, Python does <strong>not</strong> remove the leading indentation; use <code>textwrap.dedent()</code> when you need that.</p>
+
+<h3 id="concat">Joining and repeating<a class="headerlink" href="#concat">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>3 * <span class="s">'un'</span> + <span class="s">'ium'</span>       <span class="c"># * repeats a string</span>
+'unununium'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'Py'</span> <span class="s">'thon'</span>            <span class="c"># two LITERALS side by side are joined at compile time</span>
+'Python'
+<span class="gp">&gt;&gt;&gt; </span>text = (<span class="s">'Put several strings within parentheses '</span>
+<span class="gp">... </span>        <span class="s">'to have them joined together.'</span>)
+<span class="gp">&gt;&gt;&gt; </span>prefix = <span class="s">'Py'</span>
+<span class="gp">&gt;&gt;&gt; </span>prefix <span class="s">'thon'</span>           <span class="c"># does not work with variables</span>
+SyntaxError: invalid syntax
+<span class="gp">&gt;&gt;&gt; </span>prefix + <span class="s">'thon'</span>
+'Python'
+</pre></div>
+
+<p>Implicit joining is the usual way to split a long string over lines (inside parentheses, a line break is allowed anywhere). But it hides a classic bug. <strong>Predict:</strong></p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>colors = [<span class="s">"red"</span>, <span class="s">"green"</span> <span class="s">"blue"</span>]
+<span class="gp">&gt;&gt;&gt; </span>len(colors)
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+  <p><code>2</code>. The missing comma joins the two literals: <code>['red', 'greenblue']</code>. No error, no warning from Python itself. Linters (ruff) flag implicit concatenation on one line for this reason.</p>
+</details>
+
+<p><code>+</code> only joins <code>str</code> with <code>str</code>. <code>"Age: " + 30</code> is a <code>TypeError</code> — no automatic conversion like in C# and JS. Use <code>str(30)</code>, or better, an f-string.</p>
+
+<h3 id="fstrings">f-strings: the modern way to build text<a class="headerlink" href="#fstrings">¶</a></h3>
+
+<p>The tutorial only links to f-strings here, but you will use them constantly, so here is the minimum. Put <code>f</code> before the quote, and expressions in <code>{}</code>:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>name, price = <span class="s">"Ann"</span>, 3.14159
+<span class="gp">&gt;&gt;&gt; </span>f<span class="s">"Hi {name}, total {price:.2f}"</span>    <span class="c"># :.2f = format spec, like C# {price:F2}</span>
+'Hi Ann, total 3.14'
+<span class="gp">&gt;&gt;&gt; </span>f<span class="s">"{1000000:,}"</span>                    <span class="c"># thousands separator</span>
+'1,000,000'
+<span class="gp">&gt;&gt;&gt; </span>f<span class="s">"{name!r}"</span>                       <span class="c"># !r = use repr()</span>
+"'Ann'"
+<span class="gp">&gt;&gt;&gt; </span>f<span class="s">"{price=}"</span>                       <span class="c"># = prints name and value: great for debugging (3.8+)</span>
+'price=3.14159'
+</pre></div>
+
+<p>These are C# interpolated strings <code>$"Hi {name}"</code> and JS template literals <code>`Hi ${name}`</code>. You will still meet older styles in existing code: <code>"Hi {}".format(name)</code> and <code>"Hi %s" % name</code>. Recognise them, but write f-strings. Chapter 7 covers formatting fully. (Python 3.14 also added <strong>t-strings</strong>, <code>t"..."</code>, which build a template object instead of a string — for safe SQL/HTML libraries. You can ignore them for now.)</p>
+
+<h3 id="indexing">Indexing and slicing<a class="headerlink" href="#indexing">¶</a></h3>
+
+<p>Strings (and lists, and every other <strong>sequence</strong>) can be indexed from 0. <strong>Negative indexes count from the end.</strong></p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>word = <span class="s">'Python'</span>
+<span class="gp">&gt;&gt;&gt; </span>word[0], word[5]
+('P', 'n')
+<span class="gp">&gt;&gt;&gt; </span>word[-1], word[-2]     <span class="c"># last, second-last</span>
+('n', 'o')
+</pre></div>
+
+<p>A <strong>slice</strong> <code>s[start:stop]</code> takes items from <code>start</code> (included) to <code>stop</code> (excluded). Either side can be left out:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>word[0:2], word[2:5]
+('Py', 'tho')
+<span class="gp">&gt;&gt;&gt; </span>word[:2], word[4:], word[-2:]
+('Py', 'on', 'on')
+<span class="gp">&gt;&gt;&gt; </span>word[1:-1]             <span class="c"># drop first and last</span>
+'ytho'
+<span class="gp">&gt;&gt;&gt; </span>word[::2]              <span class="c"># third part = step: every 2nd item</span>
+'Pto'
+<span class="gp">&gt;&gt;&gt; </span>word[::-1]             <span class="c"># negative step: reversed copy</span>
+'nohtyP'
+</pre></div>
+
+<p>Think of the indexes as pointing <strong>between</strong> characters:</p>
+
+<div class="highlight"><pre> +---+---+---+---+---+---+
+ | P | y | t | h | o | n |
+ +---+---+---+---+---+---+
+ 0   1   2   3   4   5   6
+-6  -5  -4  -3  -2  -1
+</pre></div>
+
+<p>Because the end is excluded, <code>s[:i] + s[i:] == s</code> always, and <code>len(s[i:j]) == j - i</code>.</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# 8+ ranges:</strong> <code>word[0..2]</code>, <code>word[^1]</code>, <code>word[^2..]</code> — very close to Python <code>word[0:2]</code>, <code>word[-1]</code>, <code>word[-2:]</code>. Note C# uses <code>^1</code> for "last" where Python uses <code>-1</code>.</p>
+  <p><strong>JS:</strong> <code>word.slice(0, 2)</code>, <code>word.at(-1)</code>. But <code>word[-1]</code> in JS is <code>undefined</code>.</p>
+  <p><strong>Important difference:</strong> slices are <strong>forgiving</strong>; a single index is not. <code>word[42]</code> raises <code>IndexError</code>, but <code>word[4:42]</code> is <code>'on'</code> and <code>word[42:]</code> is <code>''</code>. C# throws <code>ArgumentOutOfRangeException</code> for an out-of-range range.</p>
+</div>
+
+<h3 id="immutable">Strings are immutable<a class="headerlink" href="#immutable">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>word[0] = <span class="s">'J'</span>
+TypeError: 'str' object does not support item assignment
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'J'</span> + word[1:]          <span class="c"># make a new string instead</span>
+'Jython'
+<span class="gp">&gt;&gt;&gt; </span>len(<span class="s">'supercalifragilisticexpialidocious'</span>)
+34
+</pre></div>
+
+<p>Same as C# and JS strings. Note that length is a <strong>function</strong>, <code>len(s)</code>, not a property <code>s.Length</code>. <code>len()</code> works on every collection — this is a Python design choice: common operations are built-in functions that call a special method on the object (<code>len(x)</code> calls <code>x.__len__()</code>). You will see this pattern again and again.</p>
+
+<p>To build a big string from many parts, collect them in a list and use <code>"".join(parts)</code> — the Python version of <code>StringBuilder</code> / <code>string.Join</code>.</p>
+
+<h3 id="str-methods">Everyday string methods<a class="headerlink" href="#str-methods">¶</a></h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Python</th><th>Result</th><th>C#</th></tr>
+  <tr><td><code>"spam" in "spam eggs"</code></td><td><code>True</code></td><td><code>.Contains("spam")</code></td></tr>
+  <tr><td><code>"  hi  ".strip()</code></td><td><code>'hi'</code></td><td><code>.Trim()</code></td></tr>
+  <tr><td><code>"a,b,,c".split(",")</code></td><td><code>['a', 'b', '', 'c']</code></td><td><code>.Split(',')</code></td></tr>
+  <tr><td><code>"a b  c".split()</code></td><td><code>['a', 'b', 'c']</code> (any whitespace, no empties)</td><td><code>.Split((char[]?)null, RemoveEmptyEntries)</code></td></tr>
+  <tr><td><code>", ".join(["a", "b"])</code></td><td><code>'a, b'</code></td><td><code>string.Join(", ", list)</code></td></tr>
+  <tr><td><code>"hello".upper()</code>, <code>.lower()</code></td><td><code>'HELLO'</code></td><td><code>.ToUpper()</code></td></tr>
+  <tr><td><code>"hello".replace("l", "L")</code></td><td><code>'heLLo'</code> (all matches)</td><td><code>.Replace()</code></td></tr>
+  <tr><td><code>"hello".startswith("he")</code></td><td><code>True</code></td><td><code>.StartsWith()</code></td></tr>
+  <tr><td><code>"hello".find("z")</code></td><td><code>-1</code> (<code>.index()</code> raises instead)</td><td><code>.IndexOf()</code></td></tr>
+</table>
+</div>
+
+<p>Note that <code>join</code> is a method of the <em>separator</em>, not of the list. It looks backwards at first, but it means <code>join</code> works with any iterable of strings, not only lists.</p>
+
+<p><strong>Trap: strip() removes characters, not a prefix.</strong></p>
+
+<div class="highlight"><span class="lang">The argument of strip / lstrip / rstrip is a SET of characters</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="s">"report.txt"</span>.rstrip(<span class="s">".txt"</span>)      <span class="c"># removes any of '.', 't', 'x' from the right</span>
+'repor'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"report.txt"</span>.removesuffix(<span class="s">".txt"</span>)   <span class="c"># Python 3.9+: removes the exact suffix once</span>
+'report'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"https://x.org"</span>.lstrip(<span class="s">"https://"</span>)
+'x.org'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"https://spam.org"</span>.lstrip(<span class="s">"https://"</span>)   <span class="c"># 's' and 'p' are in the set, so "sp" goes too</span>
+'am.org'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"https://spam.org"</span>.removeprefix(<span class="s">"https://"</span>)
+'spam.org'
+</pre></div>
+
+<p>C# <code>TrimEnd(".txt".ToCharArray())</code> has the same behavior, but nobody writes it by accident. In Python, <code>rstrip(".txt")</code> <em>looks</em> like "remove the suffix", so it is a common bug. Use <code>removeprefix</code> / <code>removesuffix</code> for prefixes and suffixes. For file extensions, <code>pathlib.Path("report.txt").stem</code> is even better (chapter 7).</p>
+
+<p><strong>Trap: Splitting an empty string.</strong></p>
+
+<div class="highlight"><span class="lang">split(sep) and split() differ on empty input</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="s">""</span>.split(<span class="s">","</span>)          <span class="c"># with a separator: always at least one item</span>
+['']
+<span class="gp">&gt;&gt;&gt; </span><span class="s">""</span>.split()             <span class="c"># no argument: whitespace mode drops empty parts</span>
+[]
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"a,,b"</span>.split(<span class="s">","</span>)
+['a', '', 'b']
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"a  b"</span>.split(<span class="s">" "</span>)      <span class="c"># one space is a real separator</span>
+['a', '', 'b']
+</pre></div>
+
+<p>So <code>len(line.split(","))</code> is <code>1</code> for an empty line, not <code>0</code>. To skip empty fields, filter them: <code>[p for p in s.split(",") if p]</code>. For real CSV data with quotes and commas inside fields, use the <code>csv</code> module, not <code>split</code>.</p>
+
+<p><strong>Pattern: Splitting into two parts with partition.</strong></p>
+
+<div class="highlight"><span class="lang">key=value parsing</span><pre><span class="gp">&gt;&gt;&gt; </span>key, sep, value = <span class="s">"timeout=30=s"</span>.partition(<span class="s">"="</span>)    <span class="c"># split at the FIRST '='</span>
+<span class="gp">&gt;&gt;&gt; </span>key, value
+('timeout', '30=s')
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"no-equals"</span>.partition(<span class="s">"="</span>)                       <span class="c"># never fails: sep is '' if missing</span>
+('no-equals', '', '')
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"a.b.c"</span>.rpartition(<span class="s">"."</span>)                          <span class="c"># split at the LAST one</span>
+('a.b', '.', 'c')
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"a=b=c"</span>.split(<span class="s">"="</span>, <span class="n">1</span>)                            <span class="c"># maxsplit: same idea, returns a list</span>
+['a', 'b=c']
+</pre></div>
+
+<p><code>partition</code> always returns a 3-tuple, so unpacking it never raises, and <code>if sep:</code> tells you whether the separator was found. That is safer than <code>k, v = s.split("=")</code>, which raises <code>ValueError</code> when there is no <code>=</code> or more than one.</p>
+
+<p><strong>Pattern: Building a string from parts.</strong></p>
+
+<div class="highlight"><span class="lang">join takes any iterable of strings</span><pre><span class="gp">&gt;&gt;&gt; </span>nums = [<span class="n">3</span>, <span class="n">1</span>, <span class="n">2</span>]
+<span class="gp">&gt;&gt;&gt; </span><span class="s">", "</span>.join(nums)
+Traceback (most recent call last):
+  ...
+TypeError: sequence item 0: expected str instance, int found
+<span class="gp">&gt;&gt;&gt; </span><span class="s">", "</span>.join(str(n) <span class="k">for</span> n <span class="k">in</span> nums)     <span class="c"># convert first; a generator works too</span>
+'3, 1, 2'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"\n"</span>.join(<span class="s">f"{i}. {name}"</span> <span class="k">for</span> i, name <span class="k">in</span> enumerate([<span class="s">"ham"</span>, <span class="s">"eggs"</span>], <span class="n">1</span>))
+'1. ham\n2. eggs'
+</pre></div>
+
+<p><code>join</code> does not call <code>str()</code> for you, unlike C# <code>string.Join</code> and JS <code>Array.join</code>. Convert the items first. The <code>(str(n) for n in nums)</code> part is a <strong>generator expression</strong>, a lazy list comprehension (chapter 5). When it is the only argument, it needs no extra parentheses.</p>
+
+<p><strong>Pattern: Case-insensitive comparison.</strong></p>
+
+<div class="highlight"><span class="lang">lower() is not enough for all languages</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="s">"Straße"</span>.lower() == <span class="s">"STRASSE"</span>.lower()
+False
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"Straße"</span>.casefold() == <span class="s">"STRASSE"</span>.casefold()
+True
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"ß"</span>.upper()            <span class="c"># case mapping can change the length</span>
+'SS'
+</pre></div>
+
+<p><code>casefold()</code> is a stronger <code>lower()</code> made for comparing text. It is the Python version of C# <code>string.Equals(a, b, StringComparison.OrdinalIgnoreCase)</code>. Python has no culture-specific string comparison built in; use the <code>locale</code> module, or the third-party <strong>PyICU</strong> package, when you need it.</p>
+
+<h3 id="lists">3.1.3. Lists<a class="headerlink" href="#lists">¶</a></h3>
+
+<p>A <code>list</code> is an ordered, <strong>mutable</strong>, growable array, written with square brackets. It supports the same indexing and slicing as strings:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>squares = [1, 4, 9, 16, 25]
+<span class="gp">&gt;&gt;&gt; </span>squares[0], squares[-1]
+(1, 25)
+<span class="gp">&gt;&gt;&gt; </span>squares[-3:]                     <span class="c"># a slice is a NEW list</span>
+[9, 16, 25]
+<span class="gp">&gt;&gt;&gt; </span>squares + [36, 49]               <span class="c"># + makes a new list</span>
+[1, 4, 9, 16, 25, 36, 49]
+<span class="gp">&gt;&gt;&gt; </span>cubes = [1, 8, 27, 65, 125]
+<span class="gp">&gt;&gt;&gt; </span>cubes[3] = 64                    <span class="c"># lists can be changed in place</span>
+<span class="gp">&gt;&gt;&gt; </span>cubes.append(216)                <span class="c"># add at the end, like List&lt;T&gt;.Add</span>
+<span class="gp">&gt;&gt;&gt; </span>cubes
+[1, 8, 27, 64, 125, 216]
+<span class="gp">&gt;&gt;&gt; </span>len(cubes), 64 <span class="k">in</span> cubes
+(6, True)
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> <code>List&lt;T&gt;</code> — a dynamic array. <strong>TS equivalent:</strong> <code>Array</code>.</p>
+  <p><strong>Python:</strong> <code>list</code> holds <strong>references</strong> to objects of any type: <code>[1, "a", None]</code> is legal, like <code>List&lt;object&gt;</code>. By convention, items have the same type, and with type hints you write <code>list[int]</code>.</p>
+  <p><strong>Important difference:</strong> no generic type is enforced at run time. <code>nums: list[int] = []</code> then <code>nums.append("x")</code> runs fine; only a type checker complains — exactly like TS.</p>
+</div>
+
+<p>Adding items — three ways that look alike:</p>
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>a = [1, 2]
+<span class="gp">&gt;&gt;&gt; </span>a.append([3, 4])     <span class="c"># adds ONE item, which is a list</span>
+<span class="gp">&gt;&gt;&gt; </span>a.extend([5, 6])     <span class="c"># adds each item, like AddRange</span>
+<span class="gp">&gt;&gt;&gt; </span>a += [7]             <span class="c"># same as extend: changes a in place</span>
+<span class="gp">&gt;&gt;&gt; </span>a
+[1, 2, [3, 4], 5, 6, 7]
+</pre></div>
+
+<p><strong>Trap: in means different things for str and list.</strong></p>
+
+<div class="highlight"><span class="lang">Substring vs element</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="s">"ab"</span> <span class="k">in</span> <span class="s">"cabin"</span>        <span class="c"># str: substring search</span>
+True
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"ab"</span> <span class="k">in</span> [<span class="s">"cabin"</span>]      <span class="c"># list: is there an ELEMENT equal to "ab"?</span>
+False
+<span class="gp">&gt;&gt;&gt; </span><span class="s">""</span> <span class="k">in</span> <span class="s">"anything"</span>       <span class="c"># the empty string is a substring of every string</span>
+True
+</pre></div>
+
+<h3 id="aliasing">Assignment never copies<a class="headerlink" href="#aliasing">¶</a></h3>
+
+<p>This is the "names, not variables" idea from the contents page, now in practice:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>rgb = [<span class="s">"Red"</span>, <span class="s">"Green"</span>, <span class="s">"Blue"</span>]
+<span class="gp">&gt;&gt;&gt; </span>rgba = rgb                <span class="c"># second name for the SAME list</span>
+<span class="gp">&gt;&gt;&gt; </span>rgba <span class="k">is</span> rgb               <span class="c"># `is` = same object (like ReferenceEquals)</span>
+True
+<span class="gp">&gt;&gt;&gt; </span>rgba.append(<span class="s">"Alph"</span>)
+<span class="gp">&gt;&gt;&gt; </span>rgb
+['Red', 'Green', 'Blue', 'Alph']
+<span class="gp">&gt;&gt;&gt; </span>correct = rgba[:]         <span class="c"># full slice = shallow copy (also: rgba.copy(), list(rgba))</span>
+<span class="gp">&gt;&gt;&gt; </span>correct[-1] = <span class="s">"Alpha"</span>
+<span class="gp">&gt;&gt;&gt; </span>rgba
+['Red', 'Green', 'Blue', 'Alph']
+</pre></div>
+
+<p>The tutorial uses <code>id(rgb) == id(rgba)</code>. <code>id()</code> returns a number unique to the object while it lives (in CPython, its memory address — an implementation detail). <code>a is b</code> is the same test and is what you write in real code.</p>
+
+<p>A <strong>shallow</strong> copy copies the list, not the objects inside it. For nested lists, the inner lists are still shared:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>nested = [[1, 2], [3]]
+<span class="gp">&gt;&gt;&gt; </span>c = nested[:]
+<span class="gp">&gt;&gt;&gt; </span>c[0].append(99)           <span class="c"># changes the shared inner list</span>
+<span class="gp">&gt;&gt;&gt; </span>nested
+[[1, 2, 99], [3]]
+<span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> copy; deep = copy.deepcopy(nested)   <span class="c"># fully independent copy</span>
+</pre></div>
+
+<p><strong>Predict the output</strong> — the most famous list trap:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>grid = [[0] * 3] * 3
+<span class="gp">&gt;&gt;&gt; </span>grid[0][0] = 1
+<span class="gp">&gt;&gt;&gt; </span>grid
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+<div class="highlight"><pre>[[1, 0, 0], [1, 0, 0], [1, 0, 0]]
+</pre></div>
+  <p><code>* 3</code> on a list repeats the <em>references</em>. The outer list holds the same inner list three times. Build each row separately with a list comprehension (chapter 5):</p>
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>grid = [[0] * 3 <span class="k">for</span> _ <span class="k">in</span> range(3)]
+<span class="gp">&gt;&gt;&gt; </span>grid[0][0] = 1
+<span class="gp">&gt;&gt;&gt; </span>grid
+[[1, 0, 0], [0, 0, 0], [0, 0, 0]]
+</pre></div>
+  <p><code>[0] * 3</code> itself is fine, because ints are immutable — sharing them cannot cause surprises.</p>
+</details>
+
+<p><strong>Trap: x += y and x = x + y are different for lists.</strong></p>
+
+<div class="highlight"><span class="lang">+= changes the list in place; + builds a new one</span><pre><span class="gp">&gt;&gt;&gt; </span>a = [<span class="n">1</span>, <span class="n">2</span>]
+<span class="gp">&gt;&gt;&gt; </span>b = a
+<span class="gp">&gt;&gt;&gt; </span>a += [<span class="n">3</span>]          <span class="c"># in place: b sees the change</span>
+<span class="gp">&gt;&gt;&gt; </span>b
+[1, 2, 3]
+<span class="gp">&gt;&gt;&gt; </span>a = a + [<span class="n">4</span>]       <span class="c"># new list bound to a; b still points to the old one</span>
+<span class="gp">&gt;&gt;&gt; </span>a, b
+([1, 2, 3, 4], [1, 2, 3])
+</pre></div>
+
+<p>For immutable types (<code>int</code>, <code>str</code>, <code>tuple</code>), <code>+=</code> must create a new object, so the two forms behave the same. For <strong>mutable</strong> types, <code>+=</code> calls the special method <code>__iadd__</code>, which changes the object in place. This matters as soon as two names point to the same list, for example a function argument and the caller's variable.</p>
+
+<h3 id="slice-assign">Assigning to a slice<a class="headerlink" href="#slice-assign">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>letters = [<span class="s">'a'</span>, <span class="s">'b'</span>, <span class="s">'c'</span>, <span class="s">'d'</span>, <span class="s">'e'</span>, <span class="s">'f'</span>, <span class="s">'g'</span>]
+<span class="gp">&gt;&gt;&gt; </span>letters[2:5] = [<span class="s">'C'</span>, <span class="s">'D'</span>, <span class="s">'E'</span>]     <span class="c"># replace a range</span>
+<span class="gp">&gt;&gt;&gt; </span>letters[2:5] = []                  <span class="c"># remove a range (like RemoveRange)</span>
+<span class="gp">&gt;&gt;&gt; </span>letters
+['a', 'b', 'f', 'g']
+<span class="gp">&gt;&gt;&gt; </span>letters[:] = []                    <span class="c"># empty the SAME list object (others see it)</span>
+<span class="gp">&gt;&gt;&gt; </span>letters
+[]
+</pre></div>
+
+<p>A slice on the <em>left</em> of <code>=</code> changes the list in place, and the size can change. Note the difference: <code>letters[:] = []</code> empties the existing list (every name pointing to it sees an empty list), while <code>letters = []</code> just points the name at a new list. <code>letters.clear()</code> is the more readable way to empty in place.</p>
+
+<p>Lists can contain lists: <code>x = [['a', 'b'], [1, 2]]</code>, and <code>x[0][1]</code> is <code>'b'</code>. There is no built-in 2D array type like C# <code>int[,]</code>; for numeric grids people use NumPy.</p>
+
+<h2 id="first-steps">3.2. First Steps Towards Programming<a class="headerlink" href="#first-steps">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="c"># Fibonacci series</span>
+<span class="gp">&gt;&gt;&gt; </span>a, b = 0, 1
+<span class="gp">&gt;&gt;&gt; </span><span class="k">while</span> a &lt; 10:
+<span class="gp">... </span>    print(a)
+<span class="gp">... </span>    a, b = b, a+b
+<span class="gp">...</span>
+0
+1
+1
+2
+3
+5
+8
+</pre></div>
+
+<p>This small example shows four new ideas.</p>
+
+<h3 id="multiple-assignment">Multiple assignment (unpacking)<a class="headerlink" href="#multiple-assignment">¶</a></h3>
+
+<p><code>a, b = 0, 1</code> assigns both at once. What happens underneath: the right side <code>0, 1</code> builds a <strong>tuple</strong> (commas make tuples, not parentheses), and the left side <strong>unpacks</strong> it into the names. The whole right side is evaluated first, left to right, and only then are the names assigned. That is why <code>a, b = b, a+b</code> uses the <em>old</em> <code>a</code>, and why <code>a, b = b, a</code> swaps two values with no temp variable.</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C#:</strong> <code>(a, b) = (b, a + b);</code> — tuple deconstruction, same idea.</p>
+  <p><strong>JS:</strong> <code>[a, b] = [b, a + b];</code> — array destructuring.</p>
+  <p><strong>Python:</strong> works with any sequence or iterable on the right: <code>first, second = "hi"</code> gives <code>'h'</code> and <code>'i'</code>. The counts must match, or you get a <code>ValueError</code>. Chapter 5 shows more (<code>first, *rest = items</code>).</p>
+</div>
+
+<h3 id="while">The <code>while</code> loop and truthiness<a class="headerlink" href="#while">¶</a></h3>
+
+<p><code>while condition:</code> works like C#. There is no <code>do … while</code>; write <code>while True:</code> with a <code>break</code> instead. No parentheses are needed around the condition.</p>
+
+<p>The condition does not have to be a <code>bool</code>. Every object is either "truthy" or "falsy":</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Falsy in Python</th><th>Notes</th></tr>
+  <tr><td><code>False</code>, <code>None</code></td><td></td></tr>
+  <tr><td><code>0</code>, <code>0.0</code>, <code>0j</code></td><td>zero of any number type</td></tr>
+  <tr><td><code>""</code>, <code>[]</code>, <code>()</code>, <code>{}</code>, <code>set()</code></td><td><strong>any empty collection</strong> — in JS, <code>[]</code> and <code>{}</code> are <em>truthy</em>!</td></tr>
+</table>
+</div>
+
+<p>Everything else is truthy, including <code>"0"</code>, <code>"False"</code> and <code>[0]</code>. The idiomatic emptiness check is <code>if items:</code>, not <code>if len(items) &gt; 0:</code>. (C# does not allow non-bool conditions at all; Python allows them and this style is preferred.) Your own classes can define truthiness with <code>__bool__</code> or <code>__len__</code>.</p>
+
+<h3 id="comparisons">Comparison and logical operators<a class="headerlink" href="#comparisons">¶</a></h3>
+
+<p><code>&lt;</code>, <code>&gt;</code>, <code>==</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>!=</code> are the same as in C. Python differences:</p>
+<ul>
+  <li><strong>No <code>===</code>.</strong> <code>==</code> is strict already (<code>1 == "1"</code> is <code>False</code>). <code>==</code> compares <strong>values</strong>, even for lists: <code>[1, 2] == [1, 2]</code> is <code>True</code>. Use <code>is</code> for identity, mainly <code>x is None</code>.</li>
+  <li><strong>Chained comparisons:</strong> <code>0 &lt; x &lt; 10</code> means <code>0 &lt; x and x &lt; 10</code>. In JS it silently means something else.</li>
+  <li><strong>Words, not symbols:</strong> <code>and</code>, <code>or</code>, <code>not</code> instead of <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>.</li>
+  <li><code>and</code>/<code>or</code> return one of their <strong>operands</strong>, not a bool, like JS <code>||</code>: <code>name or "anonymous"</code> gives a default. Careful: <code>0</code> and <code>""</code> also count as "missing" here — the same trap as JS <code>||</code>. Python has no <code>??</code> operator; write <code>x if x is not None else default</code>.</li>
+</ul>
+
+<h3 id="indentation">Indentation groups statements<a class="headerlink" href="#indentation">¶</a></h3>
+
+<p>The loop body is the indented lines after the colon. All lines in one block must use the <strong>same</strong> indentation; anything else is a syntax error at compile time:</p>
+
+<div class="highlight"><pre><span class="k">if</span> True:
+    a = 1
+      b = 2      <span class="c"># IndentationError: unexpected indent</span>
+</pre></div>
+
+<p>Use 4 spaces (PEP 8), never tabs mixed with spaces. In a file, the block ends when indentation goes back. In the REPL you need the empty line, because the REPL cannot know you are finished. An empty block is not allowed — use <code>pass</code> as a placeholder (chapter 4).</p>
+
+<h3 id="print">The <code>print()</code> function<a class="headerlink" href="#print">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>i = 256 * 256
+<span class="gp">&gt;&gt;&gt; </span>print(<span class="s">'The value of i is'</span>, i)       <span class="c"># several args: str() of each, joined by a space</span>
+The value of i is 65536
+<span class="gp">&gt;&gt;&gt; </span>print(<span class="s">"a"</span>, <span class="s">"b"</span>, 1, sep=<span class="s">"-"</span>, end=<span class="s">"!\n"</span>)  <span class="c"># sep between items, end after (default "\n")</span>
+a-b-1!
+<span class="gp">&gt;&gt;&gt; </span>a, b = 0, 1
+<span class="gp">&gt;&gt;&gt; </span><span class="k">while</span> a &lt; 1000:
+<span class="gp">... </span>    print(a, end=<span class="s">','</span>)              <span class="c"># no newline</span>
+<span class="gp">... </span>    a, b = b, a+b
+<span class="gp">...</span>
+0,1,1,2,3,5,8,13,21,34,55,89,144,233,377,610,987,
+</pre></div>
+
+<p><code>sep=</code> and <code>end=</code> are <strong>keyword arguments</strong> — arguments passed by name, like C# named arguments (chapter 4). Two more you will use: <code>print(msg, file=sys.stderr)</code> to write to standard error, and <code>flush=True</code>. For real applications, use the <code>logging</code> module instead of <code>print</code> (chapter 11).</p>
+
+<div class="admonition tip">
+  <p class="admonition-title">What to take from this chapter</p>
+  <ul>
+    <li><code>/</code> always gives a float; <code>//</code> floors toward minus infinity; <code>%</code> follows the divisor's sign.</li>
+    <li>One <code>int</code> type with unlimited size; <code>float</code> is a double; use <code>Decimal("…")</code> for money.</li>
+    <li>No <code>++</code>. Assignment is a statement.</li>
+    <li><code>str</code> = immutable sequence of Unicode code points; no <code>char</code>; <code>'</code> and <code>"</code> are the same.</li>
+    <li>REPL shows <code>repr()</code>; <code>print</code> shows <code>str()</code>.</li>
+    <li>Use raw strings for regex, f-strings for formatting.</li>
+    <li>Negative indexes and slices <code>[start:stop:step]</code> work on every sequence; slices never raise.</li>
+    <li>Assignment never copies. <code>[:]</code> / <code>.copy()</code> are shallow; beware <code>[[0]*3]*3</code>.</li>
+    <li>Empty collections, <code>0</code>, <code>""</code> and <code>None</code> are falsy; write <code>if items:</code>.</li>
+    <li><code>and</code>/<code>or</code> return operands; <code>0 &lt; x &lt; 10</code> chains.</li>
+  </ul>
+</div>
+
+<div class="admonition seealso">
+  <p class="admonition-title">See also</p>
+  <ul>
+    <li><a href="https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex">Numeric types</a> and <a href="https://docs.python.org/3/library/stdtypes.html#truth-value-testing">Truth value testing</a></li>
+    <li><a href="https://docs.python.org/3/library/stdtypes.html#string-methods">String methods</a> — the full list</li>
+    <li><a href="https://docs.python.org/3/reference/lexical_analysis.html#f-strings">f-strings</a> and the <a href="https://docs.python.org/3/library/string.html#formatspec">format spec mini-language</a></li>
+    <li><a href="https://docs.python.org/3/library/stdtypes.html#common-sequence-operations">Common sequence operations</a> — what works on str, list, tuple, range</li>
+  </ul>
+</div>
+
+<p><strong>Next:</strong> <a href="04_more_control_flow_tools.html">4. More Control Flow Tools</a> — <code>if</code>, <code>for</code>, <code>range</code>, <code>match</code>, and functions.</p>
+
+</main>
+
+<div class="footer">
+  Study notes based on <a href="https://docs.python.org/3/tutorial/introduction.html">The Python Tutorial — An Informal Introduction to Python</a> (© Python Software Foundation), rewritten for a C#/TypeScript developer.
+</div>
+
+</body>
+</html>

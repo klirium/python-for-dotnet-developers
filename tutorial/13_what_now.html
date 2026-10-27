@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3776ab">
+<title>13. What Now? — for C# / TypeScript developers</title>
+<style>
+  /* Look and feel modelled on docs.python.org (pydoctheme) */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    --mono: menlo, consolas, monospace;
+    --bg: #ffffff;
+    --fg: #222222;
+    --muted: #555555;
+    --link: #0072aa;
+    --link-visited: #6363bb;
+    --link-hover: #0095c4;
+    --bar-bg: #f8f8f8;
+    --bar-border: #cccccc;
+    --heading: #1a1a1a;
+    --rule: #cccccc;
+    --code-bg: #ecf0f3;
+    --pre-bg: #eeffcc;
+    --pre-border: #aacc99;
+    --th-bg: #ededed;
+    --tip-bg: #ddffdd;
+    --tip-border: green;
+    --note-bg: #eeeeee;
+    --note-border: #cccccc;
+    --warn-bg: #ffe4e4;
+    --warn-border: red;
+    --seealso-bg: #ffffcc;
+    --seealso-border: #dddd66;
+    --cs-bg: #f3eefc;
+    --cs-border: #8a63d2;
+    --kw: #007020;
+    --str: #4070a0;
+    --num: #208050;
+    --com: #408090;
+    --prompt: #c65d09;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #222222;
+      --fg: rgba(255,255,255,0.87);
+      --muted: #aaaaaa;
+      --link: #77aaff;
+      --link-visited: #b48ae0;
+      --link-hover: #99c4ff;
+      --bar-bg: #333333;
+      --bar-border: #444444;
+      --heading: #ffffff;
+      --rule: #555555;
+      --code-bg: #424242;
+      --pre-bg: #333333;
+      --pre-border: #555555;
+      --th-bg: #333333;
+      --tip-bg: #2a442a;
+      --tip-border: #4caf50;
+      --note-bg: #333333;
+      --note-border: #555555;
+      --warn-bg: #4a2a2a;
+      --warn-border: #e57373;
+      --seealso-bg: #3d3d24;
+      --seealso-border: #8a8a3a;
+      --cs-bg: #2f2840;
+      --cs-border: #a688e0;
+      --kw: #66d9a6;
+      --str: #8cb4ff;
+      --num: #9ad49a;
+      --com: #8aa8b0;
+      --prompt: #f0a060;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:visited { color: var(--link-visited); }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  .related {
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    padding: 6px 16px;
+    font-size: 0.9em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .related .sep { color: var(--muted); margin: 0 4px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 8px 24px 48px; }
+  h1, h2, h3 { color: var(--heading); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2em; margin: 0.6em 0 0.5em; }
+  h2 { font-size: 1.5em; margin: 1.8em 0 0.6em; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.2em; margin: 1.4em 0 0.4em; }
+  .headerlink { visibility: hidden; margin-left: 6px; font-size: 0.8em; }
+  h1:hover .headerlink, h2:hover .headerlink, h3:hover .headerlink { visibility: visible; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .highlight {
+    margin: 12px 0;
+    overflow-x: auto;
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 3px;
+  }
+  .highlight pre { margin: 0; padding: 8px 12px; font-family: var(--mono); font-size: 0.88em; line-height: 1.45; }
+  .highlight .lang { display: block; font-size: 0.75em; color: var(--muted); padding: 4px 12px 0; font-family: var(--sans); }
+  .highlight .k { color: var(--kw); font-weight: bold; }
+  .highlight .s { color: var(--str); }
+  .highlight .n { color: var(--num); }
+  .highlight .c { color: var(--com); font-style: italic; }
+  .highlight .gp { color: var(--prompt); font-weight: bold; }
+
+  .admonition { margin: 16px 0; padding: 2px 14px 6px; border: 1px solid var(--note-border); background: var(--note-bg); border-radius: 3px; }
+  .admonition-title { font-weight: bold; margin: 8px 0 4px; }
+  .admonition p, .admonition ul { margin: 6px 0; }
+  .admonition.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+  .admonition.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+  .admonition.seealso { background: var(--seealso-bg); border-color: var(--seealso-border); }
+  .admonition.compare { background: var(--cs-bg); border-color: var(--cs-border); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); font-weight: 600; }
+
+  details { margin: 10px 0 16px; border: 1px dashed var(--pre-border); border-radius: 3px; padding: 6px 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--link); }
+
+  .footer {
+    border-top: 1px solid var(--bar-border);
+    background: var(--bar-bg);
+    padding: 12px 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) { .body { padding: 8px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<div class="related">
+  <div>
+    <a href="https://docs.python.org/3/">Python 3 docs</a><span class="sep">»</span>
+    <a href="index.html">The Python Tutorial</a><span class="sep">»</span>
+    13. What Now?
+  </div>
+  <div>
+    <a href="https://docs.python.org/3/tutorial/whatnow.html">original</a>
+    <span class="sep">|</span>
+    <a href="12_virtual_environments_and_packages.html">← previous</a>
+    <span class="sep">|</span>
+    <a href="index.html">contents</a>
+    <span class="sep">|</span>
+    <a href="14_interactive_input_editing_and_history_substitution.html">next →</a>
+  </div>
+</div>
+
+<main class="body">
+
+<h1 id="top">13. What Now?<a class="headerlink" href="#top">¶</a></h1>
+
+<p>The official chapter is a list of places to learn more. Below is that list in plain words, updated where it is out of date. After it come three things the tutorial cannot give you: a <strong>map of what you still need to learn</strong> to work professionally in Python, a <strong>starter project setup</strong>, and a <strong>self-test</strong> on the traps from chapters 3–12.</p>
+
+<h2 id="docs">The official documentation<a class="headerlink" href="#docs">¶</a></h2>
+
+<p>The tutorial is one part of the documentation at <a href="https://docs.python.org/3/">docs.python.org</a>. The other parts, and when to use them:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Document</th><th>What it is</th><th>Use it when…</th></tr>
+  <tr><td><a href="https://docs.python.org/3/library/index.html">The Python Standard Library</a></td><td>Reference for built-in functions and types (<code>str</code>, <code>dict</code>…) and every standard module. Complete but terse.</td><td>You need the exact signature or behavior of something. Skim its table of contents once to see what exists.</td></tr>
+  <tr><td><a href="https://docs.python.org/3/reference/index.html">The Python Language Reference</a></td><td>The formal definition of syntax and semantics. "Heavy reading", as the tutorial says.</td><td>You want the precise rule (like reading the C# spec). The <a href="https://docs.python.org/3/reference/datamodel.html">Data Model</a> page is the exception — read it fully.</td></tr>
+  <tr><td><a href="https://docs.python.org/3/installing/index.html">Installing Python Modules</a></td><td>How to install third-party packages.</td><td>Chapter 12 covered this; the <a href="https://packaging.python.org/">Packaging User Guide</a> is the fuller source.</td></tr>
+  <tr><td><a href="https://docs.python.org/3/howto/index.html">HOWTOs</a></td><td>Longer guides on one topic: logging, regex, sorting, descriptors, free threading, enums…</td><td>You start using a module seriously.</td></tr>
+  <tr><td><a href="https://docs.python.org/3/faq/index.html">FAQ</a></td><td>Answers to questions people keep asking.</td><td>Something seems strange ("why are default values shared?"). Read the <em>Programming FAQ</em> once — many of the traps in these notes are there.</td></tr>
+  <tr><td><a href="https://docs.python.org/3/glossary.html">Glossary</a></td><td>Short definitions of Python terms.</td><td>A word like "iterable", "hashable" or "EAFP" is unclear.</td></tr>
+  <tr><td><a href="https://docs.python.org/3/whatsnew/index.html">What's New</a></td><td>One page per release.</td><td>Every October, to learn the new version. The fastest way to stay current.</td></tr>
+</table>
+</div>
+
+<p>Tip: <code>help(thing)</code> in the REPL shows the same docstrings offline, and <code>python3 -m pydoc -b</code> opens a local documentation browser.</p>
+
+<h2 id="resources">Other resources<a class="headerlink" href="#resources">¶</a></h2>
+
+<ul>
+  <li><a href="https://www.python.org">python.org</a> — the main site: downloads, news, the community pages.</li>
+  <li><a href="https://pypi.org">pypi.org</a> — the Python Package Index (chapter 12). Its old nickname, the "Cheese Shop", comes from a Monty Python sketch in which a cheese shop has no cheese at all. When you publish your own package, it goes here.</li>
+  <li><a href="https://pyvideo.org">pyvideo.org</a> — talks from Python conferences (PyCon, EuroPython…). Conference talks are one of the best ways to learn idiomatic Python.</li>
+  <li><a href="https://scipy.org">scipy.org</a> — the scientific Python ecosystem: NumPy, SciPy and related packages.</li>
+  <li><strong>Python Cookbook</strong> — the tutorial links the old ActiveState recipe collection; that site no longer responds. The O'Reilly book <em>Python Cookbook</em> (3rd edition, by David Beazley and Brian K. Jones) is still a good collection of recipes, though it predates many modern features.</li>
+</ul>
+
+<h3 id="community">Asking questions<a class="headerlink" href="#community">¶</a></h3>
+
+<p>The tutorial mentions the <code>comp.lang.python</code> newsgroup and the <code>python-list@python.org</code> mailing list. They still exist (archives at <a href="https://mail.python.org/pipermail/">mail.python.org</a>), but most of the community has moved to <a href="https://discuss.python.org"><strong>discuss.python.org</strong></a>, the official forum, where language changes are also discussed. Stack Overflow, the Python Discord server, and the issue trackers of individual libraries on GitHub are the other usual places. As the tutorial says: check the FAQ before you ask.</p>
+
+<h2 id="roadmap">What the tutorial did not cover — your roadmap<a class="headerlink" href="#roadmap">¶</a></h2>
+
+<p>After the tutorial you can read and write Python modules. Professional work needs more. Here is the map of the remaining topics, in a sensible order. Each one says where these notes have already touched it.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>#</th><th>Topic</th><th>Key ideas and tools</th><th>Your .NET / TS anchor</th><th>Touched in</th></tr>
+  <tr><td>1</td><td><strong>Project setup and tooling</strong></td><td><code>pyproject.toml</code>, uv, <code>src/</code> layout, ruff (lint + format), pre-commit</td><td><code>.csproj</code>, <code>dotnet</code> CLI, ESLint + Prettier</td><td>ch. 4, 12</td></tr>
+  <tr><td>2</td><td><strong>Type hints in depth</strong></td><td><code>typing</code>, generics, <code>Protocol</code>, <code>TypedDict</code>, <code>Literal</code>, <code>overload</code>; mypy or pyright in CI</td><td>TypeScript's type system; C# generics</td><td>ch. 4, 9</td></tr>
+  <tr><td>3</td><td><strong>Testing</strong></td><td>pytest, fixtures, parametrize, <code>unittest.mock</code>, coverage</td><td>xUnit, Moq, Jest</td><td>ch. 10</td></tr>
+  <tr><td>4</td><td><strong>The data model and advanced OOP</strong></td><td>all special methods, descriptors, <code>__slots__</code>, <code>__init_subclass__</code>, metaclasses (rarely), <code>enum</code></td><td>operator overloading, reflection</td><td>ch. 9</td></tr>
+  <tr><td>5</td><td><strong>Functional tools and decorators</strong></td><td>closures, decorators with arguments, <code>functools</code> (<code>cache</code>, <code>partial</code>, <code>wraps</code>, <code>singledispatch</code>), <code>itertools</code></td><td>LINQ, middleware, attributes</td><td>ch. 4, 5, 9</td></tr>
+  <tr><td>6</td><td><strong>asyncio</strong></td><td><code>async def</code>/<code>await</code>, the event loop, <code>TaskGroup</code>, timeouts, cancellation, <code>async with</code>/<code>async for</code>, httpx async</td><td><code>Task</code>, <code>async</code>/<code>await</code> (different scheduling model)</td><td>ch. 8, 11</td></tr>
+  <tr><td>7</td><td><strong>Concurrency in depth</strong></td><td>GIL, threads vs processes vs async, <code>concurrent.futures</code>, free-threaded Python</td><td>TPL, <code>Parallel</code></td><td>ch. 11</td></tr>
+  <tr><td>8</td><td><strong>Web APIs</strong></td><td><strong>FastAPI</strong> (+ pydantic), Django, Flask; ASGI servers (uvicorn)</td><td>ASP.NET Core minimal APIs, Express</td><td>—</td></tr>
+  <tr><td>9</td><td><strong>Data validation and settings</strong></td><td>pydantic models, pydantic-settings, environment configuration</td><td>model binding, <code>IOptions&lt;T&gt;</code></td><td>ch. 7</td></tr>
+  <tr><td>10</td><td><strong>Databases</strong></td><td>DB-API (<code>sqlite3</code>), SQLAlchemy 2.0 (Core + ORM), Alembic migrations, async drivers</td><td>ADO.NET, EF Core, EF migrations</td><td>ch. 10</td></tr>
+  <tr><td>11</td><td><strong>Packaging and publishing</strong></td><td>build backends, wheels, versioning, <code>uv build</code>, publishing to PyPI</td><td><code>dotnet pack</code>, NuGet push</td><td>ch. 6, 12</td></tr>
+  <tr><td>12</td><td><strong>Debugging and profiling</strong></td><td>IDE debugger, <code>pdb</code>/<code>breakpoint()</code>, logging config, cProfile, sampling profilers</td><td>Visual Studio debugger, dotnet-trace</td><td>ch. 8, 10, 11</td></tr>
+  <tr><td>13</td><td><strong>Deployment</strong></td><td>Docker images with uv, environment variables, process managers, serverless</td><td><code>dotnet publish</code>, containers</td><td>—</td></tr>
+</table>
+</div>
+
+<p>Two pieces of advice for the order:</p>
+<ul>
+  <li>Do <strong>1–3 first</strong>. With ruff, a type checker and pytest running from day one, you get back most of the safety the C# compiler gave you (chapter 1), and every later topic is easier.</li>
+  <li>Learn <strong>asyncio before FastAPI</strong>. FastAPI is easy to start with, but you need to know what <code>async def</code> means for blocking calls, or you will freeze your server.</li>
+</ul>
+
+<h2 id="starter">A professional starter setup<a class="headerlink" href="#starter">¶</a></h2>
+
+<p>Everything from chapters 2, 4, 6, 10 and 12 in one place — a project you can copy for your first real code:</p>
+
+<div class="highlight"><pre>$ uv init --package myproject        <span class="c"># src/ layout, pyproject.toml, .python-version, git</span>
+$ cd myproject
+$ uv python pin 3.14                 <span class="c"># chapter 12: check which Python you got</span>
+$ uv add --dev ruff pytest mypy      <span class="c"># linter/formatter, tests, type checker</span>
+</pre></div>
+
+<div class="highlight"><span class="lang">pyproject.toml — add tool settings</span><pre>[tool.ruff]
+line-length = <span class="n">88</span>
+
+[tool.ruff.lint]
+select = [<span class="s">"E"</span>, <span class="s">"F"</span>, <span class="s">"I"</span>, <span class="s">"B"</span>, <span class="s">"UP"</span>]   <span class="c"># errors, pyflakes, import sorting, bugbear, pyupgrade</span>
+
+[tool.mypy]
+strict = true                          <span class="c"># like enabling nullable + warnings-as-errors</span>
+
+[tool.pytest.ini_options]
+testpaths = [<span class="s">"tests"</span>]
+</pre></div>
+
+<div class="highlight"><pre>$ uv run ruff format .               <span class="c"># format (like Prettier / dotnet format)</span>
+$ uv run ruff check --fix .          <span class="c"># lint and auto-fix</span>
+$ uv run mypy src                    <span class="c"># type check (the "compile" step Python lacks)</span>
+$ uv run pytest                      <span class="c"># run tests</span>
+</pre></div>
+
+<p>Run those four commands in CI on every pull request, and set your editor to run ruff on save. The <code>B</code> rules catch the mutable-default trap from chapter 4; <code>UP</code> rewrites old syntax (like <code>Optional[int]</code>) to modern forms. Many teams use <strong>pyright</strong> (the engine behind VS Code's Pylance) instead of mypy; both are fine. <a href="https://pre-commit.com">pre-commit</a> can run the same checks before each commit.</p>
+
+<h2 id="selftest">Self-test: the traps<a class="headerlink" href="#selftest">¶</a></h2>
+
+<p>Ten questions that cover the most important differences from C# and TypeScript. Answer each one before opening it. If one surprises you, reread the chapter shown.</p>
+
+<details>
+  <summary>1. What is <code>-7 // 2</code>, and what is <code>-7 % 2</code>? (ch. 3)</summary>
+  <p><code>-4</code> and <code>1</code>. <code>//</code> rounds toward minus infinity; <code>%</code> takes the sign of the divisor. C# gives <code>-3</code> and <code>-1</code>.</p>
+</details>
+
+<details>
+  <summary>2. Is <code>[]</code> true or false in an <code>if</code>? And <code>"0"</code>? (ch. 3)</summary>
+  <p><code>[]</code> is <strong>false</strong> (all empty collections are falsy — in JS it is truthy). <code>"0"</code> is <strong>true</strong> (a non-empty string).</p>
+</details>
+
+<details>
+  <summary>3. <code>grid = [[0] * 3] * 3; grid[0][0] = 1</code> — what is <code>grid</code>? (ch. 3)</summary>
+  <p><code>[[1, 0, 0], [1, 0, 0], [1, 0, 0]]</code>. The outer <code>* 3</code> repeats a reference to the <em>same</em> inner list. Use <code>[[0] * 3 for _ in range(3)]</code>.</p>
+</details>
+
+<details>
+  <summary>4. <code>def f(a, L=[]): L.append(a); return L</code> — what does the third call <code>f(3)</code> return? (ch. 4)</summary>
+  <p><code>[1, 2, 3]</code> (after <code>f(1)</code> and <code>f(2)</code>). The default is evaluated once, when <code>def</code> runs, and shared by all calls. Use <code>L=None</code> and create the list inside.</p>
+</details>
+
+<details>
+  <summary>5. <code>funcs = [lambda: i for i in range(3)]</code> — what is <code>[f() for f in funcs]</code>? (ch. 4)</summary>
+  <p><code>[2, 2, 2]</code>. Closures capture the variable, not its value. Fix: <code>lambda i=i: i</code>.</p>
+</details>
+
+<details>
+  <summary>6. In <code>match color:</code>, what does <code>case RED:</code> do if <code>RED</code> is a module-level constant? (ch. 4)</summary>
+  <p>It matches <strong>anything</strong> and assigns the value to a new name <code>RED</code>. Use a dotted name, like <code>case Color.RED:</code>.</p>
+</details>
+
+<details>
+  <summary>7. <code>count = 0</code> at module level; <code>def inc(): count += 1</code>. What happens on <code>inc()</code>? (ch. 4)</summary>
+  <p><code>UnboundLocalError</code>. Assigning makes <code>count</code> local for the whole function. You would need <code>global count</code> — or better, no shared global.</p>
+</details>
+
+<details>
+  <summary>8. A file <code>random.py</code> sits next to your script, which does <code>import random</code>. What do you get? (ch. 6)</summary>
+  <p>Your own file. The script's folder comes first on <code>sys.path</code>, so it hides the standard module. Never name files after standard or installed modules.</p>
+</details>
+
+<details>
+  <summary>9. A class defines <code>__eq__</code> but not <code>__hash__</code>. Can you put its instances in a set? (ch. 9)</summary>
+  <p>No: <code>TypeError: unhashable type</code>. Defining <code>__eq__</code> sets <code>__hash__</code> to <code>None</code>. Add <code>__hash__</code> for immutable objects, or use <code>@dataclass(frozen=True)</code>.</p>
+</details>
+
+<details>
+  <summary>10. Four threads run a CPU-heavy pure-Python loop. Is it about four times faster than one? (ch. 11)</summary>
+  <p>No — on the standard build, about the same speed, because of the GIL. Use <code>ProcessPoolExecutor</code> for CPU work; threads help with I/O. (The free-threaded build changes this.)</p>
+</details>
+
+<div class="admonition tip">
+  <p class="admonition-title">What to take from this chapter</p>
+  <ul>
+    <li>Know the documentation sections: Library Reference (daily), Language Reference and Data Model (deep), HOWTOs, FAQ, Glossary, What's New (each October).</li>
+    <li>The community lives on discuss.python.org now; PyPI is where packages live.</li>
+    <li>Next steps, in order: tooling, type checking and testing first; then the data model, decorators and asyncio; then web, data and databases.</li>
+    <li>Start every project with uv + ruff + mypy/pyright + pytest — that is your missing compiler.</li>
+  </ul>
+</div>
+
+<p><strong>Next:</strong> <a href="14_interactive_input_editing_and_history_substitution.html">14. Interactive Input Editing and History Substitution</a> — a short chapter about the REPL.</p>
+
+</main>
+
+<div class="footer">
+  Study notes based on <a href="https://docs.python.org/3/tutorial/whatnow.html">The Python Tutorial — What Now?</a> (© Python Software Foundation), rewritten for a C#/TypeScript developer.
+</div>
+
+</body>
+</html>

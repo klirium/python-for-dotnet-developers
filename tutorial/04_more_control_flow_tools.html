@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3776ab">
+<title>4. More Control Flow Tools — for C# / TypeScript developers</title>
+<style>
+  /* Look and feel modelled on docs.python.org (pydoctheme) */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    --mono: menlo, consolas, monospace;
+    --bg: #ffffff;
+    --fg: #222222;
+    --muted: #555555;
+    --link: #0072aa;
+    --link-visited: #6363bb;
+    --link-hover: #0095c4;
+    --bar-bg: #f8f8f8;
+    --bar-border: #cccccc;
+    --heading: #1a1a1a;
+    --rule: #cccccc;
+    --code-bg: #ecf0f3;
+    --pre-bg: #eeffcc;
+    --pre-border: #aacc99;
+    --th-bg: #ededed;
+    --tip-bg: #ddffdd;
+    --tip-border: green;
+    --note-bg: #eeeeee;
+    --note-border: #cccccc;
+    --warn-bg: #ffe4e4;
+    --warn-border: red;
+    --seealso-bg: #ffffcc;
+    --seealso-border: #dddd66;
+    --cs-bg: #f3eefc;
+    --cs-border: #8a63d2;
+    --kw: #007020;
+    --str: #4070a0;
+    --num: #208050;
+    --com: #408090;
+    --prompt: #c65d09;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #222222;
+      --fg: rgba(255,255,255,0.87);
+      --muted: #aaaaaa;
+      --link: #77aaff;
+      --link-visited: #b48ae0;
+      --link-hover: #99c4ff;
+      --bar-bg: #333333;
+      --bar-border: #444444;
+      --heading: #ffffff;
+      --rule: #555555;
+      --code-bg: #424242;
+      --pre-bg: #333333;
+      --pre-border: #555555;
+      --th-bg: #333333;
+      --tip-bg: #2a442a;
+      --tip-border: #4caf50;
+      --note-bg: #333333;
+      --note-border: #555555;
+      --warn-bg: #4a2a2a;
+      --warn-border: #e57373;
+      --seealso-bg: #3d3d24;
+      --seealso-border: #8a8a3a;
+      --cs-bg: #2f2840;
+      --cs-border: #a688e0;
+      --kw: #66d9a6;
+      --str: #8cb4ff;
+      --num: #9ad49a;
+      --com: #8aa8b0;
+      --prompt: #f0a060;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:visited { color: var(--link-visited); }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  .related {
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    padding: 6px 16px;
+    font-size: 0.9em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .related .sep { color: var(--muted); margin: 0 4px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 8px 24px 48px; }
+  h1, h2, h3 { color: var(--heading); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2em; margin: 0.6em 0 0.5em; }
+  h2 { font-size: 1.5em; margin: 1.8em 0 0.6em; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.2em; margin: 1.4em 0 0.4em; }
+  .headerlink { visibility: hidden; margin-left: 6px; font-size: 0.8em; }
+  h1:hover .headerlink, h2:hover .headerlink, h3:hover .headerlink { visibility: visible; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .highlight {
+    margin: 12px 0;
+    overflow-x: auto;
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 3px;
+  }
+  .highlight pre { margin: 0; padding: 8px 12px; font-family: var(--mono); font-size: 0.88em; line-height: 1.45; }
+  .highlight .lang { display: block; font-size: 0.75em; color: var(--muted); padding: 4px 12px 0; font-family: var(--sans); }
+  .highlight .k { color: var(--kw); font-weight: bold; }
+  .highlight .s { color: var(--str); }
+  .highlight .n { color: var(--num); }
+  .highlight .c { color: var(--com); font-style: italic; }
+  .highlight .gp { color: var(--prompt); font-weight: bold; }
+
+  .admonition { margin: 16px 0; padding: 2px 14px 6px; border: 1px solid var(--note-border); background: var(--note-bg); border-radius: 3px; }
+  .admonition-title { font-weight: bold; margin: 8px 0 4px; }
+  .admonition p, .admonition ul { margin: 6px 0; }
+  .admonition.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+  .admonition.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+  .admonition.seealso { background: var(--seealso-bg); border-color: var(--seealso-border); }
+  .admonition.compare { background: var(--cs-bg); border-color: var(--cs-border); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); font-weight: 600; }
+
+  details { margin: 10px 0 16px; border: 1px dashed var(--pre-border); border-radius: 3px; padding: 6px 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--link); }
+
+  .footer {
+    border-top: 1px solid var(--bar-border);
+    background: var(--bar-bg);
+    padding: 12px 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) { .body { padding: 8px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<div class="related">
+  <div>
+    <a href="https://docs.python.org/3/">Python 3 docs</a><span class="sep">»</span>
+    <a href="index.html">The Python Tutorial</a><span class="sep">»</span>
+    4. More Control Flow Tools
+  </div>
+  <div>
+    <a href="https://docs.python.org/3/tutorial/controlflow.html">original</a>
+    <span class="sep">|</span>
+    <a href="03_an_informal_introduction_to_python.html">← previous</a>
+    <span class="sep">|</span>
+    <a href="index.html">contents</a>
+    <span class="sep">|</span>
+    <a href="05_data_structures.html">next →</a>
+  </div>
+</div>
+
+<main class="body">
+
+<h1 id="top">4. More Control Flow Tools<a class="headerlink" href="#top">¶</a></h1>
+
+<p>This chapter covers the remaining statements (<code>if</code>, <code>for</code>, <code>break</code>, <code>pass</code>, <code>match</code>) and then functions in depth. The function part (4.8–4.9) is the most important: Python's parameter system is richer than C#'s, and it has some traps you must know before writing real code.</p>
+
+<h2 id="if">4.1. <code>if</code> Statements<a class="headerlink" href="#if">¶</a></h2>
+
+<div class="highlight"><pre><span class="k">if</span> x &lt; <span class="n">0</span>:
+    x = <span class="n">0</span>
+    print(<span class="s">'Negative changed to zero'</span>)
+<span class="k">elif</span> x == <span class="n">0</span>:
+    print(<span class="s">'Zero'</span>)
+<span class="k">else</span>:
+    print(<span class="s">'More'</span>)
+</pre></div>
+
+<ul>
+  <li>No parentheses around the condition, a colon at the end, and the body is indented.</li>
+  <li><code>elif</code> = <code>else if</code>. It exists so the chain does not keep indenting further right.</li>
+  <li>The condition can be any object; truthiness rules from chapter 3 apply.</li>
+</ul>
+
+<p><strong>Conditional expression</strong> (the ternary operator) — the tutorial skips it here, but you need it. The order is different from C# and JS:</p>
+
+<div class="highlight"><pre>label = <span class="s">"adult"</span> <span class="k">if</span> age &gt;= <span class="n">18</span> <span class="k">else</span> <span class="s">"minor"</span>   <span class="c"># C#/JS: age &gt;= 18 ? "adult" : "minor"</span>
+</pre></div>
+
+<p>Read it as "value A, if condition, otherwise value B". Python has no <code>? :</code>.</p>
+
+<h2 id="for">4.2. <code>for</code> Statements<a class="headerlink" href="#for">¶</a></h2>
+
+<p>Python's <code>for</code> is <strong>always a foreach</strong>. There is no C-style <code>for (int i = 0; i &lt; n; i++)</code>.</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>words = [<span class="s">'cat'</span>, <span class="s">'window'</span>, <span class="s">'defenestrate'</span>]
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> w <span class="k">in</span> words:
+<span class="gp">... </span>    print(w, len(w))
+<span class="gp">...</span>
+cat 3
+window 6
+defenestrate 12
+</pre></div>
+
+<p><code>for x in obj</code> works on any <strong>iterable</strong>: an object that can produce its items one by one (lists, strings, dicts, files, ranges, generators…). It is the same idea as C# <code>foreach</code> over an <code>IEnumerable</code>, or JS <code>for...of</code> over an iterable. (Do not confuse with JS <code>for...in</code>, which loops over keys.) Looping over a <code>dict</code> gives its <strong>keys</strong>.</p>
+
+<h3 id="no-block-scope">Loops and <code>if</code> do not create a scope<a class="headerlink" href="#no-block-scope">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">for</span> i <span class="k">in</span> range(<span class="n">3</span>):
+    <span class="k">pass</span>
+print(i)            <span class="c"># 2 — the loop variable still exists after the loop</span>
+
+<span class="k">if</span> True:
+    inside = <span class="s">"yes"</span>
+print(inside)       <span class="c"># "yes" — no block scope</span>
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# / TS (<code>let</code>, <code>const</code>):</strong> every <code>{ }</code> block is a scope.</p>
+  <p><strong>Python:</strong> only <strong>functions</strong>, classes, modules (and comprehensions) create scopes. Blocks (<code>if</code>, <code>for</code>, <code>while</code>, <code>with</code>, <code>try</code>) do not. This is like old JavaScript <code>var</code>.</p>
+  <p><strong>Important difference:</strong> a variable assigned only inside an <code>if</code> that did not run simply does not exist, and using it later raises <code>NameError</code> at run time.</p>
+</div>
+
+<h3 id="modify-while-iterating">Changing a collection while looping over it<a class="headerlink" href="#modify-while-iterating">¶</a></h3>
+
+<p><strong>Predict the output:</strong></p>
+
+<div class="highlight"><pre>nums = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">2</span>, <span class="n">3</span>]
+<span class="k">for</span> n <span class="k">in</span> nums:
+    <span class="k">if</span> n == <span class="n">2</span>:
+        nums.remove(n)
+print(nums)
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+  <p><code>[1, 2, 3]</code> — one <code>2</code> survives, with no error. The loop walks by index; removing an item shifts the rest left, so the next item is skipped. For a <code>dict</code>, Python is stricter and raises <code>RuntimeError: dictionary changed size during iteration</code>. (C# throws <code>InvalidOperationException</code> for both.)</p>
+</details>
+
+<p>The fix, as the tutorial says: loop over a <strong>copy</strong>, or build a <strong>new</strong> collection:</p>
+
+<div class="highlight"><pre>users = {<span class="s">'Hans'</span>: <span class="s">'active'</span>, <span class="s">'Éléonore'</span>: <span class="s">'inactive'</span>, <span class="s">'景太郎'</span>: <span class="s">'active'</span>}
+
+<span class="c"># Strategy 1: iterate over a copy, change the original</span>
+<span class="k">for</span> user, status <span class="k">in</span> users.copy().items():
+    <span class="k">if</span> status == <span class="s">'inactive'</span>:
+        <span class="k">del</span> users[user]
+
+<span class="c"># Strategy 2 (usually more Pythonic): build a new collection</span>
+active_users = {user: status <span class="k">for</span> user, status <span class="k">in</span> users.items() <span class="k">if</span> status == <span class="s">'active'</span>}
+</pre></div>
+
+<p><code>.items()</code> gives (key, value) pairs, and <code>for user, status in ...</code> unpacks each pair (like C# <code>foreach (var (user, status) in dict)</code>). The last line is a <strong>dict comprehension</strong> — Python's built-in LINQ <code>Where</code> + <code>ToDictionary</code>; chapter 5 covers it.</p>
+
+<h2 id="range">4.3. The <code>range()</code> Function<a class="headerlink" href="#range">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>list(range(5))             <span class="c"># 0..4 — stop is excluded, like slices</span>
+[0, 1, 2, 3, 4]
+<span class="gp">&gt;&gt;&gt; </span>list(range(5, 10))         <span class="c"># start, stop</span>
+[5, 6, 7, 8, 9]
+<span class="gp">&gt;&gt;&gt; </span>list(range(0, 10, 3))      <span class="c"># start, stop, step</span>
+[0, 3, 6, 9]
+<span class="gp">&gt;&gt;&gt; </span>list(range(5, 0, -1))      <span class="c"># counting down</span>
+[5, 4, 3, 2, 1]
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C#:</strong> <code>Enumerable.Range(5, 10)</code> means start 5, <strong>count</strong> 10 → 5..14.</p>
+  <p><strong>Python:</strong> <code>range(5, 10)</code> means start 5, <strong>stop</strong> 10 → 5..9. Easy to mix up.</p>
+</div>
+
+<h3 id="range-object">What <code>range</code> really is<a class="headerlink" href="#range-object">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>r = range(0, 10, 3)
+<span class="gp">&gt;&gt;&gt; </span>r
+range(0, 10, 3)
+<span class="gp">&gt;&gt;&gt; </span>len(r), r[1], 6 <span class="k">in</span> r
+(4, 3, True)
+<span class="gp">&gt;&gt;&gt; </span>sum(range(4))             <span class="c"># 0 + 1 + 2 + 3</span>
+6
+</pre></div>
+
+<p><code>range</code> does not build a list. It is a small <strong>lazy, immutable sequence</strong>: it stores only start, stop and step and computes items when asked. So <code>range(10**12)</code> costs no memory, yet it still supports <code>len()</code>, indexing and a fast <code>in</code> check. Wrap it in <code>list()</code> only when you need a real list.</p>
+
+<p>The tutorial introduces the word <strong>iterable</strong> here: anything a <code>for</code> loop can consume. Functions like <code>sum()</code>, <code>list()</code>, <code>sorted()</code>, <code>max()</code> accept any iterable, like LINQ methods accept any <code>IEnumerable&lt;T&gt;</code>.</p>
+
+<h3 id="enumerate">Don't write <code>range(len(...))</code><a class="headerlink" href="#enumerate">¶</a></h3>
+
+<p>The tutorial shows <code>for i in range(len(a)): print(i, a[i])</code>, then says <code>enumerate()</code> is usually better. In real code it is <em>always</em> better; linters flag the first form.</p>
+
+<div class="highlight"><pre><span class="k">for</span> i, name <span class="k">in</span> enumerate([<span class="s">"Mary"</span>, <span class="s">"had"</span>, <span class="s">"a"</span>]):          <span class="c"># index + item: LINQ Select((x, i) =&gt; ...)</span>
+    print(i, name)
+
+<span class="k">for</span> name, age <span class="k">in</span> zip([<span class="s">"Ann"</span>, <span class="s">"Bob"</span>], [<span class="n">30</span>, <span class="n">12</span>]):        <span class="c"># walk two lists together: LINQ Zip</span>
+    print(name, age)
+</pre></div>
+
+<h2 id="break-continue">4.4. <code>break</code> and <code>continue</code><a class="headerlink" href="#break-continue">¶</a></h2>
+
+<p>Same as in C#: <code>break</code> leaves the innermost loop, <code>continue</code> jumps to its next iteration. Python has <strong>no labeled break</strong> (JS <code>break outer;</code>) and no <code>goto</code>. To leave nested loops, move them into a function and <code>return</code>.</p>
+
+<h2 id="loop-else">4.5. <code>else</code> Clauses on Loops<a class="headerlink" href="#loop-else">¶</a></h2>
+
+<p>This one is new. A <code>for</code> or <code>while</code> loop can have an <code>else</code> block that runs <strong>only if the loop was not stopped by <code>break</code></strong>:</p>
+
+<div class="highlight"><pre><span class="k">for</span> n <span class="k">in</span> range(<span class="n">2</span>, <span class="n">10</span>):
+    <span class="k">for</span> x <span class="k">in</span> range(<span class="n">2</span>, n):
+        <span class="k">if</span> n % x == <span class="n">0</span>:
+            print(n, <span class="s">'equals'</span>, x, <span class="s">'*'</span>, n//x)
+            <span class="k">break</span>
+    <span class="k">else</span>:                          <span class="c"># belongs to the inner FOR, not the if</span>
+        print(n, <span class="s">'is a prime number'</span>)
+</pre></div>
+
+<p>Think of it as "<em>no break</em>". It answers the common question "did my search find nothing?" without a <code>found = False</code> flag. A <code>return</code> or an exception also skips the <code>else</code>.</p>
+
+<p>Many Python developers find this feature confusing because <code>else</code> is a poor name for "no break". Use it sparingly and add a comment like <code># no break</code>. Often a built-in is clearer:</p>
+
+<div class="highlight"><pre>has_even = any(x % <span class="n">2</span> == <span class="n">0</span> <span class="k">for</span> x <span class="k">in</span> nums)                <span class="c"># LINQ Any</span>
+first_even = next((x <span class="k">for</span> x <span class="k">in</span> nums <span class="k">if</span> x % <span class="n">2</span> == <span class="n">0</span>), None)  <span class="c"># LINQ FirstOrDefault</span>
+</pre></div>
+
+<p><strong>Trap: A return inside the loop.</strong></p>
+
+<div class="highlight"><span class="lang">One level of indentation changes the meaning</span><pre><span class="k">def</span> has_negative(nums):
+    <span class="k">for</span> n <span class="k">in</span> nums:
+        <span class="k">if</span> n &lt; <span class="n">0</span>:
+            <span class="k">return</span> <span class="k">True</span>
+        <span class="k">return</span> <span class="k">False</span>          <span class="c"># BUG: inside the loop, so it runs after the 1st item</span>
+
+<span class="k">def</span> has_negative_fixed(nums):
+    <span class="k">for</span> n <span class="k">in</span> nums:
+        <span class="k">if</span> n &lt; <span class="n">0</span>:
+            <span class="k">return</span> <span class="k">True</span>
+    <span class="k">return</span> <span class="k">False</span>              <span class="c"># after the loop: runs only when nothing matched</span>
+
+print(has_negative([<span class="n">1</span>, -<span class="n">2</span>]), has_negative_fixed([<span class="n">1</span>, -<span class="n">2</span>]))   <span class="c"># False True</span>
+</pre></div>
+
+<p>With braces, the misplaced line is easy to see. In Python, the indentation <em>is</em> the structure, so read it carefully during reviews. This exact search loop is better written as <code>any(n &lt; 0 for n in nums)</code>.</p>
+
+<h2 id="pass">4.6. <code>pass</code> Statements<a class="headerlink" href="#pass">¶</a></h2>
+
+<p>Because blocks are defined by indentation, a block cannot be empty — there is no <code>{}</code>. <code>pass</code> is a statement that does nothing and fills the gap:</p>
+
+<div class="highlight"><pre><span class="k">class</span> MyEmptyClass:
+    <span class="k">pass</span>
+
+<span class="k">def</span> initlog(*args):
+    <span class="k">pass</span>   <span class="c"># TODO: implement</span>
+
+<span class="k">def</span> not_ready_yet():
+    ...    <span class="c"># Ellipsis literal: same effect, popular in stubs and type-only code</span>
+</pre></div>
+
+<p><code>...</code> is a real object (<code>Ellipsis</code>); a bare expression as a statement simply does nothing. Using it as a placeholder is a convention, not a language rule. For "not implemented yet" that should fail loudly, use <code>raise NotImplementedError</code> (like C# <code>throw new NotImplementedException()</code>).</p>
+
+<h2 id="match">4.7. <code>match</code> Statements<a class="headerlink" href="#match">¶</a></h2>
+
+<p><code>match</code> (Python <strong>3.10+</strong>) looks like <code>switch</code>, but it is <strong>structural pattern matching</strong>: it checks the <em>shape</em> of a value and pulls parts out into variables. The first matching <code>case</code> runs; there is no fall-through and no <code>break</code>. If nothing matches, nothing happens (no error).</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> C# 8–11 pattern matching — <code>switch</code> with type, property, positional and list patterns, and <code>when</code> guards. If you know those, you know 80% of <code>match</code>.</p>
+  <p><strong>TS:</strong> nothing built in (only <code>switch</code> plus type narrowing).</p>
+  <p><strong>Important differences:</strong> Python's <code>match</code> is a <strong>statement</strong>, not an expression — there is no C#-style <code>var x = y switch { ... }</code>. And there is no compile-time exhaustiveness check.</p>
+</div>
+
+<h3 id="match-literal">Literal patterns<a class="headerlink" href="#match-literal">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">def</span> http_error(status):
+    <span class="k">match</span> status:
+        <span class="k">case</span> <span class="n">400</span>:
+            <span class="k">return</span> <span class="s">"Bad request"</span>
+        <span class="k">case</span> <span class="n">401</span> | <span class="n">403</span> | <span class="n">404</span>:          <span class="c"># | = "or" pattern</span>
+            <span class="k">return</span> <span class="s">"Not allowed"</span>
+        <span class="k">case</span> <span class="n">418</span>:
+            <span class="k">return</span> <span class="s">"I'm a teapot"</span>
+        <span class="k">case</span> _:                        <span class="c"># wildcard: matches anything, like C# `_` / default</span>
+            <span class="k">return</span> <span class="s">"Something's wrong with the internet"</span>
+</pre></div>
+
+<p>Literals compare with <code>==</code>, except <code>True</code>, <code>False</code> and <code>None</code>, which compare with <code>is</code>.</p>
+
+<p><strong>Trap: case 1: also matches True.</strong></p>
+
+<div class="highlight"><span class="lang">Literal patterns use ==, and True == 1</span><pre><span class="k">def</span> kind(value):
+    <span class="k">match</span> value:
+        <span class="k">case</span> <span class="n">1</span>:
+            <span class="k">return</span> <span class="s">"one"</span>
+        <span class="k">case</span> <span class="k">True</span>:
+            <span class="k">return</span> <span class="s">"true"</span>
+        <span class="k">case</span> _:
+            <span class="k">return</span> <span class="s">"other"</span>
+
+print(kind(<span class="n">1</span>), kind(<span class="k">True</span>), kind(<span class="n">1.0</span>))   <span class="c"># one one one</span>
+</pre></div>
+
+<p><code>bool</code> is a subclass of <code>int</code>, so <code>True == 1</code> and <code>1.0 == 1</code>. The <code>case 1:</code> pattern compares with <code>==</code>, so it catches all three values. The <code>True</code> pattern never runs. To match exact types, use class patterns, and put <code>bool</code> <em>before</em> <code>int</code>:</p>
+
+<div class="highlight"><span class="lang">Order class patterns from the most specific type</span><pre><span class="k">def</span> kind(value):
+    <span class="k">match</span> value:
+        <span class="k">case</span> bool():
+            <span class="k">return</span> <span class="s">"bool"</span>
+        <span class="k">case</span> int():
+            <span class="k">return</span> <span class="s">"int"</span>
+        <span class="k">case</span> float():
+            <span class="k">return</span> <span class="s">"float"</span>
+    <span class="k">return</span> <span class="s">"other"</span>
+
+print(kind(<span class="k">True</span>), kind(<span class="n">1</span>), kind(<span class="n">1.0</span>))   <span class="c"># bool int float</span>
+</pre></div>
+
+<p>The same order rule applies to <code>isinstance</code> chains: <code>isinstance(True, int)</code> is <code>True</code>.</p>
+
+<h3 id="match-capture">Capture patterns — the big trap<a class="headerlink" href="#match-capture">¶</a></h3>
+
+<p>A bare name in a pattern is <strong>not</strong> compared — it is a <strong>variable to fill</strong>. It matches anything. <strong>Predict the output:</strong></p>
+
+<div class="highlight"><pre>RED = <span class="s">"red"</span>
+
+<span class="k">def</span> describe(c):
+    <span class="k">match</span> c:
+        <span class="k">case</span> <span class="s">"blue"</span>:
+            <span class="k">return</span> <span class="s">"blue!"</span>
+        <span class="k">case</span> RED:
+            <span class="k">return</span> f<span class="s">"red! (RED is now {RED!r})"</span>
+
+print(describe(<span class="s">"green"</span>))
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+  <p><code>red! (RED is now 'green')</code>. <code>case RED:</code> does not mean "equals the constant RED". It means "match anything and bind it to a new local name <code>RED</code>". If another <code>case</code> follows it, Python at least raises <code>SyntaxError: name capture 'RED' makes remaining patterns unreachable</code>; as the last case, it compiles silently.</p>
+  <p>To compare with a constant, the name must be <strong>dotted</strong>: <code>case Color.RED:</code> or <code>case config.RED:</code>. That is why the tutorial uses an <code>Enum</code>.</p>
+</details>
+
+<h3 id="match-sequence">Sequence patterns<a class="headerlink" href="#match-sequence">¶</a></h3>
+
+<div class="highlight"><pre><span class="c"># point is an (x, y) tuple</span>
+<span class="k">match</span> point:
+    <span class="k">case</span> (<span class="n">0</span>, <span class="n">0</span>):
+        print(<span class="s">"Origin"</span>)
+    <span class="k">case</span> (<span class="n">0</span>, y):                     <span class="c"># literal + capture</span>
+        print(f<span class="s">"Y={y}"</span>)
+    <span class="k">case</span> (x, <span class="n">0</span>):
+        print(f<span class="s">"X={x}"</span>)
+    <span class="k">case</span> (x, y):                     <span class="c"># like the assignment  x, y = point</span>
+        print(f<span class="s">"X={x}, Y={y}"</span>)
+    <span class="k">case</span> _:
+        <span class="k">raise</span> ValueError(<span class="s">"Not a point"</span>)
+</pre></div>
+
+<p>Read a pattern as the <strong>left side of an assignment</strong>: which names would get which values? Details:</p>
+<ul>
+  <li><code>(a, b)</code> and <code>[a, b]</code> mean the same: "any sequence of exactly 2 items" (list, tuple…). They do <strong>not</strong> match strings or iterators.</li>
+  <li><code>[first, *rest]</code> matches 1 or more items; <code>[x, y, *_]</code> means "at least two" without binding the rest.</li>
+  <li><code>... as name</code> binds a sub-pattern: <code>case [Point() as p1, Point() as p2]:</code>.</li>
+</ul>
+
+<p>A classic use is a small command parser:</p>
+
+<div class="highlight"><pre><span class="k">match</span> command.split():
+    <span class="k">case</span> [<span class="s">"go"</span>, direction]:
+        ...
+    <span class="k">case</span> [<span class="s">"drop"</span>, *items]:
+        ...
+    <span class="k">case</span> [<span class="s">"quit"</span> | <span class="s">"exit"</span>]:
+        ...
+</pre></div>
+
+<h3 id="match-class">Class patterns<a class="headerlink" href="#match-class">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+<span class="k">@dataclass</span>
+<span class="k">class</span> Point:
+    x: int
+    y: int
+
+<span class="k">def</span> where_is(point):
+    <span class="k">match</span> point:
+        <span class="k">case</span> Point(x=<span class="n">0</span>, y=<span class="n">0</span>):
+            print(<span class="s">"Origin"</span>)
+        <span class="k">case</span> Point(x=<span class="n">0</span>, y=y):            <span class="c"># attribute x must be 0; bind attribute y to y</span>
+            print(f<span class="s">"Y={y}"</span>)
+        <span class="k">case</span> Point(x, y) <span class="k">if</span> x == y:      <span class="c"># positional + guard</span>
+            print(f<span class="s">"Diagonal at {x}"</span>)
+        <span class="k">case</span> Point():                    <span class="c"># any Point at all</span>
+            print(<span class="s">"Somewhere else"</span>)
+        <span class="k">case</span> _:
+            print(<span class="s">"Not a point"</span>)
+</pre></div>
+
+<ul>
+  <li><code>Point(...)</code> in a pattern does <strong>not</strong> create a Point. It means "<code>isinstance(point, Point)</code>, and its attributes match these sub-patterns" — like C# <code>case Point { X: 0, Y: var y }</code>.</li>
+  <li><code>x=0</code> is an attribute name, never assigned to. Only standalone names (<code>y</code>) are bound.</li>
+  <li>Positional form <code>Point(x, y)</code> needs a <code>__match_args__</code> attribute that says the order (<code>('x', 'y')</code>). <code>@dataclass</code> (a C# <code>record</code>-like generator, chapter 9) creates it for you; for a plain class you write it yourself.</li>
+  <li><code>if x == y</code> is a <strong>guard</strong> — C# <code>when</code>. Names are bound <em>before</em> the guard runs.</li>
+  <li>Builtin types work too: <code>case str() as s:</code>, <code>case int(n):</code>.</li>
+</ul>
+
+<h3 id="match-mapping">Mapping patterns<a class="headerlink" href="#match-mapping">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">match</span> event:                                       <span class="c"># e.g. parsed JSON</span>
+    <span class="k">case</span> {<span class="s">"type"</span>: <span class="s">"click"</span>, <span class="s">"x"</span>: x, <span class="s">"y"</span>: y}:
+        ...
+    <span class="k">case</span> {<span class="s">"type"</span>: <span class="s">"key"</span>, <span class="s">"key"</span>: str() <span class="k">as</span> k, **rest}:
+        ...
+</pre></div>
+
+<p>Unlike sequence patterns, mapping patterns <strong>ignore extra keys</strong>. This makes <code>match</code> nice for JSON-like data.</p>
+
+<p>Pattern matching is powerful, but do not replace every <code>if/elif</code> with it. Use it when you branch on the <em>shape</em> or <em>type</em> of data. Full tutorial: <a href="https://peps.python.org/pep-0636/">PEP 636</a>.</p>
+
+<h2 id="defining">4.8. Defining Functions<a class="headerlink" href="#defining">¶</a></h2>
+
+<div class="highlight"><pre><span class="k">def</span> fib(n):
+    <span class="s">"""Print a Fibonacci series less than n."""</span>
+    a, b = <span class="n">0</span>, <span class="n">1</span>
+    <span class="k">while</span> a &lt; n:
+        print(a, end=<span class="s">' '</span>)
+        a, b = b, a+b
+    print()
+</pre></div>
+
+<p><code>def</code>, a name, parameters in parentheses, a colon, an indented body. The first string in the body is the <strong>docstring</strong> (4.9.7). No return type, no access modifier, no <code>static</code>. Now the parts that work differently from C#.</p>
+
+<h3 id="def-runtime"><code>def</code> is a statement that runs<a class="headerlink" href="#def-runtime">¶</a></h3>
+
+<p>In C#, methods exist at compile time. In Python, <code>def</code> is executed when the interpreter reaches it: it creates a <strong>function object</strong> and binds it to the name <code>fib</code>. Consequences:</p>
+<ul>
+  <li>You cannot call a function before its <code>def</code> has run. (Inside another function body this is fine — the call happens later.)</li>
+  <li>Functions are ordinary objects. You can assign them (<code>f = fib</code>), store them in lists and dicts, pass and return them. Like C# delegates or JS functions, but with no delegate types needed.</li>
+  <li><strong>No overloading.</strong> A second <code>def area(w, h)</code> just rebinds the name <code>area</code>; the first version is gone, and <code>area(2)</code> raises <code>TypeError: area() missing 1 required positional argument: 'h'</code>. Use default values, <code>*args</code>, or <code>functools.singledispatch</code> instead.</li>
+</ul>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>fib
+&lt;function fib at 0x10042ed0&gt;
+<span class="gp">&gt;&gt;&gt; </span>f = fib
+<span class="gp">&gt;&gt;&gt; </span>f(100)
+0 1 1 2 3 5 8 13 21 34 55 89
+</pre></div>
+
+<p><strong>Trap: Forgetting the parentheses.</strong></p>
+
+<div class="highlight"><span class="lang">A function object is always truthy</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> is_admin():
+<span class="gp">... </span>    <span class="k">return</span> <span class="k">False</span>
+...
+<span class="gp">&gt;&gt;&gt; </span><span class="k">if</span> is_admin:                 <span class="c"># no () — tests the function object itself</span>
+<span class="gp">... </span>    print(<span class="s">"access granted"</span>)
+...
+access granted
+<span class="gp">&gt;&gt;&gt; </span>is_admin()
+False
+</pre></div>
+
+<p>In C#, <code>if (IsAdmin)</code> on a method group does not compile. In Python, a function is a normal object, and every object without <code>__bool__</code> or <code>__len__</code> is truthy. So this code runs and is wrong. The same bug happens with <code>if user.is_active:</code> when <code>is_active</code> is a method and not a property. mypy reports it by default (error code <code>truthy-function</code>), which is one more reason to run a type checker.</p>
+
+<p><strong>Pattern: A dict of functions instead of a long elif chain.</strong></p>
+
+<div class="highlight"><span class="lang">Dispatch table</span><pre><span class="k">import</span> operator
+
+OPS = {
+    <span class="s">"+"</span>: operator.add,       <span class="c"># operator.add(a, b) is a + b, as a function</span>
+    <span class="s">"-"</span>: operator.sub,
+    <span class="s">"*"</span>: operator.mul,
+    <span class="s">"/"</span>: operator.truediv,
+}
+
+<span class="k">def</span> calc(a, op, b):
+    <span class="k">try</span>:
+        func = OPS[op]
+    <span class="k">except</span> KeyError:
+        <span class="k">raise</span> ValueError(<span class="s">f"unknown operator {op!r}"</span>) <span class="k">from</span> <span class="k">None</span>
+    <span class="k">return</span> func(a, b)
+
+print(calc(<span class="n">6</span>, <span class="s">"*"</span>, <span class="n">7</span>))      <span class="c"># 42</span>
+print(calc(<span class="n">1</span>, <span class="s">"/"</span>, <span class="n">4</span>))      <span class="c"># 0.25</span>
+</pre></div>
+
+<p>Functions are values, so a <code>dict</code> that maps keys to functions replaces a C# <code>switch</code> that only calls methods. Adding a case means adding one line, and the table can be built at run time, for example by plugins. The <code>operator</code> module has a function for every operator, so you rarely need a <code>lambda</code> here. (<code>from None</code> hides the internal <code>KeyError</code> from the traceback; chapter 8.)</p>
+
+<p><strong>Pattern: Overloading by type with singledispatch.</strong></p>
+
+<div class="highlight"><span class="lang">functools.singledispatch — choose the function by the type of the FIRST argument</span><pre><span class="k">from</span> functools <span class="k">import</span> singledispatch
+
+@singledispatch
+<span class="k">def</span> to_json(value) -&gt; str:              <span class="c"># the fallback for unknown types</span>
+    <span class="k">raise</span> TypeError(<span class="s">f"cannot serialize {type(value).__name__}"</span>)
+
+@to_json.register
+<span class="k">def</span> _(value: int) -&gt; str:               <span class="c"># chosen from the type hint</span>
+    <span class="k">return</span> str(value)
+
+@to_json.register
+<span class="k">def</span> _(value: str) -&gt; str:
+    <span class="k">return</span> <span class="s">'"'</span> + value.replace(<span class="s">'"'</span>, <span class="s">'\\"'</span>) + <span class="s">'"'</span>
+
+@to_json.register
+<span class="k">def</span> _(value: list) -&gt; str:
+    <span class="k">return</span> <span class="s">"["</span> + <span class="s">", "</span>.join(to_json(v) <span class="k">for</span> v <span class="k">in</span> value) + <span class="s">"]"</span>
+
+print(to_json([<span class="n">1</span>, <span class="s">"a"</span>, [<span class="n">2</span>]]))           <span class="c"># [1, "a", [2]]</span>
+</pre></div>
+
+<p>This is the closest Python gets to C# method overloading. The important difference is that the choice happens at <strong>run time</strong>, by the real type of the first argument (like a virtual call), not at compile time by the declared types. The function name <code>_</code> means "I never call this by name". The <code>@...</code> lines are decorators (chapter 9).</p>
+
+<h3 id="return-none">Every function returns something<a class="headerlink" href="#return-none">¶</a></h3>
+
+<p>There is no <code>void</code>. A function without <code>return</code>, or with a bare <code>return</code>, returns <code>None</code>. The REPL hides <code>None</code> results, so use <code>print(fib(0))</code> to see it. To return several values, return a <strong>tuple</strong> and unpack it: <code>return low, high</code> → <code>lo, hi = bounds(data)</code>. This replaces C# <code>out</code> parameters.</p>
+
+<div class="highlight"><pre><span class="k">def</span> fib2(n):
+    <span class="s">"""Return a list containing the Fibonacci series up to n."""</span>
+    result = []
+    a, b = <span class="n">0</span>, <span class="n">1</span>
+    <span class="k">while</span> a &lt; n:
+        result.append(a)     <span class="c"># a method call; faster than result = result + [a]</span>
+        a, b = b, a+b
+    <span class="k">return</span> result
+</pre></div>
+
+<h3 id="scopes">Scopes: local, enclosing, global, built-in<a class="headerlink" href="#scopes">¶</a></h3>
+
+<p>When you <strong>read</strong> a name inside a function, Python looks it up in this order — known as <strong>LEGB</strong>:</p>
+<ol>
+  <li><strong>L</strong>ocal — the function's own names (parameters and anything assigned in it)</li>
+  <li><strong>E</strong>nclosing — outer functions, if this function is nested</li>
+  <li><strong>G</strong>lobal — the module (file) level</li>
+  <li><strong>B</strong>uilt-in — <code>print</code>, <code>len</code>, <code>range</code>…</li>
+</ol>
+
+<p>But <strong>assigning</strong> a name anywhere in a function makes it local <em>for the whole function</em>. The compiler decides this before the function runs. <strong>Predict:</strong></p>
+
+<div class="highlight"><pre>count = <span class="n">0</span>
+
+<span class="k">def</span> inc():
+    count += <span class="n">1</span>
+
+inc()
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+  <p><code>UnboundLocalError: cannot access local variable 'count' where it is not associated with a value</code>. Because <code>count</code> is assigned in <code>inc</code>, it is local there; <code>count += 1</code> tries to read the local before it has a value. In C# and JS this would just change the outer variable.</p>
+  <p>To rebind an outer name you must say so:</p>
+<div class="highlight"><pre><span class="k">def</span> inc():
+    <span class="k">global</span> count          <span class="c"># module-level name</span>
+    count += <span class="n">1</span>
+
+<span class="k">def</span> counter():
+    n = <span class="n">0</span>
+    <span class="k">def</span> step():
+        <span class="k">nonlocal</span> n        <span class="c"># name from the enclosing function</span>
+        n += <span class="n">1</span>
+        <span class="k">return</span> n
+    <span class="k">return</span> step
+</pre></div>
+  <p>In practice, <code>global</code> is a code smell — prefer passing values and returning results, or a class. <code>nonlocal</code> is fine in closures and decorators.</p>
+</details>
+
+<p>Note that this rule is only about <strong>rebinding</strong> a name. Calling a method on an outer object (<code>items.append(x)</code>) is not an assignment to <code>items</code>, so it works without any keyword.</p>
+
+<h3 id="call-by">How arguments are passed<a class="headerlink" href="#call-by">¶</a></h3>
+
+<p>The tutorial says "call by value, where the value is always an object reference". People also call it <strong>call by sharing</strong> or "pass by assignment": the parameter is a new name bound to the same object the caller passed.</p>
+
+<div class="highlight"><pre><span class="k">def</span> mutate(lst):
+    lst.append(<span class="n">99</span>)        <span class="c"># changes the shared object: caller sees it</span>
+
+<span class="k">def</span> rebind(lst):
+    lst = [<span class="n">0</span>]              <span class="c"># points the LOCAL name elsewhere: caller does not see it</span>
+
+a = [<span class="n">1</span>]
+mutate(a)
+rebind(a)
+print(a)                   <span class="c"># [1, 99]</span>
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> exactly how a <em>reference type</em> passed <em>without</em> <code>ref</code> behaves. JS objects behave the same way.</p>
+  <p><strong>Important difference:</strong> in Python <em>every</em> value works like this, including ints and strings. They only look "by value" because they are immutable: you cannot change them, only rebind the name. There is no <code>ref</code>, <code>out</code> or <code>in</code>.</p>
+</div>
+
+<h2 id="more-functions">4.9. More on Defining Functions<a class="headerlink" href="#more-functions">¶</a></h2>
+
+<h3 id="defaults">4.9.1. Default Argument Values<a class="headerlink" href="#defaults">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">def</span> ask_ok(prompt, retries=<span class="n">4</span>, reminder=<span class="s">'Please try again!'</span>):
+    <span class="k">while</span> True:
+        reply = input(prompt)
+        <span class="k">if</span> reply <span class="k">in</span> {<span class="s">'y'</span>, <span class="s">'ye'</span>, <span class="s">'yes'</span>}:     <span class="c"># `in` = membership test; {...} is a set</span>
+            <span class="k">return</span> True
+        <span class="k">if</span> reply <span class="k">in</span> {<span class="s">'n'</span>, <span class="s">'no'</span>, <span class="s">'nop'</span>, <span class="s">'nope'</span>}:
+            <span class="k">return</span> False
+        retries = retries - <span class="n">1</span>
+        <span class="k">if</span> retries &lt; <span class="n">0</span>:
+            <span class="k">raise</span> ValueError(<span class="s">'invalid user response'</span>)
+        print(reminder)
+
+ask_ok(<span class="s">'Quit?'</span>)
+ask_ok(<span class="s">'Overwrite?'</span>, <span class="n">2</span>)
+ask_ok(<span class="s">'Overwrite?'</span>, <span class="n">2</span>, <span class="s">'Only yes or no!'</span>)
+</pre></div>
+
+<p>The key rule: <strong>a default value is evaluated once, when <code>def</code> runs</strong> — not on each call. So this prints 5, not 6:</p>
+
+<div class="highlight"><pre>i = <span class="n">5</span>
+<span class="k">def</span> f(arg=i):
+    print(arg)
+i = <span class="n">6</span>
+f()          <span class="c"># 5</span>
+</pre></div>
+
+<p><strong>Predict the output</strong> — the most famous Python trap:</p>
+
+<div class="highlight"><pre><span class="k">def</span> f(a, L=[]):
+    L.append(a)
+    <span class="k">return</span> L
+
+print(f(<span class="n">1</span>))
+print(f(<span class="n">2</span>))
+print(f(<span class="n">3</span>))
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+<div class="highlight"><pre>[1]
+[1, 2]
+[1, 2, 3]
+</pre></div>
+  <p>One list was created when <code>def</code> ran, and it is stored on the function object (<code>f.__defaults__</code>). Every call that uses the default gets that <strong>same</strong> list and keeps adding to it.</p>
+  <p>The standard fix — use <code>None</code> as a "not given" marker:</p>
+<div class="highlight"><pre><span class="k">def</span> f(a, L=None):
+    <span class="k">if</span> L <span class="k">is</span> None:
+        L = []
+    L.append(a)
+    <span class="k">return</span> L
+</pre></div>
+</details>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C#:</strong> defaults must be compile-time constants, so this trap cannot happen.</p>
+  <p><strong>JS/TS:</strong> <code>function f(a, L = [])</code> creates a <strong>new</strong> array on every call. A TypeScript habit will produce exactly this bug in Python.</p>
+  <p><strong>Rule:</strong> never use a mutable default (<code>[]</code>, <code>{}</code>, <code>set()</code>, an object). Immutable defaults (numbers, strings, <code>None</code>, tuples) are always safe. Ruff warns about this (rule B006).</p>
+</div>
+
+<h3 id="keyword-args">4.9.2. Keyword Arguments<a class="headerlink" href="#keyword-args">¶</a></h3>
+
+<p>Any parameter can be passed <strong>by position or by name</strong> (unless the function restricts it, see 4.9.3):</p>
+
+<div class="highlight"><pre><span class="k">def</span> parrot(voltage, state=<span class="s">'a stiff'</span>, action=<span class="s">'voom'</span>, type=<span class="s">'Norwegian Blue'</span>):
+    ...
+
+parrot(<span class="n">1000</span>)                                    <span class="c"># 1 positional</span>
+parrot(voltage=<span class="n">1000</span>)                            <span class="c"># 1 keyword</span>
+parrot(action=<span class="s">'VOOOOOM'</span>, voltage=<span class="n">1000000</span>)       <span class="c"># keywords in any order</span>
+parrot(<span class="s">'a thousand'</span>, state=<span class="s">'pushing up the daisies'</span>)
+
+parrot()                       <span class="c"># TypeError: required argument missing</span>
+parrot(voltage=<span class="n">5.0</span>, <span class="s">'dead'</span>)    <span class="c"># SyntaxError: positional after keyword</span>
+parrot(<span class="n">110</span>, voltage=<span class="n">220</span>)       <span class="c"># TypeError: got multiple values for 'voltage'</span>
+parrot(actor=<span class="s">'John Cleese'</span>)    <span class="c"># TypeError: unexpected keyword argument</span>
+</pre></div>
+
+<p>This is like C# named arguments (<code>Parrot(voltage: 1000)</code>), with the same rule: positional first, then named. Unlike C#, wrong calls are only caught at run time (or by a type checker).</p>
+
+<p>Side note: the tutorial names a parameter <code>type</code>, which <strong>shadows</strong> the built-in <code>type()</code> inside that function. It is legal (built-ins are not keywords), but avoid it. Same for <code>list</code>, <code>dict</code>, <code>id</code>, <code>input</code>, <code>sum</code>.</p>
+
+<p><strong>Trap: Shadowing a built-in name.</strong></p>
+
+<div class="highlight"><span class="lang">list, str, id, sum, input… are names, not keywords</span><pre><span class="gp">&gt;&gt;&gt; </span>list = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]            <span class="c"># legal: binds a new global called list</span>
+<span class="gp">&gt;&gt;&gt; </span>list(<span class="s">"abc"</span>)
+Traceback (most recent call last):
+  ...
+TypeError: 'list' object is not callable
+<span class="gp">&gt;&gt;&gt; </span><span class="k">del</span> list                    <span class="c"># removes YOUR name; the built-in is visible again</span>
+<span class="gp">&gt;&gt;&gt; </span>list(<span class="s">"abc"</span>)
+['a', 'b', 'c']
+</pre></div>
+
+<p>Built-ins live in the last scope of the LEGB order (the <code>builtins</code> module). Any name you assign in a module or function hides them. The error appears much later, far from the assignment. Common victims: <code>list</code>, <code>dict</code>, <code>str</code>, <code>id</code>, <code>type</code>, <code>input</code>, <code>sum</code>, <code>max</code>, <code>filter</code>. Ruff's rules <code>A001</code>–<code>A002</code> warn about this. When the natural name is taken, the convention is a trailing underscore: <code>type_</code>, <code>id_</code>.</p>
+
+<h3 id="kwargs"><code>*args</code> and <code>**kwargs</code><a class="headerlink" href="#kwargs">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">def</span> cheeseshop(kind, *arguments, **keywords):
+    print(<span class="s">"kind:"</span>, kind)
+    print(<span class="s">"extra positional:"</span>, arguments)   <span class="c"># a tuple</span>
+    print(<span class="s">"extra keyword:"</span>, keywords)       <span class="c"># a dict, in call order</span>
+
+cheeseshop(<span class="s">"Limburger"</span>, <span class="s">"It's very runny, sir."</span>, <span class="s">"Really runny."</span>,
+           shopkeeper=<span class="s">"Michael Palin"</span>, client=<span class="s">"John Cleese"</span>)
+</pre></div>
+
+<div class="highlight"><pre>kind: Limburger
+extra positional: ("It's very runny, sir.", 'Really runny.')
+extra keyword: {'shopkeeper': 'Michael Palin', 'client': 'John Cleese'}
+</pre></div>
+
+<ul>
+  <li><code>*name</code> collects extra <strong>positional</strong> arguments into a <strong>tuple</strong> — like C# <code>params object[]</code> or TS <code>...rest</code>.</li>
+  <li><code>**name</code> collects extra <strong>keyword</strong> arguments into a <strong>dict</strong>. C# and TS have nothing like it.</li>
+  <li>The names <code>args</code> and <code>kwargs</code> are only a <strong>convention</strong>; the <code>*</code> and <code>**</code> are the syntax.</li>
+</ul>
+
+<p>You will see <code>def wrapper(*args, **kwargs)</code> everywhere in decorators and wrappers: it means "accept anything and pass it on". In your own APIs, prefer explicit parameters — they are self-documenting and type-checkable.</p>
+
+<h3 id="special-params">4.9.3. Special parameters: <code>/</code> and <code>*</code><a class="headerlink" href="#special-params">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">def</span> f(pos1, pos2, /, pos_or_kwd, *, kwd1, kwd2):
+      -----------    ----------     ----------
+        |             |                  |
+        |        Positional or keyword   |
+        |                                - Keyword only
+         -- Positional only
+</pre></div>
+
+<ul>
+  <li>Parameters <strong>before <code>/</code></strong> are <strong>positional-only</strong> (Python 3.8+): callers cannot use their names.</li>
+  <li>Parameters <strong>after <code>*</code></strong> (or after <code>*args</code>) are <strong>keyword-only</strong>: callers must use their names.</li>
+  <li>Everything in between: either way (the default).</li>
+</ul>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> combined_example(pos_only, /, standard, *, kwd_only):
+<span class="gp">... </span>    print(pos_only, standard, kwd_only)
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span>combined_example(1, 2, kwd_only=3)
+1 2 3
+<span class="gp">&gt;&gt;&gt; </span>combined_example(1, standard=2, kwd_only=3)
+1 2 3
+<span class="gp">&gt;&gt;&gt; </span>combined_example(1, 2, 3)
+TypeError: combined_example() takes 2 positional arguments but 3 were given
+<span class="gp">&gt;&gt;&gt; </span>combined_example(pos_only=1, standard=2, kwd_only=3)
+TypeError: combined_example() got some positional-only arguments passed as keyword arguments: 'pos_only'
+</pre></div>
+
+<p><strong>When to use which</strong> (in practice):</p>
+<ul>
+  <li><strong>Keyword-only is very common</strong> in modern code. Use it for options, flags and anything after the first one or two "main" arguments: <code>def connect(host, *, timeout=10, retry=False)</code>. Then <code>connect("db", 5)</code> fails, and calls read clearly: <code>connect("db", timeout=5)</code>. Boolean flags should <em>always</em> be keyword-only — <code>save(doc, True)</code> means nothing to a reader.</li>
+  <li><strong>Positional-only</strong> is mostly for library authors: when the name means nothing (<code>len(obj)</code>, <code>abs(x)</code>), or to be free to rename a parameter later without breaking callers. In C#, renaming a parameter can break callers who used named arguments; <code>/</code> prevents that in Python.</li>
+  <li>It also solves a name clash with <code>**kwargs</code>: in <code>def foo(name, /, **kwds)</code> a caller can pass a keyword called <code>name</code> and it goes into <code>kwds</code>.</li>
+</ul>
+
+<p>You will see <code>/</code> in the signatures shown by <code>help()</code> for many built-ins, e.g. <code>help(len)</code> shows <code>len(obj, /)</code>. Now you know what it means.</p>
+
+<h3 id="arbitrary">4.9.4. Arbitrary Argument Lists<a class="headerlink" href="#arbitrary">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> concat(*args, sep=<span class="s">"/"</span>):        <span class="c"># anything after *args is keyword-only</span>
+<span class="gp">... </span>    <span class="k">return</span> sep.join(args)
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span>concat(<span class="s">"earth"</span>, <span class="s">"mars"</span>, <span class="s">"venus"</span>)
+'earth/mars/venus'
+<span class="gp">&gt;&gt;&gt; </span>concat(<span class="s">"earth"</span>, <span class="s">"mars"</span>, <span class="s">"venus"</span>, sep=<span class="s">"."</span>)
+'earth.mars.venus'
+</pre></div>
+
+<h3 id="unpacking">4.9.5. Unpacking Argument Lists<a class="headerlink" href="#unpacking">¶</a></h3>
+
+<p>The same <code>*</code> and <code>**</code> work in the <strong>call</strong>, in the opposite direction — they spread a collection into separate arguments:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>args = [3, 6]
+<span class="gp">&gt;&gt;&gt; </span>list(range(*args))                 <span class="c"># same as range(3, 6)</span>
+[3, 4, 5]
+<span class="gp">&gt;&gt;&gt; </span>options = {<span class="s">"timeout"</span>: 1, <span class="s">"retry"</span>: True}
+<span class="gp">&gt;&gt;&gt; </span>connect(<span class="s">"db"</span>, **options)            <span class="c"># same as connect("db", timeout=1, retry=True)</span>
+</pre></div>
+
+<p>This is JS spread (<code>f(...args)</code>), plus <code>**</code> for named arguments. Remember the rule: <strong>in a <code>def</code>, <code>*</code>/<code>**</code> collect; in a call, they spread.</strong></p>
+
+<h3 id="lambda">4.9.6. Lambda Expressions<a class="headerlink" href="#lambda">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>pairs = [(1, <span class="s">'one'</span>), (2, <span class="s">'two'</span>), (3, <span class="s">'three'</span>), (4, <span class="s">'four'</span>)]
+<span class="gp">&gt;&gt;&gt; </span>pairs.sort(key=<span class="k">lambda</span> pair: pair[1])     <span class="c"># sort by the second item</span>
+<span class="gp">&gt;&gt;&gt; </span>pairs
+[(4, 'four'), (1, 'one'), (3, 'three'), (2, 'two')]
+</pre></div>
+
+<p><code>lambda params: expression</code> is a small anonymous function — C# <code>pair =&gt; pair.Item2</code>, JS <code>pair =&gt; pair[1]</code>. Differences:</p>
+<ul>
+  <li>The body is <strong>one expression</strong> only. No statements, no assignments, no multi-line body. If you need more, write a <code>def</code> (functions can be defined inside functions).</li>
+  <li>PEP 8 says don't assign a lambda to a name (<code>f = lambda x: x + 1</code>); use <code>def f(x):</code> — it gets a proper name in tracebacks.</li>
+  <li>Python's sort uses a <strong>key function</strong> (like LINQ <code>OrderBy(x =&gt; ...)</code>), not a comparison function like JS <code>sort((a, b) =&gt; ...)</code>.</li>
+</ul>
+
+<p>Lambdas (and nested <code>def</code>s) are <strong>closures</strong>: they can use names from the enclosing function, as in the tutorial's <code>make_incrementor(n)</code>, which returns <code>lambda x: x + n</code>. <strong>Predict:</strong></p>
+
+<div class="highlight"><pre>funcs = [<span class="k">lambda</span>: i <span class="k">for</span> i <span class="k">in</span> range(<span class="n">3</span>)]
+print([f() <span class="k">for</span> f <span class="k">in</span> funcs])
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+  <p><code>[2, 2, 2]</code>. Closures capture the <strong>variable</strong>, not its value at that moment ("late binding"). When the lambdas run, <code>i</code> is 2. This is the old JS <code>var</code> in a loop bug; C# fixed it for <code>foreach</code> in C# 5 by giving each iteration a fresh variable — Python did not. The idiomatic fix uses a default value, which <em>is</em> evaluated immediately:</p>
+<div class="highlight"><pre>funcs = [<span class="k">lambda</span> i=i: i <span class="k">for</span> i <span class="k">in</span> range(<span class="n">3</span>)]   <span class="c"># [0, 1, 2]</span>
+</pre></div>
+  <p>(<code>functools.partial</code> is another clean fix.)</p>
+</details>
+
+<p><strong>Pattern: Fixing some arguments with partial.</strong></p>
+
+<div class="highlight"><span class="lang">functools.partial</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> functools <span class="k">import</span> partial
+<span class="gp">&gt;&gt;&gt; </span>parse_hex = partial(int, base=<span class="n">16</span>)    <span class="c"># a new callable: int(..., base=16)</span>
+<span class="gp">&gt;&gt;&gt; </span>parse_hex(<span class="s">"ff"</span>), parse_hex(<span class="s">"10"</span>)
+(255, 16)
+<span class="gp">&gt;&gt;&gt; </span>list(map(parse_hex, [<span class="s">"a"</span>, <span class="s">"b"</span>]))
+[10, 11]
+</pre></div>
+
+<p><code>partial</code> builds a new callable with some arguments already filled in. It does the same job as the lambda <code>lambda s: int(s, base=16)</code>, but its arguments are evaluated <strong>now</strong>, so it avoids the late-binding trap shown above. It also has a readable <code>repr</code>, which helps when you debug.</p>
+
+<h3 id="docstrings">4.9.7. Documentation Strings<a class="headerlink" href="#docstrings">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">def</span> my_function():
+    <span class="s">"""Do nothing, but document it.
+
+    No, really, it doesn't do anything.
+    """</span>
+    <span class="k">pass</span>
+
+print(my_function.__doc__)    <span class="c"># the docstring is stored on the object</span>
+help(my_function)             <span class="c"># and shown by help() and by your IDE</span>
+</pre></div>
+
+<p>A <strong>docstring</strong> is the first string literal in a module, class or function. Unlike a C# XML doc comment or JSDoc, it is not a comment: it is kept at run time in the <code>__doc__</code> attribute. Conventions (<a href="https://peps.python.org/pep-0257/">PEP 257</a>):</p>
+<ul>
+  <li>Always triple double quotes <code>"""</code>.</li>
+  <li>First line: a short summary sentence, starting with a capital letter and ending with a period. Don't repeat the name or the types.</li>
+  <li>For more, a blank line, then details. Python strips the common indentation for you.</li>
+</ul>
+
+<p>The tutorial does not mention it, but teams pick a <strong>docstring style</strong> for parameters and return values. The most common is the Google style:</p>
+
+<div class="highlight"><pre><span class="k">def</span> fetch_user(user_id: int, *, include_deleted: bool = False) -&gt; dict:
+    <span class="s">"""Load a user from the database.
+
+    Args:
+        user_id: Primary key of the user.
+        include_deleted: Also return soft-deleted users.
+
+    Returns:
+        The user as a dict.
+
+    Raises:
+        KeyError: If no user has this id.
+    """</span>
+</pre></div>
+
+<p>The <code>&gt;&gt;&gt;</code> lines that the tutorial shows inside a docstring are not decoration: the standard <code>doctest</code> module can run them as tests.</p>
+
+<h3 id="annotations">4.9.8. Function Annotations<a class="headerlink" href="#annotations">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> f(ham: str, eggs: str = <span class="s">'eggs'</span>) -&gt; str:
+<span class="gp">... </span>    <span class="k">return</span> ham + <span class="s">' and '</span> + eggs
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span>f.__annotations__
+{'ham': &lt;class 'str'&gt;, 'eggs': &lt;class 'str'&gt;, 'return': &lt;class 'str'&gt;}
+<span class="gp">&gt;&gt;&gt; </span>f(1)          <span class="c"># the annotation does not stop this call</span>
+TypeError: unsupported operand type(s) for +: 'int' and 'str'
+</pre></div>
+
+<p><code>name: type</code> after a parameter and <code>-&gt; type</code> before the colon are <strong>annotations</strong>. The tutorial calls them "completely optional metadata", which is technically true: Python stores them and does nothing else. <code>f(1)</code> is not rejected at the call; it fails later, inside the body, on the <code>+</code>.</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>TypeScript equivalent:</strong> almost exactly TS types: same <code>name: type</code> syntax, checked by a separate tool (mypy or pyright, like <code>tsc</code>), ignored at run time.</p>
+  <p><strong>C#:</strong> types are part of the program and enforced by the compiler and runtime.</p>
+  <p><strong>Important difference:</strong> unlike TS, annotations are <em>not erased</em> — they stay on the function object. Libraries read them at run time: FastAPI and pydantic use them to validate and convert request data, and <code>@dataclass</code> uses them to find fields. So "type hints do nothing" is only true for the interpreter itself.</p>
+</div>
+
+<p>In professional code today, type hints are the norm. Modern syntax you will see (Python 3.10+): <code>list[int]</code>, <code>dict[str, float]</code>, <code>int | None</code> (like TS <code>number | null</code>). Since <strong>Python 3.14</strong>, annotations are evaluated <em>lazily</em> — only when something reads them — so a hint can refer to a class defined later in the file. (In older code you will see <code>from __future__ import annotations</code> or quoted hints like <code>"Point"</code> for the same purpose.) Typing gets its own topic later.</p>
+
+<p><strong>Pattern: Typing callbacks with Callable.</strong></p>
+
+<div class="highlight"><span class="lang">Func&lt;int, str&gt; in Python</span><pre><span class="k">from</span> collections.abc <span class="k">import</span> Callable
+
+<span class="k">def</span> apply_all(items: list[int], fn: Callable[[int], str]) -&gt; list[str]:
+    <span class="k">return</span> [fn(x) <span class="k">for</span> x <span class="k">in</span> items]
+
+print(apply_all([<span class="n">1</span>, <span class="n">2</span>], <span class="k">lambda</span> n: <span class="s">"#"</span> * n))   <span class="c"># ['#', '##']</span>
+print(apply_all([<span class="n">255</span>], hex))                  <span class="c"># ['0xff']  -- any callable works</span>
+</pre></div>
+
+<p><code>Callable[[int], str]</code> means "takes one <code>int</code>, returns a <code>str</code>", the same as C# <code>Func&lt;int, string&gt;</code> or TS <code>(n: number) =&gt; string</code>. <code>Callable[..., str]</code> means "any arguments". Import it from <code>collections.abc</code>; <code>typing.Callable</code> is the older spelling and still works.</p>
+
+<h2 id="style">4.10. Intermezzo: Coding Style<a class="headerlink" href="#style">¶</a></h2>
+
+<p><a href="https://peps.python.org/pep-0008/">PEP 8</a> is the style guide almost all Python code follows. The main points, plus what modern tooling does:</p>
+
+<ul>
+  <li><strong>4 spaces</strong> per level, no tabs.</li>
+  <li><strong>Line length:</strong> PEP 8 says 79 characters. Most projects now use the formatter default of <strong>88</strong> (Black and ruff format).</li>
+  <li>Blank lines between functions and classes (two at top level, one between methods).</li>
+  <li>Comments on their own line when possible. Write docstrings.</li>
+  <li>Spaces around operators and after commas, none just inside brackets: <code>a = f(1, 2) + g(3, 4)</code>. But <strong>no spaces</strong> around <code>=</code> in keyword arguments and defaults: <code>f(x, sep="/")</code>.</li>
+  <li>Use UTF-8 files and ASCII names.</li>
+</ul>
+
+<p><strong>Naming</strong> is the part most different from C#:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Kind</th><th>Python</th><th>C#</th></tr>
+  <tr><td>Functions, methods, variables, parameters</td><td><code>snake_case</code> → <code>get_user_name</code></td><td><code>GetUserName</code>, <code>userName</code></td></tr>
+  <tr><td>Classes, exceptions, type variables</td><td><code>PascalCase</code> → <code>HttpClient</code>, <code>ValueError</code></td><td>same</td></tr>
+  <tr><td>Constants</td><td><code>UPPER_SNAKE</code> → <code>MAX_RETRIES</code></td><td><code>MaxRetries</code></td></tr>
+  <tr><td>Modules and packages (files/folders)</td><td>short <code>lowercase</code> / <code>snake_case</code></td><td><code>PascalCase</code> namespaces</td></tr>
+  <tr><td>"Internal, don't use"</td><td>leading underscore: <code>_helper</code></td><td><code>private</code> / <code>internal</code></td></tr>
+  <tr><td>Interfaces</td><td>no <code>I</code> prefix</td><td><code>IRepository</code></td></tr>
+  <tr><td>First method parameter</td><td>always <code>self</code> (chapter 9)</td><td>implicit <code>this</code></td></tr>
+</table>
+</div>
+
+<p>Constants are only a convention: nothing stops <code>MAX_RETRIES = 5</code> from being reassigned (a type checker can enforce <code>Final</code>). You do not need to format by hand: <strong>ruff</strong> (<code>ruff format</code> + <code>ruff check</code>) formats your code and reports PEP 8 and bug patterns — set it up in your editor now, like Prettier + ESLint.</p>
+
+<div class="admonition tip">
+  <p class="admonition-title">What to take from this chapter</p>
+  <ul>
+    <li>Ternary: <code>a if cond else b</code>. <code>for</code> is foreach; use <code>enumerate</code>/<code>zip</code>, not <code>range(len(...))</code>.</li>
+    <li>Blocks have no scope; only functions (and classes, modules) do.</li>
+    <li>Don't change a list or dict while looping over it — loop over a copy or build a new one.</li>
+    <li><code>range(start, stop)</code> is lazy and excludes <code>stop</code>. Loop <code>else</code> = "no break".</li>
+    <li><code>match</code> (3.10+) is pattern matching; a bare name captures — use dotted names for constants.</li>
+    <li><code>def</code> runs at run time and creates an object; no overloading; no <code>void</code> (returns <code>None</code>).</li>
+    <li>Assigning a name makes it local for the whole function; <code>global</code>/<code>nonlocal</code> to rebind outer names.</li>
+    <li>Arguments are object references; mutations are visible, rebinding is not.</li>
+    <li><strong>Never use a mutable default.</strong> Use <code>None</code> and create inside.</li>
+    <li><code>*args</code>/<code>**kwargs</code> collect; <code>*</code>/<code>**</code> in a call spread. Make options keyword-only with <code>*</code>.</li>
+    <li>Lambdas are one expression; closures bind late.</li>
+    <li>Annotations are not enforced by the interpreter, but tools and libraries use them.</li>
+    <li><code>snake_case</code> for functions and variables; let ruff handle style.</li>
+  </ul>
+</div>
+
+<div class="admonition seealso">
+  <p class="admonition-title">See also</p>
+  <ul>
+    <li><a href="https://peps.python.org/pep-0636/">PEP 636 — Structural Pattern Matching: Tutorial</a></li>
+    <li><a href="https://docs.python.org/3/reference/compound_stmts.html#function-definitions">Function definitions</a> in the Language Reference</li>
+    <li><a href="https://peps.python.org/pep-0008/">PEP 8 — Style Guide</a> and <a href="https://peps.python.org/pep-0257/">PEP 257 — Docstring Conventions</a></li>
+    <li><a href="https://docs.python.org/3/faq/programming.html#why-are-default-values-shared-between-objects">FAQ: Why are default values shared between objects?</a></li>
+  </ul>
+</div>
+
+<p><strong>Next:</strong> <a href="05_data_structures.html">5. Data Structures</a> — more on lists, tuples, sets, dicts and comprehensions.</p>
+
+</main>
+
+<div class="footer">
+  Study notes based on <a href="https://docs.python.org/3/tutorial/controlflow.html">The Python Tutorial — More Control Flow Tools</a> (© Python Software Foundation), rewritten for a C#/TypeScript developer.
+</div>
+
+</body>
+</html>

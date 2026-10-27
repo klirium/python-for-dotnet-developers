@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3776ab">
+<title>8. Errors and Exceptions — for C# / TypeScript developers</title>
+<style>
+  /* Look and feel modelled on docs.python.org (pydoctheme) */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    --mono: menlo, consolas, monospace;
+    --bg: #ffffff;
+    --fg: #222222;
+    --muted: #555555;
+    --link: #0072aa;
+    --link-visited: #6363bb;
+    --link-hover: #0095c4;
+    --bar-bg: #f8f8f8;
+    --bar-border: #cccccc;
+    --heading: #1a1a1a;
+    --rule: #cccccc;
+    --code-bg: #ecf0f3;
+    --pre-bg: #eeffcc;
+    --pre-border: #aacc99;
+    --th-bg: #ededed;
+    --tip-bg: #ddffdd;
+    --tip-border: green;
+    --note-bg: #eeeeee;
+    --note-border: #cccccc;
+    --warn-bg: #ffe4e4;
+    --warn-border: red;
+    --seealso-bg: #ffffcc;
+    --seealso-border: #dddd66;
+    --cs-bg: #f3eefc;
+    --cs-border: #8a63d2;
+    --kw: #007020;
+    --str: #4070a0;
+    --num: #208050;
+    --com: #408090;
+    --prompt: #c65d09;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #222222;
+      --fg: rgba(255,255,255,0.87);
+      --muted: #aaaaaa;
+      --link: #77aaff;
+      --link-visited: #b48ae0;
+      --link-hover: #99c4ff;
+      --bar-bg: #333333;
+      --bar-border: #444444;
+      --heading: #ffffff;
+      --rule: #555555;
+      --code-bg: #424242;
+      --pre-bg: #333333;
+      --pre-border: #555555;
+      --th-bg: #333333;
+      --tip-bg: #2a442a;
+      --tip-border: #4caf50;
+      --note-bg: #333333;
+      --note-border: #555555;
+      --warn-bg: #4a2a2a;
+      --warn-border: #e57373;
+      --seealso-bg: #3d3d24;
+      --seealso-border: #8a8a3a;
+      --cs-bg: #2f2840;
+      --cs-border: #a688e0;
+      --kw: #66d9a6;
+      --str: #8cb4ff;
+      --num: #9ad49a;
+      --com: #8aa8b0;
+      --prompt: #f0a060;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:visited { color: var(--link-visited); }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  .related {
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    padding: 6px 16px;
+    font-size: 0.9em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .related .sep { color: var(--muted); margin: 0 4px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 8px 24px 48px; }
+  h1, h2, h3 { color: var(--heading); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2em; margin: 0.6em 0 0.5em; }
+  h2 { font-size: 1.5em; margin: 1.8em 0 0.6em; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.2em; margin: 1.4em 0 0.4em; }
+  .headerlink { visibility: hidden; margin-left: 6px; font-size: 0.8em; }
+  h1:hover .headerlink, h2:hover .headerlink, h3:hover .headerlink { visibility: visible; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .highlight {
+    margin: 12px 0;
+    overflow-x: auto;
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 3px;
+  }
+  .highlight pre { margin: 0; padding: 8px 12px; font-family: var(--mono); font-size: 0.88em; line-height: 1.45; }
+  .highlight .lang { display: block; font-size: 0.75em; color: var(--muted); padding: 4px 12px 0; font-family: var(--sans); }
+  .highlight .k { color: var(--kw); font-weight: bold; }
+  .highlight .s { color: var(--str); }
+  .highlight .n { color: var(--num); }
+  .highlight .c { color: var(--com); font-style: italic; }
+  .highlight .gp { color: var(--prompt); font-weight: bold; }
+
+  .admonition { margin: 16px 0; padding: 2px 14px 6px; border: 1px solid var(--note-border); background: var(--note-bg); border-radius: 3px; }
+  .admonition-title { font-weight: bold; margin: 8px 0 4px; }
+  .admonition p, .admonition ul { margin: 6px 0; }
+  .admonition.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+  .admonition.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+  .admonition.seealso { background: var(--seealso-bg); border-color: var(--seealso-border); }
+  .admonition.compare { background: var(--cs-bg); border-color: var(--cs-border); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); font-weight: 600; }
+
+  details { margin: 10px 0 16px; border: 1px dashed var(--pre-border); border-radius: 3px; padding: 6px 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--link); }
+
+  .footer {
+    border-top: 1px solid var(--bar-border);
+    background: var(--bar-bg);
+    padding: 12px 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) { .body { padding: 8px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<div class="related">
+  <div>
+    <a href="https://docs.python.org/3/">Python 3 docs</a><span class="sep">»</span>
+    <a href="index.html">The Python Tutorial</a><span class="sep">»</span>
+    8. Errors and Exceptions
+  </div>
+  <div>
+    <a href="https://docs.python.org/3/tutorial/errors.html">original</a>
+    <span class="sep">|</span>
+    <a href="07_input_and_output.html">← previous</a>
+    <span class="sep">|</span>
+    <a href="index.html">contents</a>
+    <span class="sep">|</span>
+    <a href="09_classes.html">next →</a>
+  </div>
+</div>
+
+<main class="body">
+
+<h1 id="top">8. Errors and Exceptions<a class="headerlink" href="#top">¶</a></h1>
+
+<p>Python exceptions work much like C# exceptions: <code>try</code>/<code>except</code>/<code>finally</code>, a class hierarchy, and stack unwinding. This chapter focuses on what is different: how to read a traceback, the hierarchy and its C# equivalents, the <code>else</code> clause, chaining, context managers, and exception groups. There is also a culture difference: Python uses exceptions <em>more</em> freely than C# does.</p>
+
+<p>There are two kinds of errors: <strong>syntax errors</strong>, found when the code is compiled, and <strong>exceptions</strong>, raised while it runs.</p>
+
+<h2 id="syntax">8.1. Syntax Errors<a class="headerlink" href="#syntax">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">while</span> True print(<span class="s">'Hello world'</span>)
+  File "&lt;stdin&gt;", line 1
+    while True print('Hello world')
+               ^^^^^
+SyntaxError: invalid syntax
+</pre></div>
+
+<p>The parser shows the line and points at where it noticed the problem. That is not always where the mistake is: here the missing <code>:</code> is just <em>before</em> <code>print</code>. Syntax errors are found when the file is compiled, so <strong>no line of that file runs</strong>. But a syntax error in a module you import only appears when the <code>import</code> statement runs: the <code>SyntaxError</code> is raised at run time, at that import, and can even be caught like any exception. There is no separate build step that checks all files first (a linter does that).</p>
+
+<h2 id="exceptions">8.2. Exceptions<a class="headerlink" href="#exceptions">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>10 * (1/0)
+Traceback (most recent call last):
+  File "&lt;stdin&gt;", line 1, in &lt;module&gt;
+    10 * (1/0)
+          ~^~
+ZeroDivisionError: division by zero
+<span class="gp">&gt;&gt;&gt; </span>4 + spam*3
+NameError: name 'spam' is not defined
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'2'</span> + 2
+TypeError: can only concatenate str (not "int") to str
+</pre></div>
+
+<p>The last line is the exception <strong>type</strong> and its <strong>message</strong>. Built-in exception names like <code>ValueError</code> are normal built-in names, not keywords.</p>
+
+<h3 id="traceback">Reading a traceback<a class="headerlink" href="#traceback">¶</a></h3>
+
+<p>A <strong>traceback</strong> is Python's stack trace. Here is a real one, three calls deep:</p>
+
+<div class="highlight"><pre>Traceback (most recent call last):
+  File "t1.py", line 4, in &lt;module&gt;
+    a()
+    ~^^
+  File "t1.py", line 1, in a
+    def a(): b()
+             ~^^
+  File "t1.py", line 2, in b
+    def b(): c()
+             ~^^
+  File "t1.py", line 3, in c
+    def c(): return None.upper()
+                    ^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'upper'
+</pre></div>
+
+<ul>
+  <li><strong>"most recent call last"</strong> — the order is the <strong>reverse</strong> of a C# stack trace. The top-level code is first; the line that failed is at the <strong>bottom</strong>, right above the error message. Read tracebacks <strong>bottom-up</strong>.</li>
+  <li><code>&lt;module&gt;</code> means "top-level code of a file", not a function.</li>
+  <li>The <code>~</code> and <code>^</code> markers (Python 3.11+) underline the exact sub-expression that failed.</li>
+  <li><code>'NoneType' object has no attribute 'upper'</code> is Python's <strong><code>NullReferenceException</code></strong>. You will see it a lot: some value was <code>None</code> when you expected an object. (A type checker catches many of these before run time, like C# nullable reference types.)</li>
+</ul>
+
+<h3 id="hierarchy">The built-in exception hierarchy<a class="headerlink" href="#hierarchy">¶</a></h3>
+
+<div class="highlight"><pre>BaseException
+ ├── SystemExit              raised by sys.exit()
+ ├── KeyboardInterrupt       Ctrl-C
+ ├── GeneratorExit
+ └── Exception               ← base of all "normal" errors; catch this, not BaseException
+      ├── ArithmeticError
+      │    └── ZeroDivisionError, OverflowError
+      ├── LookupError
+      │    ├── IndexError        list index out of range
+      │    └── KeyError          missing dict key
+      ├── OSError                files, sockets, OS calls
+      │    ├── FileNotFoundError, FileExistsError, PermissionError
+      │    └── ConnectionError, TimeoutError
+      ├── ValueError             right type, bad value: int("x")
+      ├── TypeError              wrong type: "2" + 2
+      ├── AttributeError         no such attribute (often on None)
+      ├── NameError              unknown name
+      ├── ImportError
+      │    └── ModuleNotFoundError
+      ├── RuntimeError
+      │    ├── NotImplementedError
+      │    └── RecursionError
+      └── StopIteration          end of an iterator (used internally by for loops)
+</pre></div>
+
+<div class="table-wrap">
+<table>
+  <tr><th>C# / .NET</th><th>Python</th></tr>
+  <tr><td><code>Exception</code></td><td><code>Exception</code></td></tr>
+  <tr><td><code>ArgumentException</code>, <code>FormatException</code></td><td><code>ValueError</code></td></tr>
+  <tr><td><code>ArgumentNullException</code>, <code>InvalidCastException</code></td><td><code>TypeError</code></td></tr>
+  <tr><td><code>NullReferenceException</code></td><td><code>AttributeError: 'NoneType' object has no attribute ...</code></td></tr>
+  <tr><td><code>KeyNotFoundException</code></td><td><code>KeyError</code></td></tr>
+  <tr><td><code>IndexOutOfRangeException</code></td><td><code>IndexError</code></td></tr>
+  <tr><td><code>IOException</code>, <code>FileNotFoundException</code></td><td><code>OSError</code>, <code>FileNotFoundError</code></td></tr>
+  <tr><td><code>InvalidOperationException</code></td><td>usually <code>RuntimeError</code> or <code>ValueError</code></td></tr>
+  <tr><td><code>NotImplementedException</code></td><td><code>NotImplementedError</code></td></tr>
+  <tr><td><code>StackOverflowException</code> (crashes the process)</td><td><code>RecursionError</code> (catchable; default limit ~1000 frames)</td></tr>
+  <tr><td><code>OperationCanceledException</code></td><td><code>asyncio.CancelledError</code> (a <code>BaseException</code>!)</td></tr>
+</table>
+</div>
+
+<p>Like C#, Python has <strong>no checked exceptions</strong> and no <code>throws</code> clause. A function documents what it raises in its docstring (<code>Raises:</code>).</p>
+
+<h2 id="handling">8.3. Handling Exceptions<a class="headerlink" href="#handling">¶</a></h2>
+
+<div class="highlight"><pre><span class="k">while</span> True:
+    <span class="k">try</span>:
+        x = int(input(<span class="s">"Please enter a number: "</span>))
+        <span class="k">break</span>
+    <span class="k">except</span> ValueError:
+        print(<span class="s">"Oops!  That was no valid number.  Try again..."</span>)
+</pre></div>
+
+<p>The <code>try</code> block runs. If an exception happens, the rest of the block is skipped and Python looks for the <strong>first</strong> <code>except</code> clause whose class matches (the class itself or a parent class). If none matches, the exception continues up the call stack — through any number of function calls — until something handles it, or the program stops with a traceback. At most one handler runs, and an exception raised inside a handler is not caught by its siblings. All the same as C#.</p>
+
+<h3 id="except-forms">Forms of <code>except</code><a class="headerlink" href="#except-forms">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">except</span> ValueError:                         <span class="c"># C#: catch (FormatException)</span>
+<span class="k">except</span> ValueError <span class="k">as</span> e:                    <span class="c"># C#: catch (FormatException e)</span>
+<span class="k">except</span> (ValueError, TypeError) <span class="k">as</span> e:       <span class="c"># several types: a tuple</span>
+<span class="k">except</span> ValueError, TypeError:              <span class="c"># 3.14+ (PEP 758): parentheses optional WITHOUT `as`</span>
+<span class="k">except</span> Exception <span class="k">as</span> e:                     <span class="c"># almost everything</span>
+<span class="k">except</span>:                                    <span class="c"># bare: EVERYTHING, even Ctrl-C — avoid</span>
+</pre></div>
+
+<p>The tutorial shows <code>except RuntimeError, TypeError, NameError:</code> — valid only since Python 3.14. Older versions require parentheses, and with <code>as</code> they are still required. (In ancient Python 2 code, <code>except ValueError, e:</code> meant <code>as e</code> — another reason the syntax was banned for years.)</p>
+
+<p>There is no exception filter like C# <code>catch (X e) when (cond)</code>. Check the condition inside the handler and use <code>raise</code> to pass it on.</p>
+
+<p><strong>Trap: except A or B: catches only A.</strong></p>
+
+<div class="highlight"><span class="lang">`or` is evaluated first, as a normal expression</span><pre><span class="gp">&gt;&gt;&gt; </span>ValueError <span class="k">or</span> TypeError        <span class="c"># `or` returns the first truthy operand</span>
+&lt;class 'ValueError'&gt;
+<span class="gp">&gt;&gt;&gt; </span><span class="k">try</span>:
+<span class="gp">... </span>    int(<span class="k">None</span>)                  <span class="c"># raises TypeError</span>
+<span class="gp">... </span><span class="k">except</span> ValueError <span class="k">or</span> TypeError:
+<span class="gp">... </span>    print(<span class="s">"handled"</span>)
+Traceback (most recent call last):
+  ...
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+<span class="gp">&gt;&gt;&gt; </span><span class="k">try</span>:
+<span class="gp">... </span>    int(<span class="k">None</span>)
+<span class="gp">... </span><span class="k">except</span> (ValueError, TypeError):   <span class="c"># a tuple of classes</span>
+<span class="gp">... </span>    print(<span class="s">"handled"</span>)
+handled
+</pre></div>
+
+<p>The expression after <code>except</code> is evaluated at run time, and <code>ValueError or TypeError</code> is just <code>ValueError</code>, because a class is truthy. Python gives no warning. Always use a tuple (or, since 3.14 and without <code>as</code>, the bare comma form).</p>
+
+<h3 id="order">Order matters<a class="headerlink" href="#order">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">class</span> B(Exception): <span class="k">pass</span>
+<span class="k">class</span> C(B): <span class="k">pass</span>
+<span class="k">class</span> D(C): <span class="k">pass</span>
+
+<span class="k">for</span> cls <span class="k">in</span> [B, C, D]:
+    <span class="k">try</span>:
+        <span class="k">raise</span> cls()
+    <span class="k">except</span> D:
+        print(<span class="s">"D"</span>)
+    <span class="k">except</span> C:
+        print(<span class="s">"C"</span>)
+    <span class="k">except</span> B:
+        print(<span class="s">"B"</span>)
+<span class="c"># prints B, C, D</span>
+</pre></div>
+
+<p>With <code>except B</code> first, it prints <code>B, B, B</code>, because the first matching clause wins. C# refuses to compile a <code>catch</code> that can never be reached; Python accepts it silently (linters warn).</p>
+
+<h3 id="exc-object">The exception object<a class="headerlink" href="#exc-object">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">try</span>:
+<span class="gp">... </span>    <span class="k">raise</span> Exception(<span class="s">'spam'</span>, <span class="s">'eggs'</span>)
+<span class="gp">... </span><span class="k">except</span> Exception <span class="k">as</span> inst:
+<span class="gp">... </span>    print(type(inst))    <span class="c"># the exception class</span>
+<span class="gp">... </span>    print(inst.args)     <span class="c"># all constructor arguments, as a tuple</span>
+<span class="gp">... </span>    print(inst)          <span class="c"># str(): what the traceback's last line shows</span>
+<span class="gp">... </span>    x, y = inst.args
+<span class="gp">...</span>
+&lt;class 'Exception'&gt;
+('spam', 'eggs')
+('spam', 'eggs')
+</pre></div>
+
+<p>An exception is a normal object. Its constructor arguments are stored in <code>.args</code> (there is no special <code>Message</code> property; <code>str(e)</code> is the message). Note that <code>str(KeyError("k"))</code> is <code>"'k'"</code> with quotes — <code>KeyError</code> shows the key's <code>repr</code>.</p>
+
+<p><strong>Predict:</strong></p>
+<div class="highlight"><pre><span class="k">try</span>:
+    <span class="n">1</span> / <span class="n">0</span>
+<span class="k">except</span> ZeroDivisionError <span class="k">as</span> e:
+    <span class="k">pass</span>
+print(e)
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+  <p><code>NameError: name 'e' is not defined</code>. Remember from chapter 4 that blocks have no scope — but this is a special case: Python <strong>deletes</strong> the <code>as</code> name at the end of the <code>except</code> block. (The exception holds a reference to the stack frames; keeping it alive would keep all their local variables in memory.) If you need the exception later, assign it to another name inside the block: <code>error = e</code>.</p>
+</details>
+
+<h3 id="base-vs-exception"><code>BaseException</code> vs <code>Exception</code><a class="headerlink" href="#base-vs-exception">¶</a></h3>
+
+<p><code>SystemExit</code>, <code>KeyboardInterrupt</code> and <code>GeneratorExit</code> are <strong>not</strong> subclasses of <code>Exception</code>. They mean "stop the program / this generator", and normal error handling should not stop them. So:</p>
+<ul>
+  <li><code>except Exception:</code> catches all real errors but lets Ctrl-C and <code>sys.exit()</code> through. Use this as your "catch-all".</li>
+  <li>A bare <code>except:</code> (or <code>except BaseException:</code>) also catches those — a program that ignores Ctrl-C. Linters flag it (ruff <code>E722</code>). Use it only to clean up and re-raise.</li>
+  <li><code>sys.exit(3)</code> simply <code>raise</code>s <code>SystemExit(3)</code>. That is why <code>finally</code> blocks still run when you call it.</li>
+</ul>
+
+<p>As the tutorial says, catch the most specific exceptions you can, and let unexpected ones propagate. A common pattern: handle what you understand, log and re-raise the rest:</p>
+
+<div class="highlight"><pre><span class="k">try</span>:
+    <span class="k">with</span> open(<span class="s">"myfile.txt"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+        i = int(f.readline().strip())
+<span class="k">except</span> OSError <span class="k">as</span> err:
+    print(<span class="s">"OS error:"</span>, err)
+<span class="k">except</span> ValueError:
+    print(<span class="s">"Could not convert data to an integer."</span>)
+<span class="k">except</span> Exception <span class="k">as</span> err:
+    print(f<span class="s">"Unexpected {err=}, {type(err)=}"</span>)
+    <span class="k">raise</span>                          <span class="c"># re-raise the same exception</span>
+</pre></div>
+
+<p><strong>Trap: A broad except hides your own bugs.</strong></p>
+
+<div class="highlight"><span class="lang">The typo is caught as if it were a network error</span><pre><span class="k">def</span> load_user(user_id):
+    <span class="k">try</span>:
+        reponse = {<span class="s">"id"</span>: user_id}       <span class="c"># typo: reponse</span>
+        <span class="k">return</span> response[<span class="s">"id"</span>]           <span class="c"># NameError, at run time</span>
+    <span class="k">except</span> Exception:
+        <span class="k">return</span> <span class="k">None</span>                     <span class="c"># "user not found"... forever</span>
+
+print(load_user(<span class="n">42</span>))                    <span class="c"># None — no traceback, no clue</span>
+</pre></div>
+
+<p>Python checks names only when the line runs (chapter 1), so a <code>NameError</code>, <code>AttributeError</code> or <code>TypeError</code> caused by a bug is an exception like any other. A wide <code>except</code> turns that bug into wrong data. Two rules: keep the <code>try</code> body to the one call that can fail in the way you expect, and catch the specific type, here <code>KeyError</code> or <code>LookupError</code>. Ruff reports the typo before you even run the code (<code>F821</code> undefined name).</p>
+
+<h3 id="else">The <code>else</code> clause<a class="headerlink" href="#else">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">for</span> arg <span class="k">in</span> sys.argv[<span class="n">1</span>:]:
+    <span class="k">try</span>:
+        f = open(arg, encoding=<span class="s">"utf-8"</span>)
+    <span class="k">except</span> OSError:
+        print(<span class="s">'cannot open'</span>, arg)
+    <span class="k">else</span>:                          <span class="c"># runs only if the try block raised nothing</span>
+        <span class="k">with</span> f:
+            print(arg, <span class="s">'has'</span>, len(f.readlines()), <span class="s">'lines'</span>)
+</pre></div>
+
+<p>C# has no equivalent. The point is <strong>precision</strong>: keep the <code>try</code> block as small as possible (only the line that can raise the error you expect), and put the "success" code in <code>else</code>. Otherwise an unrelated <code>OSError</code> in the success code would be caught by the handler meant for <code>open()</code>. The full order is <code>try</code> → <code>except</code> → <code>else</code> → <code>finally</code>.</p>
+
+<p>Handlers also catch exceptions from functions called inside the <code>try</code> block, at any depth — as in C#.</p>
+
+<h3 id="eafp">EAFP: exceptions as normal control flow<a class="headerlink" href="#eafp">¶</a></h3>
+
+<p>In C#, the rule is "exceptions are expensive and exceptional — check first" (<code>TryParse</code>, <code>TryGetValue</code>). Python's culture is <strong>EAFP</strong>, "Easier to Ask Forgiveness than Permission":</p>
+
+<div class="highlight"><pre><span class="c"># LBYL — "Look Before You Leap" (C# style)</span>
+<span class="k">if</span> key <span class="k">in</span> cache:
+    value = cache[key]
+<span class="k">else</span>:
+    value = compute(key)
+
+<span class="c"># EAFP — common Python style</span>
+<span class="k">try</span>:
+    value = cache[key]
+<span class="k">except</span> KeyError:
+    value = compute(key)
+</pre></div>
+
+<p>Both are fine, and for dicts <code>cache.get(key)</code> is often simplest. But EAFP is normal in Python: there is no <code>int.TryParse</code>, so you catch <code>ValueError</code>; the <code>for</code> loop itself ends when the iterator raises <code>StopIteration</code>. EAFP also avoids race conditions (the file can disappear between <code>exists()</code> and <code>open()</code>). In CPython 3.11+, a <code>try</code> block costs almost nothing when no exception is raised; raising and catching is slower, but not dramatically.</p>
+
+<h2 id="raising">8.4. Raising Exceptions<a class="headerlink" href="#raising">¶</a></h2>
+
+<div class="highlight"><pre><span class="k">raise</span> NameError(<span class="s">'HiThere'</span>)     <span class="c"># raise an instance: C# throw new ...</span>
+<span class="k">raise</span> ValueError                <span class="c"># a class is instantiated for you: ValueError()</span>
+</pre></div>
+
+<p>The keyword is <code>raise</code>, not <code>throw</code>. Only instances of <code>BaseException</code> subclasses can be raised — not strings or arbitrary objects (unlike JS, where you can <code>throw "oops"</code>).</p>
+
+<p>Inside an <code>except</code> block, a bare <code>raise</code> re-raises the current exception unchanged:</p>
+
+<div class="highlight"><pre><span class="k">try</span>:
+    <span class="k">raise</span> NameError(<span class="s">'HiThere'</span>)
+<span class="k">except</span> NameError:
+    print(<span class="s">'An exception flew by!'</span>)
+    <span class="k">raise</span>
+</pre></div>
+
+<p>Bare <code>raise</code> is the equivalent of C# <code>throw;</code>. In Python, <code>raise e</code> is less harmful than C# <code>throw e;</code> (the traceback is stored on the exception object, so the original frames are kept), but bare <code>raise</code> is still the clear, idiomatic choice.</p>
+
+<h3 id="which-to-raise">Which built-in to raise<a class="headerlink" href="#which-to-raise">¶</a></h3>
+<ul>
+  <li>Bad argument value → <code>ValueError("age must be positive, got -3")</code></li>
+  <li>Wrong argument type → <code>TypeError(...)</code></li>
+  <li>Missing key in your own mapping-like class → <code>KeyError(key)</code></li>
+  <li>"Abstract method" or not done yet → <code>NotImplementedError</code></li>
+  <li>An object in the wrong state → <code>RuntimeError</code>, or better, your own exception class</li>
+</ul>
+
+<h2 id="chaining">8.5. Exception Chaining<a class="headerlink" href="#chaining">¶</a></h2>
+
+<p>If a new exception is raised <strong>while handling</strong> another one, Python attaches the first one automatically and shows both:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">try</span>:
+<span class="gp">... </span>    open(<span class="s">"database.sqlite"</span>)
+<span class="gp">... </span><span class="k">except</span> OSError:
+<span class="gp">... </span>    <span class="k">raise</span> RuntimeError(<span class="s">"unable to handle error"</span>)
+<span class="gp">...</span>
+Traceback (most recent call last):
+  ...
+FileNotFoundError: [Errno 2] No such file or directory: 'database.sqlite'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  ...
+RuntimeError: unable to handle error
+</pre></div>
+
+<p>"During handling…" suggests a <em>bug in the handler</em>. When you are <strong>deliberately</strong> wrapping a low-level error in a higher-level one, say so with <code>from</code>:</p>
+
+<div class="highlight"><pre><span class="k">try</span>:
+    connect()
+<span class="k">except</span> ConnectionError <span class="k">as</span> exc:
+    <span class="k">raise</span> RuntimeError(<span class="s">'Failed to open database'</span>) <span class="k">from</span> exc
+<span class="c"># ... The above exception was the direct cause of the following exception: ...</span>
+
+<span class="k">try</span>:
+    open(<span class="s">'database.sqlite'</span>)
+<span class="k">except</span> OSError:
+    <span class="k">raise</span> RuntimeError <span class="k">from</span> None          <span class="c"># hide the original completely</span>
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> <code>throw new DbException("Failed to open database", innerException: ex);</code></p>
+  <p><strong>Python:</strong> <code>raise DbError("Failed to open database") from ex</code> stores the original in <code>__cause__</code>. The automatic chaining stores it in <code>__context__</code>. Both appear in the traceback, oldest first.</p>
+  <p><strong>Rule:</strong> when you translate exceptions at a boundary (database layer → domain error), always use <code>from exc</code>. Use <code>from None</code> only when the original is truly noise for the reader.</p>
+</div>
+
+<h2 id="custom">8.6. User-defined Exceptions<a class="headerlink" href="#custom">¶</a></h2>
+
+<p>Define exceptions as classes derived from <code>Exception</code> (never directly from <code>BaseException</code>). By convention their names end in <code>Error</code>. Most are just a name:</p>
+
+<div class="highlight"><pre><span class="k">class</span> PaymentError(Exception):
+    <span class="s">"""Base class for all errors of the payments package."""</span>
+
+<span class="k">class</span> CardDeclined(PaymentError):
+    <span class="k">pass</span>
+
+<span class="k">class</span> InsufficientFunds(PaymentError):
+    <span class="k">def</span> __init__(self, balance: int, amount: int) -&gt; None:
+        super().__init__(f<span class="s">"balance {balance} is less than {amount}"</span>)   <span class="c"># the message</span>
+        self.balance = balance                                          <span class="c"># extra data for handlers</span>
+        self.amount = amount
+
+<span class="k">try</span>:
+    <span class="k">raise</span> InsufficientFunds(<span class="n">10</span>, <span class="n">25</span>)
+<span class="k">except</span> PaymentError <span class="k">as</span> e:                <span class="c"># catches any payments error</span>
+    print(e)                               <span class="c"># balance 10 is less than 25</span>
+</pre></div>
+
+<p>Classes are chapter 9; for now: <code>class X(Exception):</code> means "X inherits from Exception", and <code>super().__init__(...)</code> calls the base constructor (C# <code>: base(message)</code>). A good library defines <strong>one base exception</strong> (<code>PaymentError</code>) so that callers can catch everything from it with one clause — like <code>HttpRequestException</code> for <code>HttpClient</code>. Many standard modules do this too (<code>json.JSONDecodeError</code>, <code>sqlite3.Error</code>).</p>
+
+<h2 id="finally">8.7. Defining Clean-up Actions<a class="headerlink" href="#finally">¶</a></h2>
+
+<p><code>finally</code> runs when the <code>try</code> statement ends, no matter how — normal end, handled exception, unhandled exception, <code>return</code>, <code>break</code>, <code>continue</code>. Same as C#.</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> divide(x, y):
+<span class="gp">... </span>    <span class="k">try</span>:
+<span class="gp">... </span>        result = x / y
+<span class="gp">... </span>    <span class="k">except</span> ZeroDivisionError:
+<span class="gp">... </span>        print(<span class="s">"division by zero!"</span>)
+<span class="gp">... </span>    <span class="k">else</span>:
+<span class="gp">... </span>        print(<span class="s">"result is"</span>, result)
+<span class="gp">... </span>    <span class="k">finally</span>:
+<span class="gp">... </span>        print(<span class="s">"executing finally clause"</span>)
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span>divide(2, 1)
+result is 2.0
+executing finally clause
+<span class="gp">&gt;&gt;&gt; </span>divide(2, 0)
+division by zero!
+executing finally clause
+<span class="gp">&gt;&gt;&gt; </span>divide(<span class="s">"2"</span>, <span class="s">"1"</span>)
+executing finally clause
+Traceback (most recent call last):
+  ...
+TypeError: unsupported operand type(s) for /: 'str' and 'str'
+</pre></div>
+
+<p>The <code>TypeError</code> is not handled, so it is re-raised <em>after</em> <code>finally</code> has run.</p>
+
+<div class="admonition warning">
+  <p class="admonition-title">No <code>return</code>, <code>break</code> or <code>continue</code> in <code>finally</code></p>
+  <p>Unlike C# (where it is a compile error), Python allows <code>return</code> inside <code>finally</code>. It overrides the <code>try</code> block's return value <strong>and silently swallows any exception</strong>:</p>
+<div class="highlight"><pre><span class="k">def</span> bool_return():
+    <span class="k">try</span>:
+        <span class="k">return</span> True
+    <span class="k">finally</span>:
+        <span class="k">return</span> False      <span class="c"># bool_return() returns False</span>
+</pre></div>
+  <p>Since Python <strong>3.14</strong> (<a href="https://peps.python.org/pep-0765/">PEP 765</a>) the compiler emits <code>SyntaxWarning: 'return' in a 'finally' block</code>. Never write it.</p>
+</div>
+
+<h2 id="with">8.8. Predefined Clean-up Actions: <code>with</code><a class="headerlink" href="#with">¶</a></h2>
+
+<div class="highlight"><pre><span class="k">for</span> line <span class="k">in</span> open(<span class="s">"myfile.txt"</span>):            <span class="c"># file stays open until garbage collection</span>
+    print(line, end=<span class="s">""</span>)
+
+<span class="k">with</span> open(<span class="s">"myfile.txt"</span>) <span class="k">as</span> f:           <span class="c"># file is closed when the block ends, even on error</span>
+    <span class="k">for</span> line <span class="k">in</span> f:
+        print(line, end=<span class="s">""</span>)
+</pre></div>
+
+<p>Chapter 7 introduced <code>with</code> as C# <code>using</code>. Here is what it does underneath. An object that can be used in <code>with</code> is a <strong>context manager</strong>: it has two special methods. <code>with x as y:</code> calls <code>y = x.__enter__()</code> at the start, and <code>x.__exit__(exc_type, exc, traceback)</code> at the end — with <code>None, None, None</code> on success, or the exception details on failure:</p>
+
+<div class="highlight"><pre><span class="k">class</span> Transaction:
+    <span class="k">def</span> __enter__(self):
+        print(<span class="s">"begin"</span>)
+        <span class="k">return</span> self                          <span class="c"># bound to the `as` name</span>
+
+    <span class="k">def</span> __exit__(self, exc_type, exc, tb):
+        print(<span class="s">"rollback"</span> <span class="k">if</span> exc_type <span class="k">else</span> <span class="s">"commit"</span>)
+        <span class="k">return</span> False                         <span class="c"># False/None = let the exception continue</span>
+
+<span class="k">with</span> Transaction():
+    <span class="k">raise</span> ValueError(<span class="s">"boom"</span>)                <span class="c"># prints: begin, rollback — then ValueError propagates</span>
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> <code>IDisposable.Dispose()</code> called by <code>using</code>.</p>
+  <p><strong>Important difference:</strong> <code>__exit__</code> <strong>knows whether an exception happened</strong>, and can even <strong>suppress</strong> it by returning <code>True</code>. That is why a database transaction can commit on success and roll back on failure with one <code>with</code> block. <code>Dispose()</code> cannot tell the two cases apart.</p>
+</div>
+
+<p>Most of the time you write a context manager as a <strong>generator function</strong> with <code>contextlib.contextmanager</code> — code before <code>yield</code> is the "enter", code after it is the "exit" (generators are chapter 9; <code>@</code> is a decorator, also chapter 9):</p>
+
+<div class="highlight"><pre><span class="k">from</span> contextlib <span class="k">import</span> contextmanager, suppress
+<span class="k">import</span> time
+
+<span class="k">@contextmanager</span>
+<span class="k">def</span> timer(label):
+    start = time.perf_counter()
+    <span class="k">try</span>:
+        <span class="k">yield</span>                                <span class="c"># the body of the `with` block runs here</span>
+    <span class="k">finally</span>:
+        print(f<span class="s">"{label}: {time.perf_counter() - start:.3f}s"</span>)
+
+<span class="k">with</span> timer(<span class="s">"load"</span>):
+    load_data()
+
+<span class="k">with</span> suppress(FileNotFoundError):            <span class="c"># ignore one specific error</span>
+    os.remove(<span class="s">"cache.tmp"</span>)
+</pre></div>
+
+<p>Other useful tools in <code>contextlib</code>: <code>ExitStack</code> (a dynamic number of context managers — like a list of <code>IDisposable</code>s) and <code>closing()</code>. For <code>async with</code> there are <code>__aenter__</code>/<code>__aexit__</code> (like <code>IAsyncDisposable</code>), covered with asyncio.</p>
+
+<p><strong>Trap: @contextmanager without try/finally skips the cleanup.</strong></p>
+
+<div class="highlight"><span class="lang">The code after yield does not run when the block raises</span><pre><span class="k">from</span> contextlib <span class="k">import</span> contextmanager
+
+@contextmanager
+<span class="k">def</span> opened_bad(name):
+    print(<span class="s">"open"</span>, name)
+    <span class="k">yield</span> name
+    print(<span class="s">"close"</span>, name)           <span class="c"># skipped on error!</span>
+
+@contextmanager
+<span class="k">def</span> opened_good(name):
+    print(<span class="s">"open"</span>, name)
+    <span class="k">try</span>:
+        <span class="k">yield</span> name
+    <span class="k">finally</span>:
+        print(<span class="s">"close"</span>, name)       <span class="c"># always runs</span>
+
+<span class="k">for</span> cm <span class="k">in</span> (opened_bad, opened_good):
+    <span class="k">try</span>:
+        <span class="k">with</span> cm(<span class="s">"db"</span>):
+            <span class="k">raise</span> ValueError(<span class="s">"boom"</span>)
+    <span class="k">except</span> ValueError:
+        <span class="k">pass</span>
+<span class="c"># open db</span>
+<span class="c"># open db</span>
+<span class="c"># close db</span>
+</pre></div>
+
+<p>When the <code>with</code> body raises, the exception is thrown <em>into</em> the generator at the <code>yield</code> line. Without <code>try/finally</code>, it simply ends the generator, so the cleanup code never runs. The decorator makes context managers look easy. Remember that the cleanup belongs in <code>finally</code>, just like the C# <code>Dispose</code> pattern.</p>
+
+<p><strong>Pattern: A dynamic number of resources: ExitStack.</strong></p>
+
+<div class="highlight"><span class="lang">contextlib.ExitStack — open N files, close all of them</span><pre><span class="k">import</span> tempfile
+<span class="k">from</span> contextlib <span class="k">import</span> ExitStack
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+<span class="k">with</span> tempfile.TemporaryDirectory() <span class="k">as</span> d:
+    paths = [Path(d) / <span class="s">f"part{i}.txt"</span> <span class="k">for</span> i <span class="k">in</span> range(<span class="n">3</span>)]
+    <span class="k">for</span> p <span class="k">in</span> paths:
+        p.write_text(<span class="s">f"data {p.stem}\n"</span>, encoding=<span class="s">"utf-8"</span>)
+
+    <span class="k">with</span> ExitStack() <span class="k">as</span> stack:
+        files = [stack.enter_context(open(p, encoding=<span class="s">"utf-8"</span>)) <span class="k">for</span> p <span class="k">in</span> paths]
+        stack.callback(print, <span class="s">"all closed"</span>)          <span class="c"># any function as a cleanup step</span>
+        print([f.readline().strip() <span class="k">for</span> f <span class="k">in</span> files])
+    <span class="c"># here every file is closed, in reverse order, even if one open() had failed</span>
+<span class="c"># ['data part0', 'data part1', 'data part2']</span>
+<span class="c"># all closed</span>
+</pre></div>
+
+<p>A <code>with</code> statement needs the number of resources at the time you write the code. <code>ExitStack</code> collects them at run time and unwinds them in reverse order, like a list of <code>IDisposable</code>s disposed in a <code>finally</code>. If the third <code>open</code> fails, the first two are still closed.</p>
+
+<h2 id="groups">8.9. Raising and Handling Multiple Unrelated Exceptions<a class="headerlink" href="#groups">¶</a></h2>
+
+<p>Sometimes several things fail at once — mostly when tasks run in parallel. <strong><code>ExceptionGroup</code></strong> (Python <strong>3.11+</strong>) wraps a list of exceptions into one exception:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> f():
+<span class="gp">... </span>    excs = [OSError(<span class="s">'error 1'</span>), SystemError(<span class="s">'error 2'</span>)]
+<span class="gp">... </span>    <span class="k">raise</span> ExceptionGroup(<span class="s">'there were problems'</span>, excs)
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span>f()
+  + Exception Group Traceback (most recent call last):
+  |   ...
+  | ExceptionGroup: there were problems (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | OSError: error 1
+    +---------------- 2 ----------------
+    | SystemError: error 2
+    +------------------------------------
+</pre></div>
+
+<p>It is a normal exception, so <code>except Exception</code> catches the whole group. The new <strong><code>except*</code></strong> syntax handles the members <strong>by type</strong>: each <code>except*</code> clause takes the matching exceptions out of the group (also from nested groups), and whatever is left over is re-raised as a smaller group:</p>
+
+<div class="highlight"><pre><span class="k">def</span> f():
+    <span class="k">raise</span> ExceptionGroup(<span class="s">"group1"</span>, [
+        OSError(<span class="n">1</span>),
+        SystemError(<span class="n">2</span>),
+        ExceptionGroup(<span class="s">"group2"</span>, [OSError(<span class="n">3</span>), RecursionError(<span class="n">4</span>)]),
+    ])
+
+<span class="k">try</span>:
+    f()
+<span class="k">except</span>* OSError <span class="k">as</span> e:           <span class="c"># e is a group: (OSError(1), ExceptionGroup('group2', [OSError(3)]))</span>
+    print(<span class="s">"There were OSErrors"</span>)
+<span class="k">except</span>* SystemError:
+    print(<span class="s">"There were SystemErrors"</span>)
+<span class="c"># Both handlers run! Then the unhandled rest is re-raised:</span>
+<span class="c"># ExceptionGroup('group1', [ExceptionGroup('group2', [RecursionError(4)])])</span>
+</pre></div>
+
+<p>Key differences from <code>except</code>: <strong>several</strong> <code>except*</code> clauses can run for one group, the bound name is always a group (use <code>e.exceptions</code> for the members), and you cannot mix <code>except</code> and <code>except*</code> in one <code>try</code>.</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> <code>AggregateException</code> from <code>Task.WhenAll</code> / <code>Parallel.ForEach</code>, with <code>.InnerExceptions</code>. <code>except*</code> is like <code>aggregate.Handle(ex =&gt; ...)</code>, built into the syntax.</p>
+  <p><strong>Where you will meet it:</strong> <code>asyncio.TaskGroup</code> (3.11+), the modern way to run tasks concurrently, raises an <code>ExceptionGroup</code> if tasks fail. Also test frameworks and validation code that collect several errors.</p>
+</div>
+
+<p>The members must be exception <strong>instances</strong>, usually ones you caught earlier:</p>
+
+<div class="highlight"><pre>errors = []
+<span class="k">for</span> test <span class="k">in</span> tests:
+    <span class="k">try</span>:
+        test.run()
+    <span class="k">except</span> Exception <span class="k">as</span> e:
+        errors.append(e)
+<span class="k">if</span> errors:
+    <span class="k">raise</span> ExceptionGroup(<span class="s">"Test Failures"</span>, errors)
+</pre></div>
+
+<p><strong>Pattern: Collecting validation errors.</strong></p>
+
+<div class="highlight"><span class="lang">Report every problem at once with ExceptionGroup</span><pre><span class="k">def</span> validate(user: dict) -&gt; <span class="k">None</span>:
+    errors = []
+    <span class="k">if</span> <span class="k">not</span> user.get(<span class="s">"name"</span>):
+        errors.append(ValueError(<span class="s">"name is required"</span>))
+    <span class="k">if</span> <span class="k">not</span> isinstance(user.get(<span class="s">"age"</span>), int):
+        errors.append(TypeError(<span class="s">"age must be an int"</span>))
+    <span class="k">if</span> errors:
+        <span class="k">raise</span> ExceptionGroup(<span class="s">"invalid user"</span>, errors)
+
+<span class="k">try</span>:
+    validate({<span class="s">"age"</span>: <span class="s">"x"</span>})
+<span class="k">except</span>* ValueError <span class="k">as</span> eg:
+    print(<span class="s">"values:"</span>, [str(e) <span class="k">for</span> e <span class="k">in</span> eg.exceptions])
+<span class="k">except</span>* TypeError <span class="k">as</span> eg:
+    print(<span class="s">"types:"</span>, [str(e) <span class="k">for</span> e <span class="k">in</span> eg.exceptions])
+<span class="c"># values: ['name is required']</span>
+<span class="c"># types: ['age must be an int']</span>
+</pre></div>
+
+<p>Without groups, a validator stops at the first error and the user fixes problems one by one. Here both <code>except*</code> clauses run, one per matching type. For real input validation, <strong>pydantic</strong> does this for you and returns all errors in a single <code>ValidationError</code>.</p>
+
+<h2 id="notes">8.10. Enriching Exceptions with Notes<a class="headerlink" href="#notes">¶</a></h2>
+
+<p>Since Python <strong>3.11</strong>, you can attach extra text to an exception after it was raised, without wrapping it in a new one. Notes are printed below the message:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">try</span>:
+<span class="gp">... </span>    <span class="k">raise</span> TypeError(<span class="s">'bad type'</span>)
+<span class="gp">... </span><span class="k">except</span> Exception <span class="k">as</span> e:
+<span class="gp">... </span>    e.add_note(<span class="s">'Add some information'</span>)
+<span class="gp">... </span>    e.add_note(<span class="s">'Add some more information'</span>)
+<span class="gp">... </span>    <span class="k">raise</span>
+<span class="gp">...</span>
+Traceback (most recent call last):
+  File "&lt;stdin&gt;", line 2, in &lt;module&gt;
+    raise TypeError('bad type')
+TypeError: bad type
+Add some information
+Add some more information
+</pre></div>
+
+<p>Use notes to add context ("while processing row 42", "in iteration 3") when the original exception type is still the right one. Use chaining (<code>raise ... from</code>) when you want a <em>different</em> type. The notes are stored in the list <code>e.__notes__</code>.</p>
+
+<p><strong>Trap: Retry loops that cannot be stopped.</strong></p>
+
+<div class="highlight"><span class="lang">A retry loop that catches everything</span><pre><span class="k">while</span> <span class="k">True</span>:
+    <span class="k">try</span>:
+        fetch()
+        <span class="k">break</span>
+    <span class="k">except</span>:                <span class="c"># bare except: also catches KeyboardInterrupt</span>
+        time.sleep(<span class="n">1</span>)      <span class="c"># Ctrl-C now means "retry"; the only way out is kill -9</span>
+</pre></div>
+
+<p>This is the "bare <code>except:</code>" rule from above in its most annoying form. Catch the errors that are worth retrying, for example <code>except (ConnectionError, TimeoutError):</code>, and limit the number of attempts, as in the pattern below.</p>
+
+<p><strong>Pattern: Retry with backoff, using for/else.</strong></p>
+
+<div class="highlight"><span class="lang">Limited retries; the last error is re-raised with context</span><pre><span class="k">import</span> random
+<span class="k">import</span> time
+
+<span class="k">class</span> TransientError(Exception):
+    <span class="k">pass</span>
+
+<span class="k">def</span> flaky():
+    <span class="k">if</span> random.random() &lt; <span class="n">0.7</span>:
+        <span class="k">raise</span> TransientError(<span class="s">"service busy"</span>)
+    <span class="k">return</span> <span class="s">"ok"</span>
+
+<span class="k">def</span> with_retry(func, attempts=<span class="n">5</span>, base_delay=<span class="n">0.01</span>):
+    <span class="k">for</span> attempt <span class="k">in</span> range(<span class="n">1</span>, attempts + <span class="n">1</span>):
+        <span class="k">try</span>:
+            <span class="k">return</span> func()
+        <span class="k">except</span> TransientError <span class="k">as</span> e:
+            last = e
+            time.sleep(base_delay * <span class="n">2</span> ** (attempt - <span class="n">1</span>))    <span class="c"># 0.01, 0.02, 0.04, ...</span>
+    <span class="k">else</span>:  <span class="c"># no break / return: every attempt failed</span>
+        last.add_note(<span class="s">f"gave up after {attempts} attempts"</span>)
+        <span class="k">raise</span> last
+
+random.seed(<span class="n">1</span>)
+print(with_retry(flaky))       <span class="c"># ok</span>
+</pre></div>
+
+<p>The loop <code>else</code> from chapter 4 fits well here: it runs only if no attempt returned. <code>last = e</code> is needed because the <code>as e</code> name is deleted at the end of the <code>except</code> block. <code>add_note</code> adds context without changing the exception type, so callers can still catch <code>TransientError</code>. In production, the third-party libraries <strong>tenacity</strong> and <strong>backoff</strong> provide this as a decorator, much like Polly in .NET.</p>
+
+<h2 id="practice">Exceptions in real applications<a class="headerlink" href="#practice">¶</a></h2>
+
+<p>Things the tutorial does not cover that you will need right away:</p>
+
+<ul>
+  <li><strong>Log with the traceback:</strong> inside an <code>except</code> block, <code>logger.exception("payment failed")</code> logs at ERROR level <em>and</em> includes the full traceback (like passing <code>ex</code> to <code>ILogger.LogError</code>). <code>logging.error(..., exc_info=True)</code> does the same.</li>
+  <li><strong>Traceback as a string:</strong> <code>traceback.format_exc()</code> inside an <code>except</code> block; <code>traceback.print_exc()</code> prints it.</li>
+  <li><strong>Debug a crash:</strong> <code>python -m pdb script.py</code> starts the debugger and stops at an unhandled exception; put <code>breakpoint()</code> in the code to stop there (like <code>Debugger.Break()</code>). Your IDE's debugger works too.</li>
+  <li><strong>Warnings are not exceptions:</strong> the <code>warnings</code> module (<code>DeprecationWarning</code>, <code>SyntaxWarning</code>…) prints a message and continues. <code>python -W error</code> turns warnings into exceptions — useful in tests.</li>
+  <li><strong>Don't swallow errors:</strong> <code>except Exception: pass</code> hides bugs. If you really must ignore one specific error, use <code>contextlib.suppress(SpecificError)</code> so the intent is visible.</li>
+  <li><strong><code>assert</code> is not error handling</strong> (chapter 2): it disappears with <code>-O</code>.</li>
+</ul>
+
+<p><strong>Pattern: One error handler at the top.</strong></p>
+
+<div class="highlight"><span class="lang">Expected errors → message and exit code; bugs → full traceback</span><pre><span class="k">import</span> logging
+<span class="k">import</span> sys
+
+log = logging.getLogger(<span class="s">"app"</span>)
+
+<span class="k">class</span> AppError(Exception):
+    <span class="s">"""Base class for errors the user can fix (bad input, missing config...)."""</span>
+
+<span class="k">class</span> ConfigError(AppError):
+    <span class="k">pass</span>
+
+<span class="k">def</span> run(argv):
+    <span class="k">if</span> <span class="k">not</span> argv:
+        <span class="k">raise</span> ConfigError(<span class="s">"missing argument: path to config file"</span>)
+    <span class="k">return</span> <span class="n">0</span>
+
+<span class="k">def</span> main(argv=<span class="k">None</span>) -&gt; int:
+    <span class="k">try</span>:
+        <span class="k">return</span> run(sys.argv[<span class="n">1</span>:] <span class="k">if</span> argv <span class="k">is</span> <span class="k">None</span> <span class="k">else</span> argv)
+    <span class="k">except</span> AppError <span class="k">as</span> e:
+        print(<span class="s">f"error: {e}"</span>, file=sys.stderr)       <span class="c"># short, no traceback</span>
+        <span class="k">return</span> <span class="n">2</span>
+    <span class="c"># anything else is a bug: let it crash with a traceback (or log.exception + return 1)</span>
+
+print(main([]))        <span class="c"># error: missing argument: path to config file  /  2</span>
+</pre></div>
+
+<p>This is the Python version of global exception middleware in ASP.NET. Low-level code raises specific exceptions and does <em>not</em> catch them. Exactly one place, at the edge of the program, turns <strong>expected</strong> errors (your <code>AppError</code> tree) into friendly messages. Unexpected exceptions keep their traceback, because you need it to fix the bug. Web frameworks have the same concept, for example FastAPI's <code>@app.exception_handler(AppError)</code>.</p>
+
+<div class="admonition tip">
+  <p class="admonition-title">What to take from this chapter</p>
+  <ul>
+    <li>Read tracebacks bottom-up; the failing line is last. <code>'NoneType' object has no attribute</code> = a null reference.</li>
+    <li>Catch <code>Exception</code>, never bare <code>except:</code>. <code>SystemExit</code> and <code>KeyboardInterrupt</code> are not <code>Exception</code>s.</li>
+    <li>Tuple for several types: <code>except (A, B) as e:</code>. Most specific first.</li>
+    <li>The <code>as e</code> name is deleted after the block.</li>
+    <li>Keep <code>try</code> small; put success code in <code>else</code>.</li>
+    <li>EAFP is normal Python style; there is no <code>TryParse</code>.</li>
+    <li><code>raise</code> alone re-raises; <code>raise New(...) from exc</code> wraps (C# inner exception).</li>
+    <li>Custom exceptions subclass <code>Exception</code>, end in <code>Error</code>, share one package base class.</li>
+    <li>Never <code>return</code> in <code>finally</code>.</li>
+    <li><code>with</code> calls <code>__enter__</code>/<code>__exit__</code>; <code>__exit__</code> sees the exception. Write your own with <code>@contextmanager</code>.</li>
+    <li><code>ExceptionGroup</code> + <code>except*</code> (3.11+) ≈ <code>AggregateException</code>; you will meet it with <code>asyncio.TaskGroup</code>.</li>
+    <li><code>add_note()</code> adds context; <code>logger.exception()</code> logs with the traceback.</li>
+  </ul>
+</div>
+
+<div class="admonition seealso">
+  <p class="admonition-title">See also</p>
+  <ul>
+    <li><a href="https://docs.python.org/3/library/exceptions.html">Built-in Exceptions</a> — the full hierarchy and chaining details</li>
+    <li><a href="https://docs.python.org/3/library/contextlib.html"><code>contextlib</code></a> — <code>contextmanager</code>, <code>suppress</code>, <code>ExitStack</code></li>
+    <li><a href="https://docs.python.org/3/reference/compound_stmts.html#the-try-statement">The <code>try</code> statement</a> in the Language Reference</li>
+    <li><a href="https://peps.python.org/pep-0654/">PEP 654 — Exception Groups and <code>except*</code></a></li>
+  </ul>
+</div>
+
+<p><strong>Next:</strong> <a href="09_classes.html">9. Classes</a> — scopes and namespaces, classes, inheritance, iterators and generators.</p>
+
+</main>
+
+<div class="footer">
+  Study notes based on <a href="https://docs.python.org/3/tutorial/errors.html">The Python Tutorial — Errors and Exceptions</a> (© Python Software Foundation), rewritten for a C#/TypeScript developer.
+</div>
+
+</body>
+</html>

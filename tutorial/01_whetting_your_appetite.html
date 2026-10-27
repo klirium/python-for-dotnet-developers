@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3776ab">
+<title>1. Whetting Your Appetite — for C# / TypeScript developers</title>
+<style>
+  /* Look and feel modelled on docs.python.org (pydoctheme) */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    --mono: menlo, consolas, monospace;
+    --bg: #ffffff;
+    --fg: #222222;
+    --muted: #555555;
+    --link: #0072aa;
+    --link-visited: #6363bb;
+    --link-hover: #0095c4;
+    --bar-bg: #f8f8f8;
+    --bar-border: #cccccc;
+    --heading: #1a1a1a;
+    --rule: #cccccc;
+    --code-bg: #ecf0f3;
+    --pre-bg: #eeffcc;
+    --pre-border: #aacc99;
+    --th-bg: #ededed;
+    --tip-bg: #ddffdd;
+    --tip-border: green;
+    --note-bg: #eeeeee;
+    --note-border: #cccccc;
+    --warn-bg: #ffe4e4;
+    --warn-border: red;
+    --seealso-bg: #ffffcc;
+    --seealso-border: #dddd66;
+    --cs-bg: #f3eefc;
+    --cs-border: #8a63d2;
+    --kw: #007020;
+    --str: #4070a0;
+    --num: #208050;
+    --com: #408090;
+    --prompt: #c65d09;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #222222;
+      --fg: rgba(255,255,255,0.87);
+      --muted: #aaaaaa;
+      --link: #77aaff;
+      --link-visited: #b48ae0;
+      --link-hover: #99c4ff;
+      --bar-bg: #333333;
+      --bar-border: #444444;
+      --heading: #ffffff;
+      --rule: #555555;
+      --code-bg: #424242;
+      --pre-bg: #333333;
+      --pre-border: #555555;
+      --th-bg: #333333;
+      --tip-bg: #2a442a;
+      --tip-border: #4caf50;
+      --note-bg: #333333;
+      --note-border: #555555;
+      --warn-bg: #4a2a2a;
+      --warn-border: #e57373;
+      --seealso-bg: #3d3d24;
+      --seealso-border: #8a8a3a;
+      --cs-bg: #2f2840;
+      --cs-border: #a688e0;
+      --kw: #66d9a6;
+      --str: #8cb4ff;
+      --num: #9ad49a;
+      --com: #8aa8b0;
+      --prompt: #f0a060;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:visited { color: var(--link-visited); }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  .related {
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    padding: 6px 16px;
+    font-size: 0.9em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .related .sep { color: var(--muted); margin: 0 4px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 8px 24px 48px; }
+  h1, h2, h3 { color: var(--heading); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2em; margin: 0.6em 0 0.5em; }
+  h2 { font-size: 1.5em; margin: 1.8em 0 0.6em; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.2em; margin: 1.4em 0 0.4em; }
+  .headerlink { visibility: hidden; margin-left: 6px; font-size: 0.8em; }
+  h1:hover .headerlink, h2:hover .headerlink, h3:hover .headerlink { visibility: visible; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .highlight {
+    margin: 12px 0;
+    overflow-x: auto;
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 3px;
+  }
+  .highlight pre { margin: 0; padding: 8px 12px; font-family: var(--mono); font-size: 0.88em; line-height: 1.45; }
+  .highlight .lang { display: block; font-size: 0.75em; color: var(--muted); padding: 4px 12px 0; font-family: var(--sans); }
+  .highlight .k { color: var(--kw); font-weight: bold; }
+  .highlight .s { color: var(--str); }
+  .highlight .n { color: var(--num); }
+  .highlight .c { color: var(--com); font-style: italic; }
+  .highlight .gp { color: var(--prompt); font-weight: bold; }
+
+  .admonition { margin: 16px 0; padding: 2px 14px 6px; border: 1px solid var(--note-border); background: var(--note-bg); border-radius: 3px; }
+  .admonition-title { font-weight: bold; margin: 8px 0 4px; }
+  .admonition p, .admonition ul { margin: 6px 0; }
+  .admonition.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+  .admonition.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+  .admonition.seealso { background: var(--seealso-bg); border-color: var(--seealso-border); }
+  .admonition.compare { background: var(--cs-bg); border-color: var(--cs-border); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); font-weight: 600; }
+
+  details { margin: 10px 0 16px; border: 1px dashed var(--pre-border); border-radius: 3px; padding: 6px 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--link); }
+
+  .footer {
+    border-top: 1px solid var(--bar-border);
+    background: var(--bar-bg);
+    padding: 12px 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) { .body { padding: 8px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<div class="related">
+  <div>
+    <a href="https://docs.python.org/3/">Python 3 docs</a><span class="sep">»</span>
+    <a href="index.html">The Python Tutorial</a><span class="sep">»</span>
+    1. Whetting Your Appetite
+  </div>
+  <div>
+    <a href="https://docs.python.org/3/tutorial/appetite.html">original</a>
+    <span class="sep">|</span>
+    <a href="index.html">← contents</a>
+    <span class="sep">|</span>
+    <a href="02_using_the_python_interpreter.html">next →</a>
+  </div>
+</div>
+
+<main class="body">
+
+<h1 id="top">1. Whetting Your Appetite<a class="headerlink" href="#top">¶</a></h1>
+
+<p>This chapter is a sales pitch: it says what Python is good at and why it is short and pleasant to write. It has no code. Below is the pitch in plain words, with notes on which claims are still true for someone who uses modern C# and TypeScript, and which need more detail.</p>
+
+<h2 id="pitch">The pitch, in short<a class="headerlink" href="#pitch">¶</a></h2>
+
+<ul>
+  <li><strong>Automation.</strong> Search-and-replace across many files, renaming photos, small tools, a small database, a GUI, a game.</li>
+  <li><strong>Faster loop than compiled languages.</strong> No write → compile → link → run cycle. Good for test code and for prototyping.</li>
+  <li><strong>Better than shell scripts.</strong> Shell and batch files are fine for moving files and editing text, but weak for anything bigger. Python is a real language with structure for large programs.</li>
+  <li><strong>Better than C for safety.</strong> More error checking (for example, no buffer overruns), and high-level types built in: flexible arrays (<code>list</code>) and dictionaries (<code>dict</code>).</li>
+  <li><strong>Modules.</strong> You split code into reusable modules. A large standard library comes included: file I/O, system calls, sockets, even a GUI toolkit (Tk).</li>
+  <li><strong>Interactive.</strong> You can type code into the interpreter and see results at once — to experiment, test a function, or use it as a calculator.</li>
+  <li><strong>Short code</strong>, for three reasons: high-level data types, indentation instead of braces, and no variable declarations.</li>
+  <li><strong>Extensible.</strong> You can add modules written in C for speed or to call native libraries, and you can embed Python in a C program as its scripting language.</li>
+  <li><strong>The name</strong> comes from the comedy show <em>Monty Python's Flying Circus</em>, not the snake.</li>
+</ul>
+
+<h2 id="claims">Checking the claims (as a C# / TS developer)<a class="headerlink" href="#claims">¶</a></h2>
+
+<p>The chapter was written when the comparison was C, C++ and Java from the 1990s. Against modern C# (top-level statements, LINQ, records) and TypeScript, some points are weaker. Here is a fair view.</p>
+
+<h3 id="interpreted">"Python is interpreted, so no compilation is needed"<a class="headerlink" href="#interpreted">¶</a></h3>
+
+<p>Partly true. You never run a compiler yourself, but CPython (the standard interpreter) <strong>does</strong> compile: on import, it turns each <code>.py</code> file into <strong>bytecode</strong> and caches it in <code>__pycache__/</code>. A virtual machine then runs that bytecode. What is missing is a <em>check</em> step: nothing looks at your whole program before it starts.</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C#:</strong> the compiler rejects a typo in a method name before the program runs.</p>
+  <p><strong>Python:</strong> the same typo is only an error when that exact line runs. If the line is in a branch your test never reaches, you find it in production.</p>
+  <p><strong>Important difference:</strong> The "faster loop" is real, but you pay with fewer early errors. Professional Python projects get those checks back with tools: a linter (<strong>ruff</strong>), a type checker (<strong>mypy</strong> or <strong>pyright</strong>), and tests. Think of it as TypeScript, where <code>tsc</code> is a separate tool — except in Python you must add it yourself.</p>
+</div>
+
+<p>You can see this bytecode yourself. The standard module <code>dis</code> (disassembler) shows the instructions that CPython generated for a function:</p>
+
+<div class="highlight"><span class="lang">Python compiles to bytecode</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> dis
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> add_tax(price):
+<span class="gp">... </span>    <span class="k">return</span> price * <span class="n">1.25</span>
+...
+<span class="gp">&gt;&gt;&gt; </span>dis.dis(add_tax)
+  1           RESUME                   0
+
+  2           LOAD_FAST_BORROW         0 (price)
+              LOAD_CONST               0 (1.25)
+              BINARY_OP                5 (*)
+              RETURN_VALUE
+</pre></div>
+
+<p>It looks like .NET IL in ILSpy. Two things to notice. First, the compiler did not check that <code>price</code> supports <code>*</code>: <code>BINARY_OP</code> finds out at run time, from the actual object. That is the missing "check step" in practice. Second, the instructions themselves are a <strong>CPython implementation detail</strong>, not part of the language: they change in every minor version (the output above is from 3.14), and other implementations such as PyPy work differently. Use <code>dis</code> to satisfy curiosity or to settle a "which version is faster?" argument, never as something your code depends on.</p>
+
+<h3 id="short">"Python programs are much shorter"<a class="headerlink" href="#short">¶</a></h3>
+
+<p>Still mostly true, but the gap is smaller than with 1990s Java. Task: count the most common words in all <code>.txt</code> files under a folder.</p>
+
+<div class="highlight"><span class="lang">Python</span><pre><span class="k">from</span> collections <span class="k">import</span> Counter
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+words = Counter()
+<span class="k">for</span> path <span class="k">in</span> Path(<span class="s">"docs"</span>).rglob(<span class="s">"*.txt"</span>):
+    words.update(path.read_text(encoding=<span class="s">"utf-8"</span>).lower().split())
+print(words.most_common(<span class="n">5</span>))     <span class="c"># [('spam', 3), ('eggs', 3), ...]</span>
+</pre></div>
+
+<div class="highlight"><span class="lang">C# (top-level statements + LINQ)</span><pre><span class="k">var</span> top = Directory.EnumerateFiles(<span class="s">"docs"</span>, <span class="s">"*.txt"</span>, SearchOption.AllDirectories)
+    .SelectMany(f =&gt; File.ReadAllText(f).ToLower()
+        .Split((<span class="k">char</span>[]?)<span class="k">null</span>, StringSplitOptions.RemoveEmptyEntries))
+    .GroupBy(w =&gt; w)
+    .Select(g =&gt; (g.Key, Count: g.Count()))
+    .OrderByDescending(x =&gt; x.Count)
+    .Take(<span class="n">5</span>);
+Console.WriteLine(<span class="k">string</span>.Join(<span class="s">", "</span>, top));
+</pre></div>
+
+<p>Both are short. Python wins here mostly because the <strong>standard library has the exact tool</strong>: <code>Counter</code> is a dict that counts things, and <code>Path</code> has methods like <code>rglob</code> and <code>read_text</code>. This is typical. Much of "Python is short" really means "the standard library and the ecosystem already have it" (often called <em>batteries included</em>).</p>
+
+<p>Things in the example you have not learned yet, just so they are not a mystery:</p>
+<ul>
+  <li><code>from X import Y</code> loads module <code>X</code> and binds the name <code>Y</code> in your file. Unlike C# <code>using</code>, it really runs code at that moment (chapter 6).</li>
+  <li><code>Path("docs")</code> creates an object. There is no <code>new</code>: you call a class like a function.</li>
+  <li><code>encoding="utf-8"</code> is a <strong>keyword argument</strong>, like C# named arguments (chapter 4).</li>
+  <li><code>.split()</code> with no argument splits on any whitespace and drops empty parts.</li>
+</ul>
+
+<h3 id="three-reasons">The three reasons for short code<a class="headerlink" href="#three-reasons">¶</a></h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Reason</th><th>What it means</th><th>From C# / TS</th></tr>
+  <tr>
+    <td>High-level data types</td>
+    <td>List, dict, set and tuple are built in, with literal syntax: <code>[1, 2]</code>, <code>{"a": 1}</code>, <code>{1, 2}</code>, <code>(1, 2)</code>.</td>
+    <td>Like JS array and object literals. C# collection expressions (C# 12) are getting close.</td>
+  </tr>
+  <tr>
+    <td>Indentation instead of braces</td>
+    <td>The indentation <em>is</em> the block structure. The compiler reads it.</td>
+    <td>New for you. Mixed tabs and spaces cause errors; use 4 spaces (your editor does this).</td>
+  </tr>
+  <tr>
+    <td>No declarations</td>
+    <td>The first assignment creates a name. No <code>var</code>, <code>let</code> or type.</td>
+    <td>Saves typing, but has a cost — see below.</td>
+  </tr>
+</table>
+</div>
+
+<div class="highlight"><span class="lang">Indentation is the block</span><pre><span class="k">if</span> x &gt; <span class="n">0</span>:           <span class="c"># the colon opens a block</span>
+    print(<span class="s">"positive"</span>)  <span class="c"># indented = inside the if</span>
+    x -= <span class="n">1</span>
+print(<span class="s">"done"</span>)       <span class="c"># back to the left = after the if</span>
+</pre></div>
+
+<p><strong>Predict the output</strong> before you open the answer:</p>
+
+<div class="highlight"><pre>total = <span class="n">0</span>
+<span class="k">for</span> n <span class="k">in</span> [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]:
+    totla = total + n
+print(total)
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+  <p>It prints <code>0</code>, with no error. <code>totla</code> is a typo, so the assignment silently creates a <strong>new</strong> name. Because Python has no declarations, it cannot know you meant <code>total</code>. C# would refuse to compile this, and TypeScript would too with <code>let</code>/<code>const</code>.</p>
+  <p>A linter catches it: ruff reports that <code>totla</code> is assigned but never used. This is why you should run a linter on every Python project from day one.</p>
+</details>
+
+<h3 id="error-checking">"More error checking than C"<a class="headerlink" href="#error-checking">¶</a></h3>
+
+<p>True, at <strong>run time</strong>. Python checks array bounds, types of operations and missing names while the program runs, and raises an exception (it never crashes with memory corruption the way C can). It is also <strong>strongly typed</strong>: <code>"5" + 5</code> is a <code>TypeError</code>, not <code>"55"</code> like in JavaScript. But it checks less <em>before</em> the program runs than C# does.</p>
+
+<h3 id="extensible">"Python is extensible with C"<a class="headerlink" href="#extensible">¶</a></h3>
+
+<p>This sounds like a side note, but it explains the whole Python ecosystem. Pure Python code is slow (often 10–100× slower than C# for CPU-heavy loops). Yet Python leads in data science and AI. The reason: libraries such as NumPy, pandas and PyTorch do the heavy work in C, C++ or Fortran, and Python only <strong>glues</strong> the calls together.</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> P/Invoke to a native DLL. <strong>Node equivalent:</strong> native add-ons (N-API).</p>
+  <p><strong>Important difference:</strong> In .NET, native code is the exception. In Python, it is normal: many popular packages ship compiled native code inside them. Today many are written in <strong>Rust</strong> (with a library called PyO3) — for example the tools ruff and uv, and the core of pydantic. This is also why installing a package sometimes downloads a platform-specific file (a "wheel"), which we cover with packaging.</p>
+</div>
+
+<p>Practical rule: in Python, do not write tight numeric loops by hand when a library can do the work. Use the built-ins (<code>sum</code>, <code>sorted</code>, <code>Counter</code>…) or NumPy, which run in native code.</p>
+
+<h3 id="interactive">The interactive interpreter<a class="headerlink" href="#interactive">¶</a></h3>
+
+<p>Run <code>python3</code> with no arguments and you get a <strong>REPL</strong> (read–eval–print loop). The <code>&gt;&gt;&gt;</code> prompt you see in all docs examples comes from it. Since Python 3.13 the default REPL has colors, multi-line editing and easy paste.</p>
+
+<div class="highlight"><pre>$ python3
+<span class="gp">&gt;&gt;&gt; </span>2 ** <span class="n">64</span>
+18446744073709551616
+<span class="gp">&gt;&gt;&gt; </span>sorted({<span class="s">"b"</span>: <span class="n">2</span>, <span class="s">"a"</span>: <span class="n">1</span>})
+['a', 'b']
+<span class="gp">&gt;&gt;&gt; </span>exit()
+</pre></div>
+
+<p>Note that <code>2 ** 64</code> does not overflow: Python <code>int</code> has no size limit (like C# <code>BigInteger</code>, but it is the normal <code>int</code>). Chapter 2 explains the interpreter in detail.</p>
+
+<h2 id="where">Where Python is a good choice<a class="headerlink" href="#where">¶</a></h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Strong</th><th>Weaker</th></tr>
+  <tr>
+    <td>
+      <ul>
+        <li>Scripts, automation, DevOps and CLI tools</li>
+        <li>Data analysis, machine learning, AI</li>
+        <li>Web APIs and back ends (FastAPI, Django, Flask)</li>
+        <li>Glue between systems and native libraries</li>
+        <li>Test automation and prototypes</li>
+      </ul>
+    </td>
+    <td>
+      <ul>
+        <li>CPU-heavy work in pure Python</li>
+        <li>Browser front end (that is TypeScript's place)</li>
+        <li>Mobile apps</li>
+        <li>Shipping a single self-contained binary (hard; .NET and Go do it easily)</li>
+        <li>Very large codebases <em>without</em> type hints and tooling</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+</div>
+
+<h2 id="culture">A bit of culture<a class="headerlink" href="#culture">¶</a></h2>
+
+<p>Because of the Monty Python name, docs and examples use <code>spam</code>, <code>eggs</code> and <code>ham</code> where C# and JS examples use <code>foo</code> and <code>bar</code>. Python also has a short list of design values. Type this in the REPL:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> this
+</pre></div>
+
+<p>It prints "The Zen of Python". Lines like <em>"Explicit is better than implicit"</em> and <em>"There should be one — and preferably only one — obvious way to do it"</em> explain many design choices you will meet later. People quote them in code reviews.</p>
+
+<div class="admonition tip">
+  <p class="admonition-title">What to take from this chapter</p>
+  <ul>
+    <li>Python trades compile-time checks for a fast edit–run loop. Get the checks back with ruff, a type checker and tests.</li>
+    <li>"Short code" comes mostly from built-in data types and a large standard library.</li>
+    <li>Python is slow by itself but fast as glue over native code. That explains its ecosystem.</li>
+    <li>Use the REPL (<code>python3</code>) all the time while learning.</li>
+  </ul>
+</div>
+
+<p><strong>Next:</strong> <a href="02_using_the_python_interpreter.html">2. Using the Python Interpreter</a> — how to start Python, pass arguments and use interactive mode.</p>
+
+</main>
+
+<div class="footer">
+  Study notes based on <a href="https://docs.python.org/3/tutorial/appetite.html">The Python Tutorial — Whetting Your Appetite</a> (© Python Software Foundation), rewritten for a C#/TypeScript developer.
+</div>
+
+</body>
+</html>

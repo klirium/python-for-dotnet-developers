@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3776ab">
+<title>12. Virtual Environments and Packages — for C# / TypeScript developers</title>
+<style>
+  /* Look and feel modelled on docs.python.org (pydoctheme) */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    --mono: menlo, consolas, monospace;
+    --bg: #ffffff;
+    --fg: #222222;
+    --muted: #555555;
+    --link: #0072aa;
+    --link-visited: #6363bb;
+    --link-hover: #0095c4;
+    --bar-bg: #f8f8f8;
+    --bar-border: #cccccc;
+    --heading: #1a1a1a;
+    --rule: #cccccc;
+    --code-bg: #ecf0f3;
+    --pre-bg: #eeffcc;
+    --pre-border: #aacc99;
+    --th-bg: #ededed;
+    --tip-bg: #ddffdd;
+    --tip-border: green;
+    --note-bg: #eeeeee;
+    --note-border: #cccccc;
+    --warn-bg: #ffe4e4;
+    --warn-border: red;
+    --seealso-bg: #ffffcc;
+    --seealso-border: #dddd66;
+    --cs-bg: #f3eefc;
+    --cs-border: #8a63d2;
+    --kw: #007020;
+    --str: #4070a0;
+    --num: #208050;
+    --com: #408090;
+    --prompt: #c65d09;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #222222;
+      --fg: rgba(255,255,255,0.87);
+      --muted: #aaaaaa;
+      --link: #77aaff;
+      --link-visited: #b48ae0;
+      --link-hover: #99c4ff;
+      --bar-bg: #333333;
+      --bar-border: #444444;
+      --heading: #ffffff;
+      --rule: #555555;
+      --code-bg: #424242;
+      --pre-bg: #333333;
+      --pre-border: #555555;
+      --th-bg: #333333;
+      --tip-bg: #2a442a;
+      --tip-border: #4caf50;
+      --note-bg: #333333;
+      --note-border: #555555;
+      --warn-bg: #4a2a2a;
+      --warn-border: #e57373;
+      --seealso-bg: #3d3d24;
+      --seealso-border: #8a8a3a;
+      --cs-bg: #2f2840;
+      --cs-border: #a688e0;
+      --kw: #66d9a6;
+      --str: #8cb4ff;
+      --num: #9ad49a;
+      --com: #8aa8b0;
+      --prompt: #f0a060;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:visited { color: var(--link-visited); }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  .related {
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    padding: 6px 16px;
+    font-size: 0.9em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .related .sep { color: var(--muted); margin: 0 4px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 8px 24px 48px; }
+  h1, h2, h3 { color: var(--heading); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2em; margin: 0.6em 0 0.5em; }
+  h2 { font-size: 1.5em; margin: 1.8em 0 0.6em; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.2em; margin: 1.4em 0 0.4em; }
+  .headerlink { visibility: hidden; margin-left: 6px; font-size: 0.8em; }
+  h1:hover .headerlink, h2:hover .headerlink, h3:hover .headerlink { visibility: visible; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .highlight {
+    margin: 12px 0;
+    overflow-x: auto;
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 3px;
+  }
+  .highlight pre { margin: 0; padding: 8px 12px; font-family: var(--mono); font-size: 0.88em; line-height: 1.45; }
+  .highlight .lang { display: block; font-size: 0.75em; color: var(--muted); padding: 4px 12px 0; font-family: var(--sans); }
+  .highlight .k { color: var(--kw); font-weight: bold; }
+  .highlight .s { color: var(--str); }
+  .highlight .n { color: var(--num); }
+  .highlight .c { color: var(--com); font-style: italic; }
+  .highlight .gp { color: var(--prompt); font-weight: bold; }
+
+  .admonition { margin: 16px 0; padding: 2px 14px 6px; border: 1px solid var(--note-border); background: var(--note-bg); border-radius: 3px; }
+  .admonition-title { font-weight: bold; margin: 8px 0 4px; }
+  .admonition p, .admonition ul { margin: 6px 0; }
+  .admonition.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+  .admonition.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+  .admonition.seealso { background: var(--seealso-bg); border-color: var(--seealso-border); }
+  .admonition.compare { background: var(--cs-bg); border-color: var(--cs-border); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); font-weight: 600; }
+
+  details { margin: 10px 0 16px; border: 1px dashed var(--pre-border); border-radius: 3px; padding: 6px 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--link); }
+
+  .footer {
+    border-top: 1px solid var(--bar-border);
+    background: var(--bar-bg);
+    padding: 12px 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) { .body { padding: 8px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<div class="related">
+  <div>
+    <a href="https://docs.python.org/3/">Python 3 docs</a><span class="sep">»</span>
+    <a href="index.html">The Python Tutorial</a><span class="sep">»</span>
+    12. Virtual Environments and Packages
+  </div>
+  <div>
+    <a href="https://docs.python.org/3/tutorial/venv.html">original</a>
+    <span class="sep">|</span>
+    <a href="11_brief_tour_of_the_standard_library_part_ii.html">← previous</a>
+    <span class="sep">|</span>
+    <a href="index.html">contents</a>
+    <span class="sep">|</span>
+    <a href="13_what_now.html">next →</a>
+  </div>
+</div>
+
+<main class="body">
+
+<h1 id="top">12. Virtual Environments and Packages<a class="headerlink" href="#top">¶</a></h1>
+
+<p>The official chapter is short and its examples are from about 2016: it explains <code>venv</code>, <code>pip</code> and <code>requirements.txt</code>. That foundation is still correct and you need to understand it. But Python project tooling has changed a lot since then. These notes explain the foundation first — what a virtual environment really is — and then show the modern workflow with <code>pyproject.toml</code>, lock files and <strong>uv</strong>. All outputs below are real, from Python 3.14, pip 26.0 and uv 0.12 on macOS.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Python</th><th>.NET</th><th>Node / npm</th></tr>
+  <tr><td>PyPI (pypi.org)</td><td>nuget.org</td><td>npmjs.com</td></tr>
+  <tr><td>virtual environment (<code>.venv/</code>)</td><td>— (packages restored per project automatically)</td><td><code>node_modules/</code></td></tr>
+  <tr><td><code>pip install x</code></td><td><code>dotnet add package X</code></td><td><code>npm install x</code></td></tr>
+  <tr><td><code>pyproject.toml</code></td><td><code>.csproj</code></td><td><code>package.json</code></td></tr>
+  <tr><td><code>requirements.txt</code> (pinned) / <code>uv.lock</code></td><td><code>packages.lock.json</code></td><td><code>package-lock.json</code></td></tr>
+  <tr><td><code>uv sync</code></td><td><code>dotnet restore</code></td><td><code>npm ci</code></td></tr>
+  <tr><td><code>uv run app</code></td><td><code>dotnet run</code></td><td><code>npm run</code> / <code>npx</code></td></tr>
+  <tr><td><code>uvx tool</code> / <code>pipx</code></td><td><code>dotnet tool</code></td><td><code>npx tool</code></td></tr>
+  <tr><td><code>.python-version</code></td><td><code>global.json</code></td><td><code>.nvmrc</code></td></tr>
+</table>
+</div>
+
+<h2 id="intro">12.1. Introduction<a class="headerlink" href="#intro">¶</a></h2>
+
+<p>Applications need third-party packages, often in specific versions. If application A needs version 1.0 of a library and application B needs 2.0, one Python installation cannot satisfy both. The solution is a <strong>virtual environment</strong>: a self-contained folder with its own Python executable and its own set of installed packages. A uses one environment with 1.0, B uses another with 2.0, and upgrading B never breaks A.</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>.NET:</strong> you never think about this. NuGet packages live in a global cache (<code>~/.nuget/packages</code>), every version side by side, and each project references exactly the versions it declares.</p>
+  <p><strong>Node:</strong> each project has its own <code>node_modules</code>, created automatically by <code>npm install</code>.</p>
+  <p><strong>Python:</strong> by default, packages are installed into <em>the interpreter</em> — one shared <code>site-packages</code> folder, one version of each package. Isolation is something you must <strong>create explicitly</strong>. A venv is the closest thing to <code>node_modules</code>, plus a pointer to which Python runs it. (Chapter 2 already said: one project = one venv.)</p>
+</div>
+
+<h2 id="creating">12.2. Creating Virtual Environments<a class="headerlink" href="#creating">¶</a></h2>
+
+<p>The standard library module <code>venv</code> creates environments. It uses the Python you run it with — <code>python3.14 -m venv</code> makes a 3.14 environment. The usual folder name is <strong><code>.venv</code></strong> in the project root (hidden, self-explanatory, and it does not clash with <code>.env</code> files for environment variables):</p>
+
+<div class="highlight"><pre>$ python3 -m venv .venv
+</pre></div>
+
+<h3 id="inside">What is inside a venv<a class="headerlink" href="#inside">¶</a></h3>
+
+<div class="highlight"><pre>.venv/
+├── .gitignore                 <span class="c"># contains "*" — git ignores the whole venv (3.13+)</span>
+├── pyvenv.cfg                 <span class="c"># which base Python this venv belongs to</span>
+├── bin/                       <span class="c"># "Scripts\" on Windows</span>
+│   ├── activate               <span class="c"># + activate.fish, activate.csh, Activate.ps1</span>
+│   ├── pip, pip3, pip3.14
+│   ├── python -&gt; python3.14
+│   ├── python3 -&gt; python3.14
+│   └── python3.14 -&gt; /opt/homebrew/opt/python@3.14/bin/python3.14
+├── include/
+└── lib/python3.14/site-packages/   <span class="c"># installed packages go HERE; only pip at first</span>
+</pre></div>
+
+<div class="highlight"><span class="lang">.venv/pyvenv.cfg</span><pre>home = /opt/homebrew/opt/python@3.14/bin
+include-system-site-packages = false
+version = 3.14.3
+</pre></div>
+
+<p>So a venv is surprisingly small:</p>
+<ul>
+  <li>On macOS and Linux, <code>python</code> in the venv is a <strong>symlink</strong> to the base interpreter, not a copy (the tutorial says "copy"; on Windows it is a small launcher). The standard library is shared with the base installation.</li>
+  <li>When that interpreter starts, it finds <code>pyvenv.cfg</code> next to it and uses the venv's <code>site-packages</code> instead of the global one. That is the whole trick — the <code>sys.path</code> mechanism from chapter 6.</li>
+  <li>Inside a venv, <code>sys.prefix</code> (the venv) differs from <code>sys.base_prefix</code> (the base install). That is how code can detect that it runs in a venv.</li>
+</ul>
+
+<div class="highlight"><pre>$ .venv/bin/python -c "import sys; print(sys.prefix != sys.base_prefix)"
+True
+</pre></div>
+
+<div class="admonition warning">
+  <p class="admonition-title">A venv is disposable</p>
+  <ul>
+    <li><strong>Never commit it</strong> to git (since 3.13, <code>venv</code> creates a <code>.gitignore</code> inside it for you).</li>
+    <li><strong>Don't move or rename it</strong>: paths inside it are absolute, so a moved venv breaks. Delete it and create a new one instead — it only takes seconds.</li>
+    <li>It is tied to one base Python. If Homebrew upgrades or removes that Python, recreate the venv.</li>
+    <li>Like <code>node_modules</code>, it is rebuilt from a list of requirements, which <em>is</em> committed.</li>
+  </ul>
+</div>
+
+<h3 id="activate">Activating<a class="headerlink" href="#activate">¶</a></h3>
+
+<div class="highlight"><pre>$ source .venv/bin/activate          <span class="c"># macOS / Linux (bash, zsh)</span>
+(.venv) $ python --version            <span class="c"># the prompt shows the active venv</span>
+Python 3.14.3
+(.venv) $ deactivate                  <span class="c"># back to normal</span>
+
+PS&gt; .venv\Scripts\Activate.ps1        <span class="c"># Windows PowerShell</span>
+C:\&gt; .venv\Scripts\activate.bat       <span class="c"># Windows cmd</span>
+</pre></div>
+
+<p>Activation is <strong>only a shell convenience</strong>. The script sets <code>VIRTUAL_ENV</code>, puts <code>.venv/bin</code> at the front of <code>PATH</code> (so <code>python</code> and <code>pip</code> mean the venv's), and changes the prompt. Nothing more. You can always skip it and call the venv's interpreter directly — which is what scripts, Dockerfiles, cron jobs and CI should do:</p>
+
+<div class="highlight"><pre>$ .venv/bin/python -m pytest          <span class="c"># no activation needed</span>
+</pre></div>
+
+<p>Your editor needs to know about the venv too. In VS Code, run <em>Python: Select Interpreter</em> and pick <code>.venv/bin/python</code>; it usually finds a <code>.venv</code> folder in the project automatically. If imports are underlined as missing although they run fine in the terminal, the editor is using a different interpreter.</p>
+
+<p>The tutorial also warns: activation does not touch <code>PYTHONPATH</code>. If that variable is set, its folders still come first on <code>sys.path</code> (chapter 6) and can mix in incompatible code. Keep <code>PYTHONPATH</code> unset.</p>
+
+<h2 id="pip">12.3. Managing Packages with pip<a class="headerlink" href="#pip">¶</a></h2>
+
+<p><strong>pip</strong> installs packages from the <a href="https://pypi.org/">Python Package Index (PyPI)</a>. Always run it as <code>python -m pip</code> (chapter 2), so you know which interpreter it installs into.</p>
+
+<div class="highlight"><pre>(.venv) $ python -m pip install <span class="s">'httpx&gt;=0.27'</span>
+...
+Installing collected packages: typing_extensions, idna, h11, certifi, httpcore, anyio, httpx
+Successfully installed anyio-4.15.1 certifi-2026.10.23 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 idna-3.20 typing_extensions-4.16.0
+</pre></div>
+
+<p>pip resolved httpx's <strong>transitive dependencies</strong> and installed seven packages into <code>.venv/lib/python3.14/site-packages</code>.</p>
+
+<h3 id="specifiers">Version specifiers<a class="headerlink" href="#specifiers">¶</a></h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Specifier</th><th>Meaning</th><th>npm / NuGet</th></tr>
+  <tr><td><code>requests==2.32.3</code></td><td>exactly this version</td><td><code>2.32.3</code> / <code>[2.32.3]</code></td></tr>
+  <tr><td><code>httpx&gt;=0.27</code></td><td>this version or newer</td><td><code>&gt;=0.27</code> / <code>0.27</code> (NuGet minimum)</td></tr>
+  <tr><td><code>httpx&gt;=0.27,&lt;1</code></td><td>a range</td><td><code>&gt;=0.27 &lt;1</code> / <code>[0.27,1)</code></td></tr>
+  <tr><td><code>django~=5.1</code></td><td>"compatible release": ≥ 5.1 and &lt; 6.0</td><td><code>^5.1</code></td></tr>
+  <tr><td><code>django~=5.1.2</code></td><td>≥ 5.1.2 and &lt; 5.2</td><td><code>~5.1.2</code></td></tr>
+  <tr><td><code>httpx[http2]</code></td><td>with an optional "extra" feature set</td><td>—</td></tr>
+</table>
+</div>
+
+<p>Quote specifiers in the shell (<code>'httpx&gt;=0.27'</code>), or <code>&gt;</code> becomes output redirection.</p>
+
+<p><strong>Trap: square brackets in zsh.</strong> macOS uses zsh by default, and zsh treats <code>[...]</code> as a file-name pattern. An extra without quotes is not even passed to pip:</p>
+
+<div class="highlight"><span class="lang">Quote extras too, not only comparison operators</span><pre><span class="gp">$ </span>python -m pip install httpx[http2]
+zsh: no matches found: httpx[http2]
+<span class="gp">$ </span>python -m pip install 'httpx[http2]'       <span class="c"> # works in every shell</span>
+</pre></div>
+
+<p><strong>Trap: <code>~=</code> needs at least two parts.</strong> "Compatible release" means "the same version, with the <em>last</em> given part allowed to grow". With only one part there is nothing in front of it to keep fixed, so <code>~=1</code> is invalid:</p>
+
+<div class="highlight"><pre><span class="gp">$ </span>echo 'httpx~=1' | uv pip compile -
+error: Couldn't parse requirement in `-` at position 0
+  Caused by: The ~= operator requires at least two segments in the release version
+</pre></div>
+
+<p>Write <code>~=1.0</code> (meaning ≥ 1.0, &lt; 2) or <code>&gt;=1,&lt;2</code>. Also note that every specifier ignores pre-releases (<code>2.0.0rc1</code>) unless you ask for one explicitly, or use <code>--pre</code>. That is the same rule as NuGet's <code>-prerelease</code>.</p>
+
+<h3 id="pip-commands">The everyday pip commands<a class="headerlink" href="#pip-commands">¶</a></h3>
+
+<div class="highlight"><pre>python -m pip install requests==2.6.0       <span class="c"># a specific version (does nothing if already installed)</span>
+python -m pip install --upgrade requests    <span class="c"># to the newest version</span>
+python -m pip uninstall requests            <span class="c"># remove (but NOT its dependencies)</span>
+python -m pip list                          <span class="c"># everything installed in this environment</span>
+python -m pip list --outdated               <span class="c"># what has newer versions</span>
+python -m pip show httpx                    <span class="c"># details about one package</span>
+python -m pip check                         <span class="c"># verify that installed dependencies are consistent</span>
+</pre></div>
+
+<div class="highlight"><pre>(.venv) $ python -m pip show httpx
+Name: httpx
+Version: 0.28.1
+Summary: The next generation HTTP client.
+Home-page: https://github.com/encode/httpx
+License: BSD-3-Clause
+Location: /…/.venv/lib/python3.14/site-packages
+Requires: anyio, certifi, httpcore, idna
+</pre></div>
+
+<p>Note that <code>uninstall</code> removes only the named package; its dependencies stay behind. pip has no "remove unused dependencies" command — one reason teams moved to project-based tools (<a href="#modern">below</a>).</p>
+
+<p><strong>Pattern: read package metadata from code.</strong> What <code>pip show</code> prints is also available at run time through <code>importlib.metadata</code>, the Python version of reading <code>AssemblyInformationalVersion</code>:</p>
+
+<div class="highlight"><span class="lang">Installed versions at run time</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> importlib.metadata <span class="k">import</span> version, PackageNotFoundError
+<span class="gp">&gt;&gt;&gt; </span>version(<span class="s">"pip"</span>)                       <span class="c"># the DISTRIBUTION name, as on PyPI</span>
+'26.0'
+<span class="gp">&gt;&gt;&gt; </span><span class="k">try</span>:
+<span class="gp">... </span>    version(<span class="s">"no-such-package"</span>)
+<span class="gp">... </span><span class="k">except</span> PackageNotFoundError:
+<span class="gp">... </span>    print(<span class="s">"not installed"</span>)
+...
+not installed
+</pre></div>
+
+<p>Two common uses: printing your own application's version in <code>--version</code> (<code>version("myapp")</code> reads it from the installed project, so <code>pyproject.toml</code> stays the single source of truth), and giving a clear error when an optional dependency is too old. The argument is the distribution name (<code>"PyYAML"</code>), not the import name (<code>yaml</code>, chapter 6).</p>
+
+<h3 id="wheels">Wheels and sdists<a class="headerlink" href="#wheels">¶</a></h3>
+
+<p>The tutorial's output shows <code>Running setup.py install</code>. That is the old way. A package on PyPI is published as:</p>
+<ul>
+  <li>a <strong>wheel</strong> (<code>.whl</code>) — a ready-to-install ZIP. Pure-Python wheels are tagged <code>py3-none-any</code> (works everywhere). Packages with compiled C/Rust code (chapter 1) publish one wheel per platform, e.g. <code>cp314-cp314-macosx_11_0_arm64</code>. Like a <code>.nupkg</code> with <code>runtimes/osx-arm64/</code> folders.</li>
+  <li>an <strong>sdist</strong> (<code>.tar.gz</code>, source distribution) — pip must <em>build</em> it locally first. For compiled packages this needs a compiler, and when no wheel exists for your platform or Python version, this is where installs fail with long C error messages. A brand-new Python version sometimes has to wait a few weeks for wheels of big libraries.</li>
+</ul>
+
+<h3 id="externally-managed">The "externally-managed-environment" error<a class="headerlink" href="#externally-managed">¶</a></h3>
+
+<p>Try to install into Homebrew's or a Linux distribution's Python without a venv:</p>
+
+<div class="highlight"><pre>$ python3 -m pip install requests
+error: externally-managed-environment
+
+× This environment is externally managed
+╰─&gt; To install Python packages system-wide, try brew install
+    xyz, where xyz is the package you are trying to install.
+</pre></div>
+
+<p>This is deliberate (<a href="https://peps.python.org/pep-0668/">PEP 668</a>): the OS package manager owns that Python, and pip would break it. The right answer is almost always "create a venv". Don't use <code>--break-system-packages</code>. For command-line <em>tools</em> you want globally (ruff, httpie, …), use <code>uv tool install</code> or <code>pipx</code>, which give every tool its own hidden venv.</p>
+
+<h3 id="requirements"><code>requirements.txt</code><a class="headerlink" href="#requirements">¶</a></h3>
+
+<p><code>pip freeze</code> prints every installed package with its exact version, in the format <code>pip install</code> understands:</p>
+
+<div class="highlight"><pre>(.venv) $ python -m pip freeze &gt; requirements.txt
+(.venv) $ cat requirements.txt
+anyio==4.15.1
+certifi==2026.10.23
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.20
+typing_extensions==4.16.0
+
+<span class="c"># on another machine, in a fresh venv:</span>
+(.venv) $ python -m pip install -r requirements.txt
+</pre></div>
+
+<p>This file is committed to version control and recreates the environment. It is still very common, especially for applications and Docker images. But notice its weaknesses:</p>
+<ul>
+  <li>It mixes your <strong>direct</strong> dependency (<code>httpx</code>) with <strong>transitive</strong> ones (<code>anyio</code>, <code>h11</code>…). Six months later nobody knows which lines are actually needed.</li>
+  <li>It captures whatever happens to be installed — including that tool you tried once.</li>
+  <li>No hashes by default (no protection if a file on the index changes), no separation of dev and production dependencies, no Python version.</li>
+</ul>
+
+<p>A common improvement: keep a short hand-written file of direct dependencies and generate the pinned file from it (the <strong>pip-tools</strong> <code>pip-compile</code> workflow, or <code>uv pip compile</code>). The modern project workflow solves the same problem more completely.</p>
+
+<p><strong>Pattern: split production and development requirements.</strong> Before <code>pyproject.toml</code> had dependency groups, teams used several requirement files that include each other. You will find this in many existing repositories:</p>
+
+<div class="highlight"><span class="lang">requirements.txt / requirements-dev.txt</span><pre># requirements.txt — what production needs
+httpx==0.28.1
+anyio==4.15.1
+...
+
+# requirements-dev.txt — production plus tools
+-r requirements.txt          # include the other file
+pytest==9.2.0
+ruff==0.17.3
+</pre></div>
+
+<p>The Docker image installs <code>requirements.txt</code>, and a developer installs <code>requirements-dev.txt</code>. A related option is <code>-c constraints.txt</code>, which limits versions <em>if</em> a package gets installed but never installs anything by itself. It is useful to pin transitive dependencies across several projects, similar to central package management (<code>Directory.Packages.props</code>) in .NET.</p>
+
+<h2 id="modern">The modern workflow: <code>pyproject.toml</code>, lock files and uv<a class="headerlink" href="#modern">¶</a></h2>
+
+<p>Everything from here on is beyond the official tutorial, but it is how most new Python projects are set up today.</p>
+
+<h3 id="pyproject"><code>pyproject.toml</code> — the project file<a class="headerlink" href="#pyproject">¶</a></h3>
+
+<p><code>pyproject.toml</code> (<a href="https://peps.python.org/pep-0621/">PEP 621</a>) is the standard, tool-independent project file — Python's <code>.csproj</code> / <code>package.json</code>. It is <a href="https://toml.io/">TOML</a>, the format <code>tomllib</code> reads (chapter 7). It declares the project's name, version, supported Python versions and <strong>direct</strong> dependencies as ranges; tools also keep their settings in it (<code>[tool.ruff]</code>, <code>[tool.pytest.ini_options]</code>, <code>[tool.mypy]</code>).</p>
+
+<p><strong>Pattern: two kinds of optional dependencies.</strong> <code>pyproject.toml</code> can describe optional dependencies in two ways, and they are easy to mix up:</p>
+
+<div class="highlight"><span class="lang">pyproject.toml — extras vs dependency groups</span><pre>[project.optional-dependencies]       # "extras": published, chosen by USERS of your package
+postgres = ["psycopg&gt;=3.2"]           #   pip install 'myapp[postgres]'
+
+[dependency-groups]                   # PEP 735: never published, for people working ON the project
+dev = ["pytest&gt;=9.2.0", "ruff&gt;=0.17"] #   uv sync installs "dev" by default
+</pre></div>
+
+<p><strong>Extras</strong> work like optional features of a library. In your code, the import of <code>psycopg</code> must then be optional too (chapter 6). <strong>Dependency groups</strong> are like a test project's own package references in a .NET solution: they never become part of what users install. Before PEP 735, people put test tools into an extra called <code>dev</code> or <code>test</code>, and you will still see that in many projects.</p>
+
+<h3 id="uv">uv — one tool for everything<a class="headerlink" href="#uv">¶</a></h3>
+
+<p><a href="https://docs.astral.sh/uv/"><strong>uv</strong></a> (by Astral, the makers of ruff; written in Rust) replaces pip, venv, pip-tools, pipx and pyenv with one fast command — the closest thing Python has to the <code>dotnet</code> CLI. Here is a complete session:</p>
+
+<div class="highlight"><pre>$ uv init myapp
+Initialized project `myapp`
+$ cd myapp &amp;&amp; ls -A
+.git  .gitignore  .python-version  README.md  pyproject.toml  src
+
+$ uv add httpx                       <span class="c"># like `dotnet add package` / `npm install x`</span>
+$ uv add --dev pytest                <span class="c"># a development-only dependency</span>
+$ uv run myapp                       <span class="c"># creates .venv, syncs it, runs — no activation</span>
+Hello from myapp!
+$ uv run pytest                      <span class="c"># any command, inside the project's venv</span>
+</pre></div>
+
+<p>The generated files:</p>
+
+<div class="highlight"><span class="lang">pyproject.toml (after uv add)</span><pre>[project]
+name = <span class="s">"myapp"</span>
+version = <span class="s">"0.1.0"</span>
+description = <span class="s">"Add your description here"</span>
+readme = <span class="s">"README.md"</span>
+requires-python = <span class="s">"&gt;=3.12"</span>
+dependencies = [
+    <span class="s">"httpx&gt;=0.28.1"</span>,                <span class="c"># only DIRECT dependencies, as ranges</span>
+]
+
+[project.scripts]
+myapp = <span class="s">"myapp:main"</span>                <span class="c"># an installed command that calls myapp.main()</span>
+
+[build-system]                       <span class="c"># how to build a wheel from this project</span>
+requires = [<span class="s">"uv_build&gt;=0.12.9,&lt;0.13.0"</span>]
+build-backend = <span class="s">"uv_build"</span>
+
+[dependency-groups]                  <span class="c"># PEP 735: dev/test-only dependencies</span>
+dev = [
+    <span class="s">"pytest&gt;=9.2.0"</span>,
+]
+</pre></div>
+
+<div class="highlight"><span class="lang">project layout</span><pre>myapp/
+├── .python-version       <span class="c"># "3.12" — which Python uv uses for this project</span>
+├── pyproject.toml
+├── uv.lock               <span class="c"># exact resolved versions + hashes — COMMIT it</span>
+├── .venv/                <span class="c"># created by uv — ignored by git</span>
+└── src/
+    └── myapp/
+        └── __init__.py   <span class="c"># def main() -&gt; None: print("Hello from myapp!")</span>
+</pre></div>
+
+<ul>
+  <li><strong><code>uv.lock</code></strong> pins every package, transitive ones included, with download URLs and SHA-256 hashes — like <code>package-lock.json</code>. Commit it. <code>pyproject.toml</code> says what you <em>need</em>; the lock file says exactly what you <em>got</em>.</li>
+  <li><strong><code>uv sync</code></strong> makes <code>.venv</code> match the lock file exactly (adding and removing packages) — <code>npm ci</code> / <code>dotnet restore</code>. <code>uv run</code> does it automatically before running.</li>
+  <li><strong><code>uv tree</code></strong> shows the dependency tree; <strong><code>uv lock --upgrade</code></strong> moves to newer versions within your ranges.</li>
+  <li><strong>The <code>src/</code> layout:</strong> code lives in <code>src/myapp/</code>, not at the top level, so tests import the <em>installed</em> package rather than whatever folder happens to be on <code>sys.path</code> (chapter 6). uv installs your own project into the venv in editable mode, so changes are picked up without reinstalling.</li>
+</ul>
+
+<div class="highlight"><pre>$ uv tree
+myapp v0.1.0
+├── httpx v0.28.1
+│   ├── anyio v4.15.1
+│   │   ├── idna v3.20
+│   │   └── typing-extensions v4.16.0
+│   ├── certifi v2026.10.23
+│   ├── httpcore v1.0.9
+│   │   ├── certifi v2026.10.23
+│   │   └── h11 v0.16.0
+│   └── idna v3.20
+└── pytest v9.2.0 (group: dev)
+</pre></div>
+
+<p><strong>Trap: a lock file that is silently updated in CI.</strong> <code>uv sync</code> and <code>uv run</code> update <code>uv.lock</code> when <code>pyproject.toml</code> has changed. That is convenient on your machine. On a build server it means CI may test a different set of versions than the ones you committed. Make CI strict:</p>
+
+<div class="highlight"><span class="lang">CI steps</span><pre><span class="gp">$ </span>uv sync --locked         <span class="c"> # error if uv.lock does not match pyproject.toml</span>
+<span class="gp">$ </span>uv run --locked pytest
+</pre></div>
+
+<p><code>--locked</code> is the equivalent of <code>npm ci</code> or <code>dotnet restore --locked-mode</code>: it fails when someone changed the dependencies without committing the new lock file. <code>--frozen</code> goes further and uses the lock file without checking it at all, which is useful in Docker layers that copy only <code>uv.lock</code>.</p>
+
+<h3 id="python-versions">Managing Python versions<a class="headerlink" href="#python-versions">¶</a></h3>
+
+<p>uv can also download and manage Python itself. Notice that in the session above <code>uv init</code> wrote <code>3.12</code> into <code>.python-version</code>, although <code>python3</code> on this Mac is 3.14 — it picked a Python that uv had installed earlier:</p>
+
+<div class="highlight"><pre>$ uv run python --version
+Python 3.12.14
+$ uv python list --only-installed
+cpython-3.14.3-macos-aarch64-none     /opt/homebrew/bin/python3.14
+cpython-3.12.14-macos-aarch64-none    ~/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12
+
+$ uv python install 3.14             <span class="c"># download a Python build</span>
+$ uv python pin 3.14                 <span class="c"># write it to .python-version (like global.json)</span>
+</pre></div>
+
+<p>Lesson: always check which Python a tool chose (chapter 2's <code>sys.executable</code> rule applies to tools too).</p>
+
+<h3 id="tools">Command-line tools<a class="headerlink" href="#tools">¶</a></h3>
+
+<div class="highlight"><pre>$ uvx ruff --version                 <span class="c"># run a tool in a temporary, cached env — like npx</span>
+ruff 0.17.3
+$ uv tool install ruff               <span class="c"># install it permanently on your PATH — like `dotnet tool install -g`</span>
+</pre></div>
+
+<h3 id="alternatives">Other tools you will meet<a class="headerlink" href="#alternatives">¶</a></h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Tool</th><th>What it is</th></tr>
+  <tr><td><code>venv</code> + <code>pip</code> + <code>requirements.txt</code></td><td>The standard, built-in foundation. Always available; still common in Dockerfiles and older projects.</td></tr>
+  <tr><td><strong>uv</strong></td><td>All-in-one, very fast; the default choice for new projects in many teams. Also offers a pip-compatible interface (<code>uv pip install</code>, <code>uv venv</code>).</td></tr>
+  <tr><td><strong>Poetry</strong></td><td>The popular project manager before uv; lock file <code>poetry.lock</code>.</td></tr>
+  <tr><td>PDM, Hatch</td><td>Other standards-based project managers.</td></tr>
+  <tr><td>pip-tools</td><td><code>pip-compile</code>: generate a pinned <code>requirements.txt</code> from a short input file.</td></tr>
+  <tr><td>pipx</td><td>Install CLI tools globally, each in its own venv.</td></tr>
+  <tr><td>pyenv</td><td>Install and switch between Python versions (like nvm).</td></tr>
+  <tr><td>conda / mamba / pixi</td><td>A separate ecosystem, popular in data science, that also manages non-Python libraries (CUDA, compilers).</td></tr>
+</table>
+</div>
+
+<p>There is also a newer standard lock-file format, <code>pylock.toml</code> (<a href="https://peps.python.org/pep-0751/">PEP 751</a>), meant to be shared by all tools; support is still being added.</p>
+
+<h3 id="security">A word on supply-chain safety<a class="headerlink" href="#security">¶</a></h3>
+
+<p>Installing a package runs code from the internet: sdists execute build code at install time, and every import runs module code (chapter 6). The same risks as npm apply: <strong>typosquatting</strong> (<code>reqeusts</code> instead of <code>requests</code>), hijacked maintainer accounts, malicious updates. Defenses: check names and download counts on PyPI before adding a package, commit a lock file with hashes, update deliberately, and use a scanner such as <code>pip-audit</code> (like <code>dotnet list package --vulnerable</code> / <code>npm audit</code>).</p>
+
+<div class="admonition tip">
+  <p class="admonition-title">What to take from this chapter</p>
+  <ul>
+    <li>Python installs packages per interpreter; a <strong>venv</strong> gives each project its own <code>site-packages</code>. One project = one <code>.venv</code>.</li>
+    <li>A venv is a symlinked interpreter + <code>pyvenv.cfg</code> + <code>site-packages</code>. Disposable: never commit, never move — recreate.</li>
+    <li>Activation only changes <code>PATH</code>; scripts and CI can call <code>.venv/bin/python</code> directly. Point your editor at the venv.</li>
+    <li>Use <code>python -m pip</code>. Specifiers: <code>==</code>, <code>&gt;=</code>, <code>~=</code>; quote them in the shell.</li>
+    <li>"externally-managed-environment" means: create a venv (or use <code>uv tool</code>/<code>pipx</code> for tools).</li>
+    <li><code>pip freeze &gt; requirements.txt</code> pins everything but mixes direct and transitive dependencies.</li>
+    <li>Modern projects: <code>pyproject.toml</code> (direct deps, like <code>.csproj</code>) + a committed lock file (<code>uv.lock</code>) + a <code>src/</code> layout.</li>
+    <li>With uv: <code>uv init</code>, <code>uv add</code>, <code>uv add --dev</code>, <code>uv run</code>, <code>uv sync</code>, <code>uv python pin</code>, <code>uvx</code>.</li>
+  </ul>
+</div>
+
+<div class="admonition seealso">
+  <p class="admonition-title">See also</p>
+  <ul>
+    <li><a href="https://docs.python.org/3/library/venv.html"><code>venv</code></a> — how it works in detail</li>
+    <li><a href="https://packaging.python.org/en/latest/tutorials/installing-packages/">Installing Packages</a> and <a href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/">Writing your <code>pyproject.toml</code></a> (Python Packaging User Guide)</li>
+    <li><a href="https://pip.pypa.io/en/stable/">pip documentation</a></li>
+    <li><a href="https://docs.astral.sh/uv/">uv documentation</a> — start with "Working on projects"</li>
+    <li><a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">Packaging Python Projects</a> — building and publishing your own package (a later topic)</li>
+  </ul>
+</div>
+
+<p><strong>Next:</strong> <a href="13_what_now.html">13. What Now?</a></p>
+
+</main>
+
+<div class="footer">
+  Study notes based on <a href="https://docs.python.org/3/tutorial/venv.html">The Python Tutorial — Virtual Environments and Packages</a> (© Python Software Foundation), rewritten for a C#/TypeScript developer.
+</div>
+
+</body>
+</html>

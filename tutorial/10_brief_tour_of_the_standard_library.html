@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3776ab">
+<title>10. Brief Tour of the Standard Library — for C# / TypeScript developers</title>
+<style>
+  /* Look and feel modelled on docs.python.org (pydoctheme) */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    --mono: menlo, consolas, monospace;
+    --bg: #ffffff;
+    --fg: #222222;
+    --muted: #555555;
+    --link: #0072aa;
+    --link-visited: #6363bb;
+    --link-hover: #0095c4;
+    --bar-bg: #f8f8f8;
+    --bar-border: #cccccc;
+    --heading: #1a1a1a;
+    --rule: #cccccc;
+    --code-bg: #ecf0f3;
+    --pre-bg: #eeffcc;
+    --pre-border: #aacc99;
+    --th-bg: #ededed;
+    --tip-bg: #ddffdd;
+    --tip-border: green;
+    --note-bg: #eeeeee;
+    --note-border: #cccccc;
+    --warn-bg: #ffe4e4;
+    --warn-border: red;
+    --seealso-bg: #ffffcc;
+    --seealso-border: #dddd66;
+    --cs-bg: #f3eefc;
+    --cs-border: #8a63d2;
+    --kw: #007020;
+    --str: #4070a0;
+    --num: #208050;
+    --com: #408090;
+    --prompt: #c65d09;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #222222;
+      --fg: rgba(255,255,255,0.87);
+      --muted: #aaaaaa;
+      --link: #77aaff;
+      --link-visited: #b48ae0;
+      --link-hover: #99c4ff;
+      --bar-bg: #333333;
+      --bar-border: #444444;
+      --heading: #ffffff;
+      --rule: #555555;
+      --code-bg: #424242;
+      --pre-bg: #333333;
+      --pre-border: #555555;
+      --th-bg: #333333;
+      --tip-bg: #2a442a;
+      --tip-border: #4caf50;
+      --note-bg: #333333;
+      --note-border: #555555;
+      --warn-bg: #4a2a2a;
+      --warn-border: #e57373;
+      --seealso-bg: #3d3d24;
+      --seealso-border: #8a8a3a;
+      --cs-bg: #2f2840;
+      --cs-border: #a688e0;
+      --kw: #66d9a6;
+      --str: #8cb4ff;
+      --num: #9ad49a;
+      --com: #8aa8b0;
+      --prompt: #f0a060;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:visited { color: var(--link-visited); }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  .related {
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    padding: 6px 16px;
+    font-size: 0.9em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .related .sep { color: var(--muted); margin: 0 4px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 8px 24px 48px; }
+  h1, h2, h3 { color: var(--heading); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2em; margin: 0.6em 0 0.5em; }
+  h2 { font-size: 1.5em; margin: 1.8em 0 0.6em; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.2em; margin: 1.4em 0 0.4em; }
+  .headerlink { visibility: hidden; margin-left: 6px; font-size: 0.8em; }
+  h1:hover .headerlink, h2:hover .headerlink, h3:hover .headerlink { visibility: visible; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .highlight {
+    margin: 12px 0;
+    overflow-x: auto;
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 3px;
+  }
+  .highlight pre { margin: 0; padding: 8px 12px; font-family: var(--mono); font-size: 0.88em; line-height: 1.45; }
+  .highlight .lang { display: block; font-size: 0.75em; color: var(--muted); padding: 4px 12px 0; font-family: var(--sans); }
+  .highlight .k { color: var(--kw); font-weight: bold; }
+  .highlight .s { color: var(--str); }
+  .highlight .n { color: var(--num); }
+  .highlight .c { color: var(--com); font-style: italic; }
+  .highlight .gp { color: var(--prompt); font-weight: bold; }
+
+  .admonition { margin: 16px 0; padding: 2px 14px 6px; border: 1px solid var(--note-border); background: var(--note-bg); border-radius: 3px; }
+  .admonition-title { font-weight: bold; margin: 8px 0 4px; }
+  .admonition p, .admonition ul { margin: 6px 0; }
+  .admonition.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+  .admonition.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+  .admonition.seealso { background: var(--seealso-bg); border-color: var(--seealso-border); }
+  .admonition.compare { background: var(--cs-bg); border-color: var(--cs-border); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); font-weight: 600; }
+
+  details { margin: 10px 0 16px; border: 1px dashed var(--pre-border); border-radius: 3px; padding: 6px 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--link); }
+
+  .footer {
+    border-top: 1px solid var(--bar-border);
+    background: var(--bar-bg);
+    padding: 12px 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) { .body { padding: 8px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<div class="related">
+  <div>
+    <a href="https://docs.python.org/3/">Python 3 docs</a><span class="sep">»</span>
+    <a href="index.html">The Python Tutorial</a><span class="sep">»</span>
+    10. Brief Tour of the Standard Library
+  </div>
+  <div>
+    <a href="https://docs.python.org/3/tutorial/stdlib.html">original</a>
+    <span class="sep">|</span>
+    <a href="09_classes.html">← previous</a>
+    <span class="sep">|</span>
+    <a href="index.html">contents</a>
+    <span class="sep">|</span>
+    <a href="11_brief_tour_of_the_standard_library_part_ii.html">next →</a>
+  </div>
+</div>
+
+<main class="body">
+
+<h1 id="top">10. Brief Tour of the Standard Library<a class="headerlink" href="#top">¶</a></h1>
+
+<p>This chapter is a catalogue: one short example per module, to show what exists. The goal is not to learn each module now, but to know <strong>where to look</strong> later. For each module these notes add the .NET/Node equivalent, the traps, and — where it differs — what professional Python code uses today.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Need</th><th>Standard library</th><th>.NET</th><th>Common third-party alternative</th></tr>
+  <tr><td>OS, environment, processes</td><td><code>os</code>, <code>subprocess</code>, <code>shutil</code></td><td><code>Environment</code>, <code>Process</code>, <code>File</code></td><td>—</td></tr>
+  <tr><td>Paths and file search</td><td><code>pathlib</code>, <code>glob</code></td><td><code>Path</code>, <code>Directory</code></td><td>—</td></tr>
+  <tr><td>Command line</td><td><code>argparse</code></td><td><code>System.CommandLine</code></td><td>click, typer</td></tr>
+  <tr><td>Regular expressions</td><td><code>re</code></td><td><code>Regex</code></td><td>regex</td></tr>
+  <tr><td>Math, random, statistics</td><td><code>math</code>, <code>random</code>, <code>secrets</code>, <code>statistics</code></td><td><code>Math</code>, <code>Random</code>, <code>RandomNumberGenerator</code></td><td>NumPy, SciPy, pandas</td></tr>
+  <tr><td>HTTP client</td><td><code>urllib.request</code></td><td><code>HttpClient</code></td><td><strong>httpx</strong>, requests</td></tr>
+  <tr><td>Dates and times</td><td><code>datetime</code>, <code>zoneinfo</code></td><td><code>DateTime</code>, <code>DateTimeOffset</code>, <code>TimeZoneInfo</code></td><td>pendulum, whenever</td></tr>
+  <tr><td>Compression and archives</td><td><code>zlib</code>, <code>gzip</code>, <code>zipfile</code>, <code>tarfile</code></td><td><code>System.IO.Compression</code></td><td>—</td></tr>
+  <tr><td>Timing and profiling</td><td><code>timeit</code>, <code>cProfile</code>, <code>profiling</code> (3.15)</td><td><code>Stopwatch</code>, BenchmarkDotNet</td><td>py-spy, pyinstrument</td></tr>
+  <tr><td>Testing</td><td><code>unittest</code>, <code>doctest</code></td><td>MSTest / NUnit / xUnit</td><td><strong>pytest</strong></td></tr>
+</table>
+</div>
+
+<h2 id="os">10.1. Operating System Interface<a class="headerlink" href="#os">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> os
+<span class="gp">&gt;&gt;&gt; </span>os.getcwd()                          <span class="c"># current working directory</span>
+'/Users/ann/project'
+<span class="gp">&gt;&gt;&gt; </span>os.chdir(<span class="s">'/server/accesslogs'</span>)       <span class="c"># change it</span>
+<span class="gp">&gt;&gt;&gt; </span>os.environ.get(<span class="s">"HOME"</span>)                <span class="c"># environment variables: a dict-like object</span>
+'/Users/ann'
+<span class="gp">&gt;&gt;&gt; </span>os.getenv(<span class="s">"API_URL"</span>, <span class="s">"http://localhost"</span>)   <span class="c"># with a default</span>
+'http://localhost'
+</pre></div>
+
+<p>As the tutorial says: write <code>import os</code>, never <code>from os import *</code> — <code>os</code> has its own <code>open()</code> (a low-level file-descriptor function) that would hide the built-in <code>open()</code>. Use <code>dir(os)</code> and <code>help(os)</code> to explore big modules like this one.</p>
+
+<p><strong>Trap: Environment variables are strings: "false" is true.</strong></p>
+
+<div class="highlight"><span class="lang">Every non-empty string is truthy</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> os
+<span class="gp">&gt;&gt;&gt; </span>os.environ[<span class="s">"DEBUG"</span>] = <span class="s">"false"</span>
+<span class="gp">&gt;&gt;&gt; </span>bool(os.environ.get(<span class="s">"DEBUG"</span>))
+True
+<span class="gp">&gt;&gt;&gt; </span>os.environ.get(<span class="s">"DEBUG"</span>, <span class="s">""</span>).strip().lower() <span class="k">in</span> {<span class="s">"1"</span>, <span class="s">"true"</span>, <span class="s">"yes"</span>, <span class="s">"on"</span>}
+False
+<span class="gp">&gt;&gt;&gt; </span>os.environ[<span class="s">"PORT"</span>] = <span class="s">"8080"</span>
+<span class="gp">&gt;&gt;&gt; </span>os.environ[<span class="s">"PORT"</span>] + <span class="n">1</span>
+Traceback (most recent call last):
+  ...
+TypeError: can only concatenate str (not "int") to str
+</pre></div>
+
+<p><code>os.environ</code> only holds strings, and <code>bool("false")</code>, <code>bool("0")</code> and <code>bool(" ")</code> are all <code>True</code> (chapter 3). Parse values explicitly, in one place, as the next pattern shows.</p>
+
+<p><strong>Pattern: Typed settings from the environment.</strong></p>
+
+<div class="highlight"><span class="lang">Read and validate configuration once, at startup</span><pre><span class="k">import</span> os
+<span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+<span class="k">def</span> env_bool(name: str, default: bool = <span class="k">False</span>) -&gt; bool:
+    raw = os.environ.get(name)
+    <span class="k">if</span> raw <span class="k">is</span> <span class="k">None</span>:
+        <span class="k">return</span> default
+    <span class="k">return</span> raw.strip().lower() <span class="k">in</span> {<span class="s">"1"</span>, <span class="s">"true"</span>, <span class="s">"yes"</span>, <span class="s">"on"</span>}
+
+@dataclass(frozen=<span class="k">True</span>)
+<span class="k">class</span> Settings:
+    database_url: str
+    port: int = <span class="n">8000</span>
+    debug: bool = <span class="k">False</span>
+
+    @classmethod
+    <span class="k">def</span> from_env(cls) -&gt; <span class="s">"Settings"</span>:
+        <span class="k">try</span>:
+            url = os.environ[<span class="s">"DATABASE_URL"</span>]           <span class="c"># required: fail fast if missing</span>
+        <span class="k">except</span> KeyError:
+            <span class="k">raise</span> RuntimeError(<span class="s">"DATABASE_URL is not set"</span>) <span class="k">from</span> <span class="k">None</span>
+        <span class="k">return</span> cls(
+            database_url=url,
+            port=int(os.environ.get(<span class="s">"PORT"</span>, <span class="s">"8000"</span>)),
+            debug=env_bool(<span class="s">"DEBUG"</span>),
+        )
+
+os.environ.update(DATABASE_URL=<span class="s">"sqlite:///app.db"</span>, DEBUG=<span class="s">"false"</span>)
+print(Settings.from_env())   <span class="c"># Settings(database_url='sqlite:///app.db', port=8000, debug=False)</span>
+</pre></div>
+
+<p>This is the Python version of binding <code>IConfiguration</code> to an options class. Call <code>Settings.from_env()</code> in <code>main()</code> (not at import time, chapter 6) and pass the object to the code that needs it. Bigger applications use <strong>pydantic-settings</strong>, which does the same with automatic type conversion, <code>.env</code> files and error messages.</p>
+
+<h3 id="subprocess">Running other programs: use <code>subprocess</code>, not <code>os.system</code><a class="headerlink" href="#subprocess">¶</a></h3>
+
+<p>The tutorial shows <code>os.system('mkdir today')</code>. It runs a string in the shell and returns only an exit code. In real code use <code>subprocess.run</code>, the equivalent of C# <code>Process.Start</code> + <code>WaitForExit</code>:</p>
+
+<div class="highlight"><pre><span class="k">import</span> subprocess
+
+result = subprocess.run(
+    [<span class="s">"git"</span>, <span class="s">"status"</span>, <span class="s">"--short"</span>],   <span class="c"># a LIST of arguments: no shell, no quoting problems</span>
+    capture_output=True,               <span class="c"># collect stdout and stderr</span>
+    text=True,                         <span class="c"># decode bytes to str</span>
+    check=True,                        <span class="c"># raise CalledProcessError if the exit code is not 0</span>
+)
+print(result.stdout, result.returncode)
+</pre></div>
+
+<div class="admonition warning">
+  <p class="admonition-title">Avoid the shell</p>
+  <p><code>os.system(f"rm {name}")</code> and <code>subprocess.run(cmd, shell=True)</code> hand a string to the shell, so a file name like <code>"x; rm -rf ~"</code> becomes a command — <strong>shell injection</strong>. Pass a list of arguments and leave <code>shell=False</code> (the default). Without <code>check=True</code>, a failing command is silently ignored, just like <code>Process</code> in .NET if you never check <code>ExitCode</code>.</p>
+</div>
+
+<p><strong>Trap: A command string without shell=True.</strong></p>
+
+<div class="highlight"><span class="lang">A string is ONE program name</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> subprocess
+<span class="gp">&gt;&gt;&gt; </span>subprocess.run(<span class="s">"ls -l"</span>)
+Traceback (most recent call last):
+  ...
+FileNotFoundError: [Errno 2] No such file or directory: 'ls -l'
+<span class="gp">&gt;&gt;&gt; </span>r = subprocess.run([<span class="s">"echo"</span>, <span class="s">"hi"</span>], capture_output=<span class="k">True</span>)
+<span class="gp">&gt;&gt;&gt; </span>r.stdout                          <span class="c"># bytes, because text=True is missing</span>
+b'hi\n'
+<span class="gp">&gt;&gt;&gt; </span>subprocess.run([<span class="s">"echo"</span>, <span class="s">"hi"</span>], capture_output=<span class="k">True</span>, text=<span class="k">True</span>).stdout
+'hi\n'
+</pre></div>
+
+<p>Without a shell, nobody splits the string into words, so Python looks for a program literally called <code>ls -l</code>. Pass a list. If you have a command line as a string, <code>shlex.split("ls -l 'my file'")</code> splits it the way a POSIX shell would. Also pass <code>text=True</code>, otherwise the captured output is <code>bytes</code> (chapter 7).</p>
+
+<p><strong>Pattern: Running a command and using its output.</strong></p>
+
+<div class="highlight"><span class="lang">subprocess.run with capture, check and timeout</span><pre><span class="k">import</span> shutil
+<span class="k">import</span> subprocess
+<span class="k">import</span> sys
+
+<span class="k">def</span> git_branch() -&gt; str | <span class="k">None</span>:
+    <span class="k">if</span> shutil.which(<span class="s">"git"</span>) <span class="k">is</span> <span class="k">None</span>:               <span class="c"># is the program on PATH?</span>
+        <span class="k">return</span> <span class="k">None</span>
+    <span class="k">try</span>:
+        result = subprocess.run(
+            [<span class="s">"git"</span>, <span class="s">"rev-parse"</span>, <span class="s">"--abbrev-ref"</span>, <span class="s">"HEAD"</span>],
+            capture_output=<span class="k">True</span>, text=<span class="k">True</span>, check=<span class="k">True</span>, timeout=<span class="n">5</span>,
+        )
+    <span class="k">except</span> subprocess.CalledProcessError <span class="k">as</span> e:     <span class="c"># non-zero exit code</span>
+        print(<span class="s">f"git failed ({e.returncode}): {e.stderr.strip()}"</span>, file=sys.stderr)
+        <span class="k">return</span> <span class="k">None</span>
+    <span class="k">except</span> subprocess.TimeoutExpired:
+        <span class="k">return</span> <span class="k">None</span>
+    <span class="k">return</span> result.stdout.strip()
+
+print(type(git_branch()))     <span class="c"># &lt;class 'str'&gt; in a git repository, else &lt;class 'NoneType'&gt;</span>
+</pre></div>
+
+<p>This combines the four options you need almost every time: <code>capture_output</code> to read stdout and stderr, <code>text</code> to get <code>str</code>, <code>check</code> to turn a failing exit code into an exception, and <code>timeout</code> so that a stuck child process does not block you forever. To run the <em>current</em> Python, for example a tool from the same venv, use <code>[sys.executable, "-m", "tool"]</code>, not <code>"python"</code>.</p>
+
+<h3 id="shutil"><code>shutil</code>: high-level file operations<a class="headerlink" href="#shutil">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> shutil
+<span class="gp">&gt;&gt;&gt; </span>shutil.copyfile(<span class="s">'data.db'</span>, <span class="s">'archive.db'</span>)       <span class="c"># File.Copy (contents only)</span>
+'archive.db'
+<span class="gp">&gt;&gt;&gt; </span>shutil.move(<span class="s">'/build/executables'</span>, <span class="s">'installdir'</span>)  <span class="c"># File/Directory.Move</span>
+'installdir'
+</pre></div>
+
+<p>Also: <code>shutil.copy2</code> (copy with metadata), <code>copytree</code> (copy a folder), <code>rmtree</code> (delete a folder tree — <code>Directory.Delete(path, true)</code>), <code>which("git")</code> (find a program on the PATH), <code>disk_usage</code>, <code>make_archive</code>. Together with <code>pathlib</code> (chapter 7), this covers <code>System.IO</code>.</p>
+
+<h2 id="glob">10.2. File Wildcards<a class="headerlink" href="#glob">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> glob
+<span class="gp">&gt;&gt;&gt; </span>glob.glob(<span class="s">'*.py'</span>)
+['primes.py', 'random.py', 'quote.py']
+<span class="gp">&gt;&gt;&gt; </span>glob.glob(<span class="s">'src/**/*.py'</span>, recursive=True)   <span class="c"># ** = any number of folders</span>
+</pre></div>
+
+<p>Returns path strings, in no guaranteed order (use <code>sorted()</code>). The modern equivalent is <code>Path(".").glob("*.py")</code> and <code>Path("src").rglob("*.py")</code>, which return <code>Path</code> objects — like <code>Directory.EnumerateFiles(dir, "*.py", SearchOption.AllDirectories)</code>.</p>
+
+<p>Side note: the tutorial's output lists a file called <code>random.py</code>. That is exactly the file that would hide the standard <code>random</code> module (chapter 6)!</p>
+
+<h2 id="argv">10.3. Command-line Arguments<a class="headerlink" href="#argv">¶</a></h2>
+
+<p>Chapter 2 covered <code>sys.argv</code> and <code>argparse</code>. The tutorial's example adds two useful features — <code>nargs='+'</code> (one or more values) and a short/long option pair:</p>
+
+<div class="highlight"><span class="lang">top.py</span><pre><span class="k">import</span> argparse
+
+parser = argparse.ArgumentParser(prog=<span class="s">'top'</span>, description=<span class="s">'Show top lines from each file'</span>)
+parser.add_argument(<span class="s">'filenames'</span>, nargs=<span class="s">'+'</span>)                      <span class="c"># positional, 1 or more</span>
+parser.add_argument(<span class="s">'-l'</span>, <span class="s">'--lines'</span>, type=int, default=<span class="n">10</span>)       <span class="c"># optional, converted to int</span>
+args = parser.parse_args()
+print(args)
+</pre></div>
+
+<div class="highlight"><pre>$ python3 top.py --lines=5 alpha.txt beta.txt
+Namespace(filenames=['alpha.txt', 'beta.txt'], lines=5)
+$ python3 top.py
+usage: top [-h] [-l LINES] filenames [filenames ...]
+top: error: the following arguments are required: filenames
+</pre></div>
+
+<p><code>args</code> is a simple object; read <code>args.lines</code> and <code>args.filenames</code>. <code>argparse</code> also supports sub-commands (<code>git commit</code>-style) with <code>add_subparsers()</code>. Many projects prefer <strong>typer</strong> or <strong>click</strong>, which build the parser from a function's signature and type hints.</p>
+
+<h2 id="stderr">10.4. Error Output Redirection and Program Termination<a class="headerlink" href="#stderr">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>sys.stderr.write(<span class="s">'Warning, log file not found starting a new one\n'</span>)
+<span class="gp">&gt;&gt;&gt; </span>print(<span class="s">"Warning, log file not found"</span>, file=sys.stderr)    <span class="c"># the same, more common</span>
+</pre></div>
+
+<p><code>sys.stdin</code>, <code>sys.stdout</code> and <code>sys.stderr</code> are file objects — <code>Console.In</code>, <code>Console.Out</code>, <code>Console.Error</code>. Write errors to <code>stderr</code> so they are still visible when <code>stdout</code> is redirected to a file or piped. <code>sys.exit(code)</code> ends the program (it raises <code>SystemExit</code>, chapter 8). In applications, the <code>logging</code> module (chapter 11) writes to <code>stderr</code> by default and is usually the better tool.</p>
+
+<h2 id="re">10.5. String Pattern Matching<a class="headerlink" href="#re">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> re
+<span class="gp">&gt;&gt;&gt; </span>re.findall(<span class="s">r'\bf[a-z]*'</span>, <span class="s">'which foot or hand fell fastest'</span>)
+['foot', 'fell', 'fastest']
+<span class="gp">&gt;&gt;&gt; </span>re.sub(<span class="s">r'(\b[a-z]+) \1'</span>, <span class="s">r'\1'</span>, <span class="s">'cat in the the hat'</span>)    <span class="c"># \1 = back-reference to group 1</span>
+'cat in the hat'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'tea for too'</span>.replace(<span class="s">'too'</span>, <span class="s">'two'</span>)                       <span class="c"># prefer string methods when enough</span>
+'tea for two'
+</pre></div>
+
+<p>Always write patterns as <strong>raw strings</strong> (<code>r"..."</code>, chapter 3). The functions you will use:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Python</th><th>Does</th><th>C# <code>Regex</code></th></tr>
+  <tr><td><code>re.search(p, s)</code></td><td>first match <strong>anywhere</strong>; a <code>Match</code> or <code>None</code></td><td><code>Regex.Match</code></td></tr>
+  <tr><td><code>re.match(p, s)</code></td><td>match only at the <strong>start</strong> of the string</td><td><code>Match</code> with <code>^</code>/<code>\G</code></td></tr>
+  <tr><td><code>re.fullmatch(p, s)</code></td><td>the <strong>whole</strong> string must match (for validation)</td><td><code>^...$</code> + <code>IsMatch</code></td></tr>
+  <tr><td><code>re.findall(p, s)</code></td><td>list of all matches (strings, or tuples of groups)</td><td><code>Matches</code> → values</td></tr>
+  <tr><td><code>re.finditer(p, s)</code></td><td>iterator of <code>Match</code> objects</td><td><code>Matches</code></td></tr>
+  <tr><td><code>re.sub(p, repl, s)</code></td><td>replace; <code>repl</code> can be a function</td><td><code>Regex.Replace</code> with <code>MatchEvaluator</code></td></tr>
+  <tr><td><code>re.split(p, s)</code></td><td>split on a pattern</td><td><code>Regex.Split</code></td></tr>
+  <tr><td><code>re.compile(p)</code></td><td>a reusable pattern object</td><td><code>new Regex(p)</code></td></tr>
+</table>
+</div>
+
+<p><strong>Predict:</strong></p>
+<div class="highlight"><pre>re.match(<span class="s">r"\d+"</span>, <span class="s">"abc 123"</span>)
+re.search(<span class="s">r"\d+"</span>, <span class="s">"abc 123"</span>)
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+  <p><code>None</code>, then <code>&lt;re.Match object; span=(4, 7), match='123'&gt;</code>. <code>re.match</code> only tries at position 0 — a classic trap, since the name suggests "find a match". Use <code>search</code> to find, <code>fullmatch</code> to validate. Also note that "no match" is <code>None</code>, not an empty match object, so check with <code>if m:</code> before using it.</p>
+</details>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>m = re.search(<span class="s">r"(?P&lt;year&gt;\d{4})-(?P&lt;month&gt;\d{2})"</span>, <span class="s">"Released 2026-10, patched"</span>)
+<span class="gp">&gt;&gt;&gt; </span>m.group(0), m[<span class="s">"year"</span>], m.groupdict(), m.span()
+('2026-10', '2026', {'year': '2026', 'month': '10'}, (9, 16))
+<span class="gp">&gt;&gt;&gt; </span>re.sub(<span class="s">r"\d+"</span>, <span class="k">lambda</span> m: str(int(m[0]) * 2), <span class="s">"3 apples, 10 pears"</span>)
+'6 apples, 20 pears'
+<span class="gp">&gt;&gt;&gt; </span>re.search(<span class="s">"hello"</span>, <span class="s">"HELLO"</span>, re.IGNORECASE)     <span class="c"># flags: IGNORECASE, MULTILINE, DOTALL, VERBOSE</span>
+</pre></div>
+
+<p>Syntax difference from .NET: named groups are written <strong><code>(?P&lt;name&gt;...)</code></strong>; the .NET form <code>(?&lt;name&gt;...)</code> is an error in <code>re</code>. Back-references in the replacement are <code>\1</code> or <code>\g&lt;name&gt;</code>, not <code>$1</code>. Python 3.11+ supports atomic groups and possessive quantifiers. Python caches compiled patterns, so calling <code>re.search</code> with a literal pattern in a loop is fine; <code>re.compile</code> is mainly for readability. For features <code>re</code> lacks (for example Unicode script properties like <code>\p{L}</code>), use the third-party <code>regex</code> module.</p>
+
+<p><strong>Trap: findall with groups returns the groups.</strong></p>
+
+<div class="highlight"><span class="lang">Parentheses change what findall returns</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> re
+<span class="gp">&gt;&gt;&gt; </span>re.findall(<span class="s">r"\d+-\d+"</span>, <span class="s">"call 555-1234 or 555-9876"</span>)
+['555-1234', '555-9876']
+<span class="gp">&gt;&gt;&gt; </span>re.findall(<span class="s">r"(\d+)-\d+"</span>, <span class="s">"call 555-1234 or 555-9876"</span>)      <span class="c"># one group: only the group</span>
+['555', '555']
+<span class="gp">&gt;&gt;&gt; </span>re.findall(<span class="s">r"(\d+)-(\d+)"</span>, <span class="s">"call 555-1234"</span>)                <span class="c"># several groups: tuples</span>
+[('555', '1234')]
+<span class="gp">&gt;&gt;&gt; </span>re.findall(<span class="s">r"(?:\d+)-\d+"</span>, <span class="s">"call 555-1234"</span>)                <span class="c"># (?:...) does not capture</span>
+['555-1234']
+<span class="gp">&gt;&gt;&gt; </span>[m.group(<span class="n">0</span>) <span class="k">for</span> m <span class="k">in</span> re.finditer(<span class="s">r"(\d+)-\d+"</span>, <span class="s">"call 555-1234"</span>)]   <span class="c"># the whole match</span>
+['555-1234']
+</pre></div>
+
+<p>C# <code>Matches</code> always gives you full <code>Match</code> objects. Python's <code>findall</code> changes its return type depending on the number of groups in the pattern. Adding parentheses for grouping, for example <code>(ab)+</code>, silently changes the result. Use non-capturing <code>(?:...)</code> for grouping, or use <code>finditer</code>, which always yields <code>Match</code> objects.</p>
+
+<p><strong>Pattern: Readable regular expressions.</strong></p>
+
+<div class="highlight"><span class="lang">re.VERBOSE + named groups + groupdict()</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> re
+<span class="gp">&gt;&gt;&gt; </span>LOG_LINE = re.compile(<span class="s">r""</span>"
+<span class="gp">... </span>    (?P&lt;date&gt;\d{<span class="n">4</span>}-\d{<span class="n">2</span>}-\d{<span class="n">2</span>})\s+     <span class="c"># 2026-10-28</span>
+<span class="gp">... </span>    (?P&lt;level&gt;INFO|WARN|ERROR)\s+      <span class="c"># level</span>
+<span class="gp">... </span>    (?P&lt;msg&gt;.*)                        <span class="c"># the rest</span>
+<span class="gp">... </span><span class="s">""</span>", re.VERBOSE)
+<span class="gp">&gt;&gt;&gt; </span>m = LOG_LINE.fullmatch(<span class="s">"2026-10-28  ERROR  disk full"</span>)
+<span class="gp">&gt;&gt;&gt; </span>m[<span class="s">"level"</span>], m.groupdict()
+('ERROR', {'date': '2026-10-28', 'level': 'ERROR', 'msg': 'disk full'})
+</pre></div>
+
+<p>With <code>re.VERBOSE</code>, whitespace in the pattern is ignored and <code>#</code> starts a comment, so you can lay out a long pattern over several lines, like <code>RegexOptions.IgnorePatternWhitespace</code>. Compile it once at module level under an UPPER_CASE name. <code>m["level"]</code> is short for <code>m.group("level")</code>, and <code>groupdict()</code> gives all named groups as a dict, ready to build a dataclass with <code>Entry(**m.groupdict())</code>.</p>
+
+<h2 id="math">10.6. Mathematics<a class="headerlink" href="#math">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> math
+<span class="gp">&gt;&gt;&gt; </span>math.cos(math.pi / 4)
+0.7071067811865476
+<span class="gp">&gt;&gt;&gt; </span>math.log(1024, 2)
+10.0
+<span class="gp">&gt;&gt;&gt; </span>math.isclose(0.1 + 0.2, 0.3)      <span class="c"># compare floats safely</span>
+True
+<span class="gp">&gt;&gt;&gt; </span>math.prod([2, 3, 4]), math.inf, math.sqrt(2), math.floor(-2.5)
+(24, inf, 1.4142135623730951, -3)
+</pre></div>
+
+<p><code>math</code> wraps the C library's float functions (C# <code>Math</code>). Note: since Python 3.12, the built-in <code>sum()</code> adds floats with extra precision, so <code>sum([0.1] * 10)</code> is exactly <code>1.0</code>; <code>math.fsum</code> is still the most accurate. For complex numbers use <code>cmath</code>.</p>
+
+<h3 id="random"><code>random</code> — and <code>secrets</code> for security<a class="headerlink" href="#random">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> random
+<span class="gp">&gt;&gt;&gt; </span>random.choice([<span class="s">'apple'</span>, <span class="s">'pear'</span>, <span class="s">'banana'</span>])
+'apple'
+<span class="gp">&gt;&gt;&gt; </span>random.sample(range(100), 10)    <span class="c"># 10 distinct values ("without replacement")</span>
+[30, 83, 16, 4, 8, 81, 41, 50, 18, 33]
+<span class="gp">&gt;&gt;&gt; </span>random.random()                  <span class="c"># float in [0.0, 1.0)</span>
+0.17970987693706186
+<span class="gp">&gt;&gt;&gt; </span>random.randrange(6)              <span class="c"># int from range(6): 0..5</span>
+4
+<span class="gp">&gt;&gt;&gt; </span>random.randint(1, 6)             <span class="c"># int 1..6 — both ends INCLUDED, unlike randrange</span>
+<span class="gp">&gt;&gt;&gt; </span>random.shuffle(cards)            <span class="c"># in place, returns None</span>
+<span class="gp">&gt;&gt;&gt; </span>random.seed(42)                  <span class="c"># reproducible sequence (tests, simulations)</span>
+</pre></div>
+
+<div class="admonition warning">
+  <p class="admonition-title"><code>random</code> is not for security</p>
+  <p><code>random</code> uses the Mersenne Twister: fast and good for simulations, but predictable. For passwords, tokens, session IDs and API keys use <strong><code>secrets</code></strong>: <code>secrets.token_urlsafe(32)</code>, <code>secrets.token_hex(16)</code>, <code>secrets.choice(alphabet)</code>, <code>secrets.compare_digest(a, b)</code>. This is the same split as C# <code>Random</code> vs <code>RandomNumberGenerator</code>, and JS <code>Math.random</code> vs <code>crypto.getRandomValues</code>.</p>
+</div>
+
+<h3 id="statistics"><code>statistics</code><a class="headerlink" href="#statistics">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> statistics
+<span class="gp">&gt;&gt;&gt; </span>data = [2.75, 1.75, 1.25, 0.25, 0.5, 1.25, 3.5]
+<span class="gp">&gt;&gt;&gt; </span>statistics.mean(data), statistics.median(data), statistics.variance(data)
+(1.6071428571428572, 1.25, 1.3720238095238095)
+<span class="gp">&gt;&gt;&gt; </span>statistics.stdev(data), statistics.quantiles(data, n=4)
+(1.171334200612195, [0.5, 1.25, 2.75])
+</pre></div>
+
+<p>Good for small data. For real numeric work, the ecosystem is <strong>NumPy</strong> (fast arrays), <strong>pandas</strong> or <strong>polars</strong> (tables, like a <code>DataTable</code> or LINQ on steroids) and <strong>SciPy</strong> (scientific algorithms) — this is the main reason many companies use Python at all.</p>
+
+<h2 id="internet">10.7. Internet Access<a class="headerlink" href="#internet">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> urllib.request <span class="k">import</span> urlopen
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> urlopen(<span class="s">'https://docs.python.org/3/'</span>, timeout=10) <span class="k">as</span> response:
+<span class="gp">... </span>    <span class="k">for</span> line <span class="k">in</span> response:
+<span class="gp">... </span>        line = line.decode()             <span class="c"># the response gives bytes</span>
+<span class="gp">... </span>        <span class="k">if</span> <span class="s">'updated'</span> <span class="k">in</span> line:
+<span class="gp">... </span>            print(line.rstrip())
+</pre></div>
+
+<p>I added <code>timeout=10</code> to the tutorial's example on purpose: <strong>by default, Python sockets have no timeout</strong> (<code>socket.getdefaulttimeout()</code> is <code>None</code>), so a hung server blocks your program forever. .NET <code>HttpClient</code> at least defaults to 100 seconds. Always set a timeout on network calls.</p>
+
+<p><code>urllib.request</code> is low-level and awkward (no sessions, manual JSON, errors as <code>HTTPError</code>). Almost all real code uses a third-party client:</p>
+
+<div class="highlight"><pre><span class="k">import</span> httpx                     <span class="c"># pip install httpx — sync AND async, like HttpClient</span>
+
+<span class="k">with</span> httpx.Client(base_url=<span class="s">"https://api.github.com"</span>, timeout=10) <span class="k">as</span> client:
+    r = client.get(<span class="s">"/repos/python/cpython"</span>)
+    r.raise_for_status()           <span class="c"># like EnsureSuccessStatusCode()</span>
+    print(r.json()[<span class="s">"stargazers_count"</span>])
+</pre></div>
+
+<p><strong>requests</strong> is the older, very popular sync-only library with almost the same API. Reuse one client (a session) for many requests, like you reuse one <code>HttpClient</code>.</p>
+
+<p>For mail, <code>smtplib</code> sends and the <code>email</code> package builds messages. The tutorial's raw-string message works, but modern code builds an <code>email.message.EmailMessage</code> (headers, attachments, encodings) and sends it with <code>server.send_message(msg)</code>. Other servers in the box: <code>http.server</code> (<code>python3 -m http.server</code>, a static file server for development only).</p>
+
+<h2 id="datetime">10.8. Dates and Times<a class="headerlink" href="#datetime">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> datetime <span class="k">as</span> dt
+<span class="gp">&gt;&gt;&gt; </span>now = dt.date.today()
+<span class="gp">&gt;&gt;&gt; </span>now
+datetime.date(2003, 12, 2)
+<span class="gp">&gt;&gt;&gt; </span>now.strftime(<span class="s">"%m-%d-%y. %d %b %Y is a %A on the %d day of %B."</span>)
+'12-02-03. 02 Dec 2003 is a Tuesday on the 02 day of December.'
+<span class="gp">&gt;&gt;&gt; </span>birthday = dt.date(1964, 7, 31)
+<span class="gp">&gt;&gt;&gt; </span>age = now - birthday             <span class="c"># date - date = timedelta (C# TimeSpan)</span>
+<span class="gp">&gt;&gt;&gt; </span>age.days
+14368
+</pre></div>
+
+<p>The module has <code>date</code>, <code>time</code>, <code>datetime</code> and <code>timedelta</code> (a duration, like <code>TimeSpan</code>): <code>dt.timedelta(days=1, hours=2) * 2</code> is <code>2 days, 4:00:00</code>, and <code>date(2026, 1, 31) + timedelta(days=1)</code> is <code>2026-02-01</code>.</p>
+
+<p><strong>Trap: timedelta.seconds is not the total.</strong></p>
+
+<div class="highlight"><span class="lang">.seconds is only the seconds part</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> datetime <span class="k">as</span> dt
+<span class="gp">&gt;&gt;&gt; </span>d = dt.timedelta(days=<span class="n">1</span>, seconds=<span class="n">30</span>)
+<span class="gp">&gt;&gt;&gt; </span>d.seconds                        <span class="c"># 0..86399: the part after the days</span>
+30
+<span class="gp">&gt;&gt;&gt; </span>d.total_seconds()                <span class="c"># what you almost always want</span>
+86430.0
+<span class="gp">&gt;&gt;&gt; </span>dt.timedelta(minutes=-<span class="n">1</span>).days, dt.timedelta(minutes=-<span class="n">1</span>).seconds   <span class="c"># normalized: -1 day + 86340 s</span>
+(-1, 86340)
+</pre></div>
+
+<p>A <code>timedelta</code> stores <code>days</code>, <code>seconds</code> and <code>microseconds</code> separately. Code that checks <code>if age.seconds &gt; 3600</code> works in tests with short durations and fails once a duration is longer than a day. C# <code>TimeSpan</code> has the same split (<code>Seconds</code> vs <code>TotalSeconds</code>), but in Python the attribute without "total" in its name looks like the obvious choice.</p>
+
+<h3 id="naive-aware">Naive vs aware datetimes — the big trap<a class="headerlink" href="#naive-aware">¶</a></h3>
+
+<p>A <code>datetime</code> is either <strong>naive</strong> (no time zone, <code>tzinfo is None</code>) or <strong>aware</strong> (with a time zone). The tutorial mentions this in one sentence; in real systems it matters a lot.</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>naive = dt.datetime.now()               <span class="c"># local wall-clock time, NO zone attached</span>
+<span class="gp">&gt;&gt;&gt; </span>aware = dt.datetime.now(dt.UTC)         <span class="c"># UTC, zone attached (dt.UTC: 3.11+)</span>
+<span class="gp">&gt;&gt;&gt; </span>naive.tzinfo, aware.tzinfo
+(None, datetime.timezone.utc)
+<span class="gp">&gt;&gt;&gt; </span>aware - naive
+TypeError: can't subtract offset-naive and offset-aware datetimes
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C#:</strong> naive ≈ <code>DateTime</code> with <code>Kind = Unspecified/Local</code>; aware ≈ <code>DateTimeOffset</code>. <code>datetime.now(dt.UTC)</code> ≈ <code>DateTimeOffset.UtcNow</code>.</p>
+  <p><strong>JS:</strong> <code>Date</code> is always a UTC instant internally; Python's naive datetime has no such meaning — it is just a calendar date and a clock reading.</p>
+  <p><strong>Rule:</strong> store and compute in <strong>aware UTC</strong>; convert to a local zone only for display. Don't use <code>datetime.utcnow()</code>: it returns a <em>naive</em> value that only looks like UTC, and it is deprecated since 3.12.</p>
+</div>
+
+<p>Real time zones come from <code>zoneinfo</code> (3.9+), which uses the IANA database (<code>"Europe/Oslo"</code>, like <code>TimeZoneInfo.FindSystemTimeZoneById</code> on Linux). On Windows, install the <code>tzdata</code> package to provide the database.</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> zoneinfo <span class="k">import</span> ZoneInfo
+<span class="gp">&gt;&gt;&gt; </span>meeting = dt.datetime(2026, 3, 29, 9, 0, tzinfo=ZoneInfo(<span class="s">"Europe/Oslo"</span>))
+<span class="gp">&gt;&gt;&gt; </span>meeting.isoformat()
+'2026-03-29T09:00:00+02:00'
+<span class="gp">&gt;&gt;&gt; </span>meeting.astimezone(ZoneInfo(<span class="s">"America/New_York"</span>)).isoformat()
+'2026-03-29T03:00:00-04:00'
+<span class="gp">&gt;&gt;&gt; </span>dt.datetime.fromisoformat(<span class="s">"2026-10-28T14:05:00+01:00"</span>)    <span class="c"># parse ISO 8601</span>
+<span class="gp">&gt;&gt;&gt; </span>dt.datetime.strptime(<span class="s">"28.10.2026"</span>, <span class="s">"%d.%m.%Y"</span>)              <span class="c"># parse a custom format: ParseExact</span>
+</pre></div>
+
+<p>For measuring elapsed time, don't subtract datetimes (the wall clock can jump). Use <code>time.monotonic()</code> or <code>time.perf_counter()</code> — the Python <code>Stopwatch</code>.</p>
+
+<p><strong>Trap: Mixing naive and aware datetimes.</strong></p>
+
+<div class="highlight"><span class="lang">Comparison raises; equality is silently False</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> datetime <span class="k">as</span> dt
+<span class="gp">&gt;&gt;&gt; </span>aware = dt.datetime(<span class="n">2026</span>, <span class="n">10</span>, <span class="n">28</span>, <span class="n">12</span>, <span class="n">0</span>, tzinfo=dt.UTC)
+<span class="gp">&gt;&gt;&gt; </span>naive = dt.datetime(<span class="n">2026</span>, <span class="n">10</span>, <span class="n">28</span>, <span class="n">12</span>, <span class="n">0</span>)
+<span class="gp">&gt;&gt;&gt; </span>naive &lt; aware
+Traceback (most recent call last):
+  ...
+TypeError: can't compare offset-naive and offset-aware datetimes
+<span class="gp">&gt;&gt;&gt; </span>naive == aware                   <span class="c"># no error, just False</span>
+False
+<span class="gp">&gt;&gt;&gt; </span>naive.replace(tzinfo=dt.UTC) == aware     <span class="c"># say what the naive value means</span>
+True
+</pre></div>
+
+<p>This error usually appears where data from two sources meets, for example a database driver that returns naive values and your code that uses <code>datetime.now(dt.UTC)</code>. Fix it at the edge: when data comes in, attach the zone it is really in (<code>replace(tzinfo=...)</code>), and do not let naive values travel through the program.</p>
+
+<p><strong>Pattern: Converting between time zones.</strong></p>
+
+<div class="highlight"><span class="lang">Store UTC, display local</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> datetime <span class="k">as</span> dt
+<span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> zoneinfo <span class="k">import</span> ZoneInfo
+<span class="gp">&gt;&gt;&gt; </span>meeting = dt.datetime(<span class="n">2026</span>, <span class="n">10</span>, <span class="n">28</span>, <span class="n">9</span>, <span class="n">30</span>, tzinfo=ZoneInfo(<span class="s">"Europe/Oslo"</span>))
+<span class="gp">&gt;&gt;&gt; </span>meeting.astimezone(dt.UTC)
+datetime.datetime(2026, 10, 28, 8, 30, tzinfo=datetime.timezone.utc)
+<span class="gp">&gt;&gt;&gt; </span>meeting.astimezone(ZoneInfo(<span class="s">"America/New_York"</span>)).strftime(<span class="s">"%H:%M %Z"</span>)
+'04:30 EDT'
+<span class="gp">&gt;&gt;&gt; </span>meeting.isoformat()                     <span class="c"># for JSON and APIs</span>
+'2026-10-28T09:30:00+01:00'
+</pre></div>
+
+<p><code>astimezone</code> converts the same instant to another zone, like <code>TimeZoneInfo.ConvertTime</code>. <code>replace(tzinfo=...)</code> keeps the clock reading and only changes its meaning: use it to <em>label</em> a naive value, never to convert. Note the example date: Europe had already switched to winter time (+01:00) on 25 October, while New York was still on summer time (EDT) until 1 November. Daylight-saving rules like this are why you should always use real IANA zones and never fixed offsets.</p>
+
+<h2 id="compression">10.9. Data Compression<a class="headerlink" href="#compression">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> zlib
+<span class="gp">&gt;&gt;&gt; </span>s = <span class="s">b'witch which has which witches wrist watch'</span>
+<span class="gp">&gt;&gt;&gt; </span>len(s)
+41
+<span class="gp">&gt;&gt;&gt; </span>t = zlib.compress(s)
+<span class="gp">&gt;&gt;&gt; </span>len(t)
+37
+<span class="gp">&gt;&gt;&gt; </span>zlib.decompress(t)
+b'witch which has which witches wrist watch'
+<span class="gp">&gt;&gt;&gt; </span>zlib.crc32(s)
+226805979
+</pre></div>
+
+<p>Compression works on <code>bytes</code>, not <code>str</code> (chapter 7). In practice you use the file-level modules:</p>
+
+<div class="highlight"><pre><span class="k">import</span> gzip, zipfile, tarfile
+
+<span class="k">with</span> gzip.open(<span class="s">"log.txt.gz"</span>, <span class="s">"rt"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:    <span class="c"># "rt" = read text</span>
+    <span class="k">for</span> line <span class="k">in</span> f: ...
+
+<span class="k">with</span> zipfile.ZipFile(<span class="s">"bundle.zip"</span>, <span class="s">"w"</span>, zipfile.ZIP_DEFLATED) <span class="k">as</span> z:   <span class="c"># ZipArchive</span>
+    z.write(<span class="s">"report.pdf"</span>)
+
+<span class="k">with</span> tarfile.open(<span class="s">"src.tar.gz"</span>) <span class="k">as</span> tar:
+    tar.extractall(<span class="s">"out"</span>, filter=<span class="s">"data"</span>)     <span class="c"># safe extraction</span>
+</pre></div>
+
+<p>Old versions of <code>tarfile.extractall</code> would happily write to <code>../../etc/passwd</code> if an archive said so ("path traversal"). The <code>filter="data"</code> argument blocks that, and since Python <strong>3.14</strong> it is the default. Also available: <code>bz2</code>, <code>lzma</code> (<code>.xz</code>), and since <strong>3.14</strong> <code>compression.zstd</code> (Zstandard).</p>
+
+<h2 id="timeit">10.10. Performance Measurement<a class="headerlink" href="#timeit">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> timeit <span class="k">import</span> Timer
+<span class="gp">&gt;&gt;&gt; </span>Timer(<span class="s">'t=a; a=b; b=t'</span>, <span class="s">'a=1; b=2'</span>).timeit()    <span class="c"># runs the statement 1,000,000 times</span>
+0.57535828626024577
+<span class="gp">&gt;&gt;&gt; </span>Timer(<span class="s">'a,b = b,a'</span>, <span class="s">'a=1; b=2'</span>).timeit()
+0.54962537085770791
+</pre></div>
+
+<p><code>timeit</code> is a micro-benchmark tool — a tiny BenchmarkDotNet. It runs the code many times and returns the total seconds. Your numbers will differ; what matters is the comparison. It is easiest from the command line, which picks the loop count and repeats for you:</p>
+
+<div class="highlight"><pre>$ python3 -m timeit -s 'a=1; b=2' 'a, b = b, a'
+50000000 loops, best of 5: 4.46 nsec per loop
+</pre></div>
+
+<p>(In IPython and Jupyter, <code>%timeit expr</code> does the same.) For "where does my program spend its time?", use a <strong>profiler</strong>:</p>
+
+<ul>
+  <li><code>python3 -m cProfile -s cumtime app.py</code> — the built-in deterministic profiler (it records every call; adds overhead). The tutorial's <code>profile</code> module is a slow pure-Python version of it and is deprecated in 3.15.</li>
+  <li><strong>Python 3.15</strong> (<a href="https://peps.python.org/pep-0799/">PEP 799</a>) adds a <code>profiling</code> package: <code>profiling.tracing</code> (the new home of <code>cProfile</code>) and <code>profiling.sampling</code> ("Tachyon"), a <em>sampling</em> profiler that can attach to a running process by PID with almost no overhead — like <code>dotnet-trace</code>.</li>
+  <li>Third-party sampling profilers you will see: <strong>py-spy</strong>, <strong>pyinstrument</strong>, <strong>Scalene</strong>.</li>
+</ul>
+
+<h2 id="testing">10.11. Quality Control<a class="headerlink" href="#testing">¶</a></h2>
+
+<p><strong><code>doctest</code></strong> runs the examples in docstrings and checks their output. It keeps documentation honest:</p>
+
+<div class="highlight"><pre><span class="k">def</span> average(values):
+    <span class="s">"""Computes the arithmetic mean of a list of numbers.
+
+    &gt;&gt;&gt; print(average([20, 30, 70]))
+    40.0
+    """</span>
+    <span class="k">return</span> sum(values) / len(values)
+
+<span class="k">import</span> doctest
+doctest.testmod()     <span class="c"># TestResults(failed=0, attempted=1)</span>
+</pre></div>
+
+<p><strong><code>unittest</code></strong> is the built-in xUnit-style framework — classes, <code>setUp</code>/<code>tearDown</code>, <code>assert*</code> methods, very much like MSTest or NUnit:</p>
+
+<div class="highlight"><pre><span class="k">import</span> unittest
+
+<span class="k">class</span> TestStatisticalFunctions(unittest.TestCase):    <span class="c"># [TestClass]</span>
+    <span class="k">def</span> test_average(self):                            <span class="c"># [TestMethod]: name starts with test</span>
+        self.assertEqual(average([20, 30, 70]), 40.0)
+        self.assertEqual(round(average([1, 5, 7]), 1), 4.3)
+        <span class="k">with</span> self.assertRaises(ZeroDivisionError):      <span class="c"># Assert.ThrowsException</span>
+            average([])
+        <span class="k">with</span> self.assertRaises(TypeError):
+            average(20, 30, 70)
+
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+    unittest.main()
+</pre></div>
+
+<p>Run it with <code>python3 -m unittest</code> (it discovers <code>test*.py</code> files). However, most Python projects today use the third-party <strong>pytest</strong>: plain functions and plain <code>assert</code>, with detailed failure messages:</p>
+
+<div class="highlight"><span class="lang">test_stats.py</span><pre><span class="k">import</span> pytest
+<span class="k">from</span> stats <span class="k">import</span> average
+
+<span class="k">def</span> test_average():
+    <span class="k">assert</span> average([<span class="n">20</span>, <span class="n">30</span>, <span class="n">70</span>]) == <span class="n">40.0</span>
+    <span class="k">assert</span> average([<span class="n">1</span>, <span class="n">5</span>, <span class="n">7</span>]) == pytest.approx(<span class="n">4.33</span>, abs=<span class="n">0.01</span>)
+
+<span class="k">def</span> test_empty_list_raises():
+    <span class="k">with</span> pytest.raises(ZeroDivisionError):
+        average([])
+</pre></div>
+
+<p><code>pytest</code> also runs <code>unittest</code> tests, and its fixtures and <code>@pytest.mark.parametrize</code> replace <code>[TestInitialize]</code> and <code>[DataRow]</code>. Mocking lives in the standard <code>unittest.mock</code> (<code>Mock</code>, <code>patch</code>) — the Moq of Python. Testing gets its own topic later. (Here, <code>assert</code> in tests is correct — pytest rewrites it to show values. Chapter 2's warning was about <code>assert</code> in production code.)</p>
+
+<h2 id="batteries">10.12. Batteries Included<a class="headerlink" href="#batteries">¶</a></h2>
+
+<p>"Batteries included" means the standard installation can do a lot without extra packages. The tutorial names: <code>xmlrpc</code> (remote calls), <code>email</code> (build and parse messages), <code>json</code>, <code>csv</code>, XML (<code>xml.etree.ElementTree</code>, <code>xml.dom</code>, <code>xml.sax</code>), <code>sqlite3</code> (a real SQL database in a file) and internationalization (<code>gettext</code>, <code>locale</code>, <code>codecs</code>).</p>
+
+<p>Here is a more useful list — the modules a professional Python developer uses most, many of which this tutorial never shows:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Module</th><th>What for</th><th>Seen in</th></tr>
+  <tr><td><code>pathlib</code>, <code>shutil</code>, <code>tempfile</code></td><td>files, folders, temp files</td><td>ch. 7, here</td></tr>
+  <tr><td><code>collections</code>, <code>itertools</code>, <code>functools</code></td><td>containers, iterator tools, <code>cache</code>, <code>partial</code>, <code>reduce</code></td><td>ch. 5</td></tr>
+  <tr><td><code>dataclasses</code>, <code>enum</code>, <code>typing</code>, <code>abc</code></td><td>modelling types</td><td>ch. 9</td></tr>
+  <tr><td><code>contextlib</code></td><td>context managers</td><td>ch. 8</td></tr>
+  <tr><td><code>logging</code></td><td>application logging</td><td>ch. 11</td></tr>
+  <tr><td><code>subprocess</code>, <code>os</code>, <code>sys</code></td><td>processes and the environment</td><td>here</td></tr>
+  <tr><td><code>threading</code>, <code>concurrent.futures</code>, <code>multiprocessing</code></td><td>threads and process pools</td><td>ch. 11</td></tr>
+  <tr><td><code>asyncio</code></td><td>async I/O (<code>async</code>/<code>await</code>)</td><td>later topic</td></tr>
+  <tr><td><code>uuid</code>, <code>hashlib</code>, <code>hmac</code>, <code>secrets</code>, <code>base64</code></td><td>IDs, hashing, signing, tokens, encoding</td><td>here</td></tr>
+  <tr><td><code>decimal</code>, <code>fractions</code></td><td>exact arithmetic</td><td>ch. 3, 11</td></tr>
+  <tr><td><code>copy</code>, <code>pprint</code>, <code>textwrap</code>, <code>string</code></td><td>copying, pretty printing, text</td><td>ch. 3, 11</td></tr>
+  <tr><td><code>sqlite3</code>, <code>json</code>, <code>csv</code>, <code>tomllib</code></td><td>data storage and formats</td><td>ch. 7</td></tr>
+  <tr><td><code>unittest</code>, <code>unittest.mock</code>, <code>doctest</code></td><td>testing</td><td>here</td></tr>
+  <tr><td><code>venv</code>, <code>importlib.metadata</code></td><td>environments, installed package info</td><td>ch. 12</td></tr>
+</table>
+</div>
+
+<p>Not all batteries are fresh. <a href="https://peps.python.org/pep-0594/">PEP 594</a> removed old modules in Python 3.13 (<code>cgi</code>, <code>telnetlib</code>, <code>asynchat</code> and others), and <code>distutils</code> was removed in 3.12. If an old tutorial imports one of them, look for the modern replacement.</p>
+
+<div class="admonition tip">
+  <p class="admonition-title">What to take from this chapter</p>
+  <ul>
+    <li><code>import os</code>, not <code>from os import *</code>. Read config with <code>os.environ.get</code>.</li>
+    <li>Run programs with <code>subprocess.run([...], check=True)</code> — a list, no shell.</li>
+    <li><code>shutil</code> + <code>pathlib</code> cover <code>System.IO</code>; <code>Path.glob</code> for wildcards.</li>
+    <li><code>re.search</code> finds, <code>re.match</code> only at the start, <code>re.fullmatch</code> validates. Named groups: <code>(?P&lt;name&gt;...)</code>.</li>
+    <li><code>random</code> for simulations, <code>secrets</code> for anything security-related.</li>
+    <li>Always set network timeouts; use httpx or requests for HTTP.</li>
+    <li>Use aware UTC datetimes (<code>datetime.now(dt.UTC)</code>) and <code>zoneinfo</code>; avoid <code>utcnow()</code>.</li>
+    <li><code>python -m timeit</code> for micro-benchmarks, <code>cProfile</code> / 3.15 <code>profiling</code> for real profiling.</li>
+    <li>pytest is the de-facto test runner; <code>unittest.mock</code> for mocks.</li>
+  </ul>
+</div>
+
+<div class="admonition seealso">
+  <p class="admonition-title">See also</p>
+  <ul>
+    <li><a href="https://docs.python.org/3/library/index.html">The Python Standard Library</a> — the full index; skim the table of contents once</li>
+    <li><a href="https://docs.python.org/3/library/subprocess.html"><code>subprocess</code></a>, <a href="https://docs.python.org/3/library/re.html"><code>re</code></a> and the <a href="https://docs.python.org/3/howto/regex.html">Regular Expression HOWTO</a></li>
+    <li><a href="https://docs.python.org/3/library/datetime.html"><code>datetime</code></a> and <a href="https://docs.python.org/3/library/zoneinfo.html"><code>zoneinfo</code></a></li>
+    <li><a href="https://docs.python.org/3/library/secrets.html"><code>secrets</code></a></li>
+    <li><a href="https://docs.pytest.org/">pytest documentation</a></li>
+  </ul>
+</div>
+
+<p><strong>Next:</strong> <a href="11_brief_tour_of_the_standard_library_part_ii.html">11. Brief Tour of the Standard Library — Part II</a> — formatting, templating, threads, logging, weak references, and decimal.</p>
+
+</main>
+
+<div class="footer">
+  Study notes based on <a href="https://docs.python.org/3/tutorial/stdlib.html">The Python Tutorial — Brief Tour of the Standard Library</a> (© Python Software Foundation), rewritten for a C#/TypeScript developer.
+</div>
+
+</body>
+</html>

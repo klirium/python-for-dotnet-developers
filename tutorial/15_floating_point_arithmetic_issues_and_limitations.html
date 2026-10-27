@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3776ab">
+<title>15. Floating-Point Arithmetic: Issues and Limitations — for C# / TypeScript developers</title>
+<style>
+  /* Look and feel modelled on docs.python.org (pydoctheme) */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    --mono: menlo, consolas, monospace;
+    --bg: #ffffff;
+    --fg: #222222;
+    --muted: #555555;
+    --link: #0072aa;
+    --link-visited: #6363bb;
+    --link-hover: #0095c4;
+    --bar-bg: #f8f8f8;
+    --bar-border: #cccccc;
+    --heading: #1a1a1a;
+    --rule: #cccccc;
+    --code-bg: #ecf0f3;
+    --pre-bg: #eeffcc;
+    --pre-border: #aacc99;
+    --th-bg: #ededed;
+    --tip-bg: #ddffdd;
+    --tip-border: green;
+    --note-bg: #eeeeee;
+    --note-border: #cccccc;
+    --warn-bg: #ffe4e4;
+    --warn-border: red;
+    --seealso-bg: #ffffcc;
+    --seealso-border: #dddd66;
+    --cs-bg: #f3eefc;
+    --cs-border: #8a63d2;
+    --kw: #007020;
+    --str: #4070a0;
+    --num: #208050;
+    --com: #408090;
+    --prompt: #c65d09;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #222222;
+      --fg: rgba(255,255,255,0.87);
+      --muted: #aaaaaa;
+      --link: #77aaff;
+      --link-visited: #b48ae0;
+      --link-hover: #99c4ff;
+      --bar-bg: #333333;
+      --bar-border: #444444;
+      --heading: #ffffff;
+      --rule: #555555;
+      --code-bg: #424242;
+      --pre-bg: #333333;
+      --pre-border: #555555;
+      --th-bg: #333333;
+      --tip-bg: #2a442a;
+      --tip-border: #4caf50;
+      --note-bg: #333333;
+      --note-border: #555555;
+      --warn-bg: #4a2a2a;
+      --warn-border: #e57373;
+      --seealso-bg: #3d3d24;
+      --seealso-border: #8a8a3a;
+      --cs-bg: #2f2840;
+      --cs-border: #a688e0;
+      --kw: #66d9a6;
+      --str: #8cb4ff;
+      --num: #9ad49a;
+      --com: #8aa8b0;
+      --prompt: #f0a060;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:visited { color: var(--link-visited); }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  .related {
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    padding: 6px 16px;
+    font-size: 0.9em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .related .sep { color: var(--muted); margin: 0 4px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 8px 24px 48px; }
+  h1, h2, h3 { color: var(--heading); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2em; margin: 0.6em 0 0.5em; }
+  h2 { font-size: 1.5em; margin: 1.8em 0 0.6em; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.2em; margin: 1.4em 0 0.4em; }
+  .headerlink { visibility: hidden; margin-left: 6px; font-size: 0.8em; }
+  h1:hover .headerlink, h2:hover .headerlink, h3:hover .headerlink { visibility: visible; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .highlight {
+    margin: 12px 0;
+    overflow-x: auto;
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 3px;
+  }
+  .highlight pre { margin: 0; padding: 8px 12px; font-family: var(--mono); font-size: 0.88em; line-height: 1.45; }
+  .highlight .lang { display: block; font-size: 0.75em; color: var(--muted); padding: 4px 12px 0; font-family: var(--sans); }
+  .highlight .k { color: var(--kw); font-weight: bold; }
+  .highlight .s { color: var(--str); }
+  .highlight .n { color: var(--num); }
+  .highlight .c { color: var(--com); font-style: italic; }
+  .highlight .gp { color: var(--prompt); font-weight: bold; }
+
+  .admonition { margin: 16px 0; padding: 2px 14px 6px; border: 1px solid var(--note-border); background: var(--note-bg); border-radius: 3px; }
+  .admonition-title { font-weight: bold; margin: 8px 0 4px; }
+  .admonition p, .admonition ul { margin: 6px 0; }
+  .admonition.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+  .admonition.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+  .admonition.seealso { background: var(--seealso-bg); border-color: var(--seealso-border); }
+  .admonition.compare { background: var(--cs-bg); border-color: var(--cs-border); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); font-weight: 600; }
+
+  details { margin: 10px 0 16px; border: 1px dashed var(--pre-border); border-radius: 3px; padding: 6px 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--link); }
+
+  .footer {
+    border-top: 1px solid var(--bar-border);
+    background: var(--bar-bg);
+    padding: 12px 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) { .body { padding: 8px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<div class="related">
+  <div>
+    <a href="https://docs.python.org/3/">Python 3 docs</a><span class="sep">»</span>
+    <a href="index.html">The Python Tutorial</a><span class="sep">»</span>
+    15. Floating-Point Arithmetic
+  </div>
+  <div>
+    <a href="https://docs.python.org/3/tutorial/floatingpoint.html">original</a>
+    <span class="sep">|</span>
+    <a href="14_interactive_input_editing_and_history_substitution.html">← previous</a>
+    <span class="sep">|</span>
+    <a href="index.html">contents</a>
+    <span class="sep">|</span>
+    <a href="16_appendix.html">next →</a>
+  </div>
+</div>
+
+<main class="body">
+
+<h1 id="top">15. Floating-Point Arithmetic: Issues and Limitations<a class="headerlink" href="#top">¶</a></h1>
+
+<p>Python's <code>float</code> is an IEEE 754 64-bit "double" — the same as C# <code>double</code> and JavaScript <code>number</code>. So the core of this chapter (why <code>0.1 + 0.2</code> is not <code>0.3</code>) is not Python-specific, and you have met it before. These notes summarize it quickly and spend more time on what <em>is</em> different in Python: division by zero, exact int/float comparison, NaN in containers, and the tools Python gives you for exact arithmetic.</p>
+
+<h2 id="why">Why floats are inexact<a class="headerlink" href="#why">¶</a></h2>
+
+<p>A float stores a <strong>binary</strong> fraction. A decimal fraction like 0.625 is 6/10 + 2/100 + 5/1000; the binary fraction 0.101 is 1/2 + 0/4 + 1/8 — the same value. But most decimal fractions have no exact binary form. Just as 1/3 in decimal is 0.3333… forever, 1/10 in binary is</p>
+
+<div class="highlight"><pre>0.0001100110011001100110011001100110011001100110011...   (repeating forever)
+</pre></div>
+
+<p>A double keeps 53 significant bits, so 0.1 is stored as the nearest fraction with a 53-bit numerator and a power-of-two denominator: <code>3602879701896397 / 2**55</code>. That is close to 1/10, but not equal. Its exact decimal value is:</p>
+
+<div class="highlight"><pre>0.1000000000000000055511151231257827021181583404541015625
+</pre></div>
+
+<h3 id="display">Why it prints as 0.1<a class="headerlink" href="#display">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>1 / 10
+0.1
+<span class="gp">&gt;&gt;&gt; </span>f<span class="s">"{0.1:.20f}"</span>             <span class="c"># ask for more digits and the truth appears</span>
+'0.10000000000000000555'
+</pre></div>
+
+<p>Many decimal strings map to the same double: <code>0.1</code>, <code>0.10000000000000001</code> and the 55-digit value above all become <code>3602879701896397 / 2**55</code>. Since Python 3.1, <code>repr()</code> prints the <strong>shortest</strong> string that maps back to the same double — <code>0.1</code> — so that <code>float(repr(x)) == x</code> always holds. Before 3.1, Python printed 17 significant digits (<code>0.10000000000000001</code>). .NET Core 3.0+ and JavaScript use the same shortest-round-trip rule, so all three show <code>0.1</code>.</p>
+
+<p>This is the nature of binary floating point: not a bug in Python, and not a bug in your code. The display is rounded; the stored value is not.</p>
+
+<h3 id="formatting">Rounding the display<a class="headerlink" href="#formatting">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> math
+<span class="gp">&gt;&gt;&gt; </span>format(math.pi, <span class="s">'.12g'</span>)      <span class="c"># 12 significant digits</span>
+'3.14159265359'
+<span class="gp">&gt;&gt;&gt; </span>format(math.pi, <span class="s">'.2f'</span>)       <span class="c"># 2 digits after the point</span>
+'3.14'
+<span class="gp">&gt;&gt;&gt; </span>repr(math.pi)
+'3.141592653589793'
+</pre></div>
+
+<p>For output, format to the precision you need (chapter 7). This only changes the <em>text</em> — the number is unchanged.</p>
+
+<h2 id="comparing">Comparing floats<a class="headerlink" href="#comparing">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>0.1 + 0.1 + 0.1 == 0.3
+False
+<span class="gp">&gt;&gt;&gt; </span>round(0.1, 1) + round(0.1, 1) + round(0.1, 1) == round(0.3, 1)   <span class="c"># rounding first does not help</span>
+False
+<span class="gp">&gt;&gt;&gt; </span>math.isclose(0.1 + 0.1 + 0.1, 0.3)                              <span class="c"># compare with a tolerance</span>
+True
+<span class="gp">&gt;&gt;&gt; </span>round(math.pi, ndigits=2) == round(22 / 7, ndigits=2)           <span class="c"># "equal to 2 decimal places"</span>
+True
+</pre></div>
+
+<p>Rounding first does not help because <code>round(0.1, 1)</code> is still the same inexact 0.1 — there is no closer double. Never compare computed floats with <code>==</code>; use <code>math.isclose()</code> (in tests: <code>pytest.approx</code>). One trap:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>math.isclose(1e-12, 0)                  <span class="c"># relative tolerance: nothing is "relatively close" to 0</span>
+False
+<span class="gp">&gt;&gt;&gt; </span>math.isclose(1e-12, 0, abs_tol=1e-9)     <span class="c"># comparing with zero needs an absolute tolerance</span>
+True
+</pre></div>
+
+<p>The default is <code>rel_tol=1e-09</code> and <code>abs_tol=0.0</code>, so a comparison with <code>0</code> is never "close" unless you pass <code>abs_tol</code>.</p>
+
+<p><strong>Trap: floats as dict keys and set members.</strong> A dict lookup uses the same exact <code>==</code> (and the hash), so a computed float rarely finds the key you meant:</p>
+
+<div class="highlight"><span class="lang">The key 0.3 is not 0.1 + 0.2</span><pre><span class="gp">&gt;&gt;&gt; </span>prices = {<span class="n">0.3</span>: <span class="s">"small"</span>}
+<span class="gp">&gt;&gt;&gt; </span>prices[<span class="n">0.1</span> + <span class="n">0.2</span>]
+Traceback (most recent call last):
+  ...
+KeyError: 0.30000000000000004
+<span class="gp">&gt;&gt;&gt; </span>{round(<span class="n">0.1</span> + <span class="n">0.2</span>, <span class="n">9</span>): <span class="s">"small"</span>}[round(<span class="n">0.3</span>, <span class="n">9</span>)]    <span class="c"># quantize the key first</span>
+'small'
+</pre></div>
+
+<p>When you must group or look up by a measured value, choose a resolution and quantize: round to a fixed number of digits, or better, convert to an integer unit (<code>round(x * 1000)</code> for millimetres, cents for money). Then use that integer as the key.</p>
+
+<h2 id="accuracy">How accurate is a float?<a class="headerlink" href="#accuracy">¶</a></h2>
+
+<p>Don't be too afraid of floats. Each operation has an error of at most about 1 part in 2<sup>53</sup> (roughly 16 significant decimal digits; <code>sys.float_info.epsilon</code> is <code>2.22e-16</code>). That is plenty for science, graphics, statistics and most measurements. Problems appear when you need <strong>exact decimal</strong> results (money), when errors <strong>accumulate</strong> over many operations, or when large values <strong>cancel</strong> each other out.</p>
+
+<p><strong>Trap: a float loop counter.</strong> Errors accumulate when you add the same inexact step again and again, and a loop that waits for an exact value may never stop:</p>
+
+<div class="highlight"><span class="lang">Stepping by 0.1</span><pre><span class="gp">&gt;&gt;&gt; </span>x, steps = <span class="n">0.0</span>, <span class="n">0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">while</span> x != <span class="n">1.0</span> <span class="k">and</span> steps &lt; <span class="n">20</span>:      <span class="c"># without the guard this loop never ends</span>
+<span class="gp">... </span>    x += <span class="n">0.1</span>
+<span class="gp">... </span>    steps += <span class="n">1</span>
+...
+<span class="gp">&gt;&gt;&gt; </span>steps, x
+(20, 2.0000000000000004)
+<span class="gp">&gt;&gt;&gt; </span>[i / <span class="n">10</span> <span class="k">for</span> i <span class="k">in</span> range(<span class="n">11</span>)][-<span class="n">3</span>:]   <span class="c"># count with ints, divide at the end</span>
+[0.8, 0.9, 1.0]
+</pre></div>
+
+<p>After ten additions, <code>x</code> is <code>0.9999999999999999</code>, so <code>!= 1.0</code> stays true and the loop runs past the target. Count with an integer and compute each value from it, as in the comprehension. Python's <code>range</code> does not accept a float step at all (<code>range(0, 1, 0.1)</code> is a <code>TypeError</code>), which protects you here. For evenly spaced floats, NumPy has <code>linspace</code>.</p>
+
+<h3 id="summation">Summation<a class="headerlink" href="#summation">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 == 1.0
+False
+<span class="gp">&gt;&gt;&gt; </span>sum([0.1] * 10) == 1.0          <span class="c"># sum() uses extra precision internally (3.12+)</span>
+True
+</pre></div>
+
+<p>Since Python 3.12, the built-in <code>sum()</code> keeps extra precision for the running total, so small errors do not pile up. <code>math.fsum()</code> goes further and gives a result with only <strong>one</strong> rounding — important when big numbers cancel out:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> fractions <span class="k">import</span> Fraction
+<span class="gp">&gt;&gt;&gt; </span>arr = [-0.10430216751806065, -266310978.67179024, 143401161448607.16,
+<span class="gp">... </span>       -143401161400469.7, 266262841.31058735, -0.003244936839808227]
+<span class="gp">&gt;&gt;&gt; </span>float(sum(map(Fraction, arr)))   <span class="c"># exact summation, one rounding at the end</span>
+8.042173697819788e-13
+<span class="gp">&gt;&gt;&gt; </span>math.fsum(arr)                   <span class="c"># one rounding</span>
+8.042173697819788e-13
+<span class="gp">&gt;&gt;&gt; </span>sum(arr)                         <span class="c"># several roundings, extended precision: close</span>
+8.042178034628478e-13
+<span class="gp">&gt;&gt;&gt; </span>total = 0.0
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> x <span class="k">in</span> arr:
+<span class="gp">... </span>    total += x                   <span class="c"># a plain loop, like LINQ Sum() or a C# for-loop</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span>total                            <span class="c"># not one correct digit!</span>
+-0.0051575902860057365
+</pre></div>
+
+<p>So: prefer <code>sum()</code> over a manual <code>+=</code> loop, and use <code>math.fsum()</code> when accuracy really matters.</p>
+
+<h2 id="python-diff">What is different in Python<a class="headerlink" href="#python-diff">¶</a></h2>
+
+<p>The bits are the same as in C# and JS, but Python's <em>rules</em> around them differ in several places. None of this is in the official chapter.</p>
+
+<h3 id="zero">Division by zero raises<a class="headerlink" href="#zero">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>1.0 / 0.0
+ZeroDivisionError: division by zero
+<span class="gp">&gt;&gt;&gt; </span>1e308 * 10            <span class="c"># but overflow in normal arithmetic gives inf silently</span>
+inf
+<span class="gp">&gt;&gt;&gt; </span>2.0 ** 10000
+OverflowError: (34, 'Result too large')
+<span class="gp">&gt;&gt;&gt; </span>math.exp(1000)
+OverflowError: math range error
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# / JS:</strong> <code>1.0 / 0.0</code> is <code>Infinity</code>, following IEEE 754, with no error.</p>
+  <p><strong>Python:</strong> float division by zero raises <code>ZeroDivisionError</code>, like integer division. <code>**</code> and many <code>math</code> functions raise <code>OverflowError</code> instead of returning <code>inf</code> — but plain <code>*</code> and <code>+</code> still overflow to <code>inf</code>. If you want full IEEE behavior (for example for numeric arrays), NumPy gives <code>inf</code>/<code>nan</code> with a warning instead of an exception.</p>
+</div>
+
+<h3 id="special">inf, nan and -0.0<a class="headerlink" href="#special">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>math.inf, float(<span class="s">"inf"</span>), float(<span class="s">"-inf"</span>), float(<span class="s">"1e500"</span>)
+(inf, inf, -inf, inf)
+<span class="gp">&gt;&gt;&gt; </span>math.inf - math.inf, 0.0 * math.inf
+(nan, nan)
+<span class="gp">&gt;&gt;&gt; </span>-0.0 == 0.0, math.copysign(1, -0.0)
+(True, -1.0)
+</pre></div>
+
+<p>There are no literals for these: use <code>math.inf</code>, <code>math.nan</code> or <code>float("inf")</code>. Check with <code>math.isinf()</code>, <code>math.isnan()</code>, <code>math.isfinite()</code>. <strong>Predict:</strong></p>
+
+<div class="highlight"><pre>nan = float(<span class="s">"nan"</span>)
+print(nan == nan)
+print(nan <span class="k">in</span> [nan])
+print(float(<span class="s">"nan"</span>) <span class="k">in</span> [float(<span class="s">"nan"</span>)])
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+<div class="highlight"><pre>False
+True
+False
+</pre></div>
+  <p>NaN is not equal to anything, itself included (IEEE 754, same as C# and JS). But <code>in</code>, list <code>==</code>, <code>count()</code> and <code>index()</code> first check <strong>identity</strong> (<code>is</code>) and only then <code>==</code>. The <em>same</em> NaN object is "found"; two different NaN objects are not. This identity shortcut is a deliberate optimization in CPython's containers. Lesson: never search for NaN with <code>in</code> — use <code>math.isnan</code>.</p>
+</details>
+
+<p><strong>Trap: NaN breaks sorting and max().</strong> Every comparison with NaN is <code>False</code>, so algorithms that rely on <code>&lt;</code> give results that depend on where the NaN happens to be:</p>
+
+<div class="highlight"><span class="lang">Order-dependent results</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> math
+<span class="gp">&gt;&gt;&gt; </span>nan = math.nan
+<span class="gp">&gt;&gt;&gt; </span>max([nan, <span class="n">1</span>, <span class="n">2</span>]), max([<span class="n">1</span>, <span class="n">2</span>, nan])
+(nan, 2)
+<span class="gp">&gt;&gt;&gt; </span>sorted([<span class="n">3</span>, nan, <span class="n">1</span>, <span class="n">2</span>])            <span class="c"># not sorted, and no error</span>
+[3, nan, 1, 2]
+<span class="gp">&gt;&gt;&gt; </span>sorted(x <span class="k">for</span> x <span class="k">in</span> [<span class="n">3</span>, nan, <span class="n">1</span>, <span class="n">2</span>] <span class="k">if</span> <span class="k">not</span> math.isnan(x))
+[1, 2, 3]
+</pre></div>
+
+<p><code>max</code> keeps its first value as long as nothing compares greater, and nothing compares greater than NaN. <code>sorted</code> assumes a consistent order and silently returns garbage when there is none. Filter NaN out before you sort or aggregate, or decide where it belongs with a key: <code>sorted(xs, key=lambda x: (math.isnan(x), x))</code> puts NaN last. C# <code>double.CompareTo</code> defines an order with NaN as the smallest value. Python's <code>&lt;</code> does not, so this is your job.</p>
+
+<h3 id="int-float">int and float compare exactly<a class="headerlink" href="#int-float">¶</a></h3>
+
+<p>Python's <code>int</code> has unlimited size (chapter 3), but a float has only 53 bits of precision. Above 2<sup>53</sup>, not every integer has a float:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>big = 2**53 + 1
+<span class="gp">&gt;&gt;&gt; </span>float(big)                   <span class="c"># precision lost on conversion</span>
+9007199254740992.0
+<span class="gp">&gt;&gt;&gt; </span>float(big) == big            <span class="c"># Python compares the exact values: not equal</span>
+False
+<span class="gp">&gt;&gt;&gt; </span>float(10**400)
+OverflowError: int too large to convert to float
+<span class="gp">&gt;&gt;&gt; </span>10**400 / 7                 <span class="c"># / makes a float, so this fails too</span>
+OverflowError: integer division result too large for a float
+<span class="gp">&gt;&gt;&gt; </span>10**400 // 7                 <span class="c"># // stays an exact int: fine</span>
+</pre></div>
+
+<p>In C#, <code>(double)big == big</code> converts the <code>long</code> to <code>double</code> first and says <code>true</code>. Python compares the mathematical values exactly, which is more correct but can surprise you. And in JavaScript, <code>2**53 + 1</code> cannot even be written as a <code>number</code> (that is why <code>BigInt</code> exists). Practical consequence: use <code>//</code> for integer results and keep large IDs or counters as <code>int</code>; dividing them with <code>/</code> silently goes through a float.</p>
+
+<h3 id="conversion">Converting and rounding<a class="headerlink" href="#conversion">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>int(-2.7), math.trunc(-2.7), math.floor(-2.7), round(-2.7)
+(-2, -2, -3, -3)
+<span class="gp">&gt;&gt;&gt; </span>round(0.5), round(1.5), round(2.5)          <span class="c"># half to even</span>
+(0, 2, 2)
+<span class="gp">&gt;&gt;&gt; </span>round(2.675, 2)                              <span class="c"># 2.675 is really 2.67499999...</span>
+2.67
+<span class="gp">&gt;&gt;&gt; </span>(2.0).is_integer(), hash(1.0) == hash(1)
+(True, True)
+</pre></div>
+
+<p>Python has only one float type. There is no 32-bit <code>float</code> like C#'s; if you need single precision (graphics, ML), NumPy has <code>float32</code>. Reading a 32-bit float from binary data with <code>struct</code> (chapter 11) shows how much less precise it is: <code>0.1</code> becomes <code>0.10000000149011612</code>.</p>
+
+<h2 id="exact">Exact alternatives<a class="headerlink" href="#exact">¶</a></h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Need</th><th>Use</th><th>Example</th></tr>
+  <tr><td>Money, prices, tax, anything "as on paper"</td><td><code>decimal.Decimal</code> (chapter 11) or integer cents</td><td><code>Decimal("0.70") * Decimal("1.05")</code> → <code>Decimal('0.7350')</code></td></tr>
+  <tr><td>Exact fractions (1/3)</td><td><code>fractions.Fraction</code></td><td><code>Fraction(1, 3) * 3 == 1</code> → <code>True</code></td></tr>
+  <tr><td>Large exact integers</td><td><code>int</code> and <code>//</code></td><td><code>10**400 // 7</code></td></tr>
+  <tr><td>Fast numeric arrays</td><td>NumPy (float64 / float32)</td><td>vectorized math, IEEE inf/nan</td></tr>
+  <tr><td>Scientific work</td><td>NumPy + SciPy (<a href="https://scipy.org">scipy.org</a>)</td><td>linear algebra, statistics</td></tr>
+</table>
+</div>
+
+<p>Create <code>Decimal</code> and <code>Fraction</code> from <strong>strings</strong> or ints, not floats: <code>Fraction(0.1)</code> is the exact float value <code>Fraction(3602879701896397, 36028797018963968)</code>, while <code>Fraction("0.1")</code> is exactly 1/10.</p>
+
+<h2 id="exact-value">Looking at the exact stored value<a class="headerlink" href="#exact-value">¶</a></h2>
+
+<p>When you need to know precisely what a float holds:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>x = 3.14159
+<span class="gp">&gt;&gt;&gt; </span>x.as_integer_ratio()                         <span class="c"># exact fraction</span>
+(3537115888337719, 1125899906842624)
+<span class="gp">&gt;&gt;&gt; </span>x == 3537115888337719 / 1125899906842624
+True
+<span class="gp">&gt;&gt;&gt; </span>x.hex()                                      <span class="c"># exact, in hexadecimal</span>
+'0x1.921f9f01b866ep+1'
+<span class="gp">&gt;&gt;&gt; </span>x == float.fromhex(<span class="s">'0x1.921f9f01b866ep+1'</span>)
+True
+<span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> decimal <span class="k">import</span> Decimal
+<span class="gp">&gt;&gt;&gt; </span>Decimal.from_float(0.1)                      <span class="c"># all the decimal digits</span>
+Decimal('0.1000000000000000055511151231257827021181583404541015625')
+<span class="gp">&gt;&gt;&gt; </span>math.ulp(1.0), math.nextafter(1.0, 2)        <span class="c"># gap to the next float (3.9+)</span>
+(2.220446049250313e-16, 1.0000000000000002)
+</pre></div>
+
+<p>The hex format is exact and portable — useful for exchanging values with C, Java or other systems without any rounding. (The <code>repr</code> string also round-trips exactly, as explained above.)</p>
+
+<h2 id="representation">15.1. Representation Error<a class="headerlink" href="#representation">¶</a></h2>
+
+<p>This section of the tutorial shows <em>how</em> the stored value of 0.1 is found. You can do the calculation yourself with Python's exact integers.</p>
+
+<p>A double has 53 bits of precision, so the computer stores 0.1 as <strong>J / 2<sup>N</sup></strong>, where J is an integer with exactly 53 bits (2<sup>52</sup> ≤ J &lt; 2<sup>53</sup>). From 1/10 ≈ J / 2<sup>N</sup> we get J ≈ 2<sup>N</sup> / 10. The only N that gives J exactly 53 bits is 56:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>2**52 &lt;= 2**56 // 10 &lt; 2**53
+True
+<span class="gp">&gt;&gt;&gt; </span>q, r = divmod(2**56, 10)      <span class="c"># quotient and remainder</span>
+<span class="gp">&gt;&gt;&gt; </span>r
+6
+</pre></div>
+
+<p>The remainder 6 is more than half of 10, so the best J is the quotient rounded <strong>up</strong>:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>q + 1
+7205759403792794
+</pre></div>
+
+<p>So 0.1 is stored as <code>7205759403792794 / 2**56</code>, which reduces (divide both by 2) to <code>3602879701896397 / 2**55</code>. Because we rounded up, it is slightly <strong>larger</strong> than 1/10; rounding down would have made it slightly smaller. Either way, it can never be exactly 1/10. We can check that this fraction is what the machine holds, and print all of its digits:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>0.1 * 2 ** 55
+3602879701896397.0
+<span class="gp">&gt;&gt;&gt; </span>3602879701896397 * 10 ** 55 // 2 ** 55
+1000000000000000055511151231257827021181583404541015625
+<span class="gp">&gt;&gt;&gt; </span>format(0.1, <span class="s">'.17f'</span>)              <span class="c"># older Pythons (and many languages) show 17 digits</span>
+'0.10000000000000001'
+<span class="gp">&gt;&gt;&gt; </span>Fraction.from_float(0.1)
+Fraction(3602879701896397, 36028797018963968)
+</pre></div>
+
+<p>That is the exact value <code>0.1000000000000000055511151231257827021181583404541015625</code>. The same reasoning explains every "strange" float result: the input was already rounded to the nearest binary fraction before any arithmetic happened.</p>
+
+<div class="admonition tip">
+  <p class="admonition-title">What to take from this chapter</p>
+  <ul>
+    <li><code>float</code> = IEEE 754 double, like C# <code>double</code> and JS <code>number</code>; most decimals are stored approximately.</li>
+    <li><code>repr</code> shows the shortest string that round-trips; format with <code>:.2f</code> for display.</li>
+    <li>Compare with <code>math.isclose</code> — and pass <code>abs_tol</code> when comparing with 0.</li>
+    <li>Use <code>sum()</code> (3.12+) or <code>math.fsum()</code> rather than <code>+=</code> loops.</li>
+    <li>Different from C#/JS: <code>1.0 / 0.0</code> raises; <code>**</code> and <code>math</code> raise <code>OverflowError</code>; ints and floats compare exactly; <code>nan in [nan]</code> can be <code>True</code>.</li>
+    <li>Money → <code>Decimal</code> or int cents; exact ratios → <code>Fraction</code>; arrays → NumPy. Build them from strings.</li>
+  </ul>
+</div>
+
+<div class="admonition seealso">
+  <p class="admonition-title">See also</p>
+  <ul>
+    <li><a href="https://jvns.ca/blog/2023/01/13/examples-of-floating-point-problems/">Examples of Floating Point Problems</a> (Julia Evans) — recommended by the official page</li>
+    <li><a href="https://docs.python.org/3/library/math.html"><code>math</code></a>, <a href="https://docs.python.org/3/library/decimal.html"><code>decimal</code></a>, <a href="https://docs.python.org/3/library/fractions.html"><code>fractions</code></a></li>
+    <li><a href="https://docs.python.org/3/library/stdtypes.html#additional-methods-on-float">Additional methods on float</a> — <code>as_integer_ratio</code>, <code>hex</code>, <code>is_integer</code></li>
+  </ul>
+</div>
+
+<p><strong>Next:</strong> <a href="16_appendix.html">16. Appendix</a> — interactive mode details, executable scripts and startup files.</p>
+
+</main>
+
+<div class="footer">
+  Study notes based on <a href="https://docs.python.org/3/tutorial/floatingpoint.html">The Python Tutorial — Floating-Point Arithmetic: Issues and Limitations</a> (© Python Software Foundation), rewritten for a C#/TypeScript developer.
+</div>
+
+</body>
+</html>

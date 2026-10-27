@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3776ab">
+<title>14. Interactive Input Editing and History Substitution — for C# / TypeScript developers</title>
+<style>
+  /* Look and feel modelled on docs.python.org (pydoctheme) */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    --mono: menlo, consolas, monospace;
+    --bg: #ffffff;
+    --fg: #222222;
+    --muted: #555555;
+    --link: #0072aa;
+    --link-visited: #6363bb;
+    --link-hover: #0095c4;
+    --bar-bg: #f8f8f8;
+    --bar-border: #cccccc;
+    --heading: #1a1a1a;
+    --rule: #cccccc;
+    --code-bg: #ecf0f3;
+    --pre-bg: #eeffcc;
+    --pre-border: #aacc99;
+    --th-bg: #ededed;
+    --tip-bg: #ddffdd;
+    --tip-border: green;
+    --note-bg: #eeeeee;
+    --note-border: #cccccc;
+    --warn-bg: #ffe4e4;
+    --warn-border: red;
+    --seealso-bg: #ffffcc;
+    --seealso-border: #dddd66;
+    --cs-bg: #f3eefc;
+    --cs-border: #8a63d2;
+    --kw: #007020;
+    --str: #4070a0;
+    --num: #208050;
+    --com: #408090;
+    --prompt: #c65d09;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #222222;
+      --fg: rgba(255,255,255,0.87);
+      --muted: #aaaaaa;
+      --link: #77aaff;
+      --link-visited: #b48ae0;
+      --link-hover: #99c4ff;
+      --bar-bg: #333333;
+      --bar-border: #444444;
+      --heading: #ffffff;
+      --rule: #555555;
+      --code-bg: #424242;
+      --pre-bg: #333333;
+      --pre-border: #555555;
+      --th-bg: #333333;
+      --tip-bg: #2a442a;
+      --tip-border: #4caf50;
+      --note-bg: #333333;
+      --note-border: #555555;
+      --warn-bg: #4a2a2a;
+      --warn-border: #e57373;
+      --seealso-bg: #3d3d24;
+      --seealso-border: #8a8a3a;
+      --cs-bg: #2f2840;
+      --cs-border: #a688e0;
+      --kw: #66d9a6;
+      --str: #8cb4ff;
+      --num: #9ad49a;
+      --com: #8aa8b0;
+      --prompt: #f0a060;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:visited { color: var(--link-visited); }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  .related {
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    padding: 6px 16px;
+    font-size: 0.9em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .related .sep { color: var(--muted); margin: 0 4px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 8px 24px 48px; }
+  h1, h2, h3 { color: var(--heading); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2em; margin: 0.6em 0 0.5em; }
+  h2 { font-size: 1.5em; margin: 1.8em 0 0.6em; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.2em; margin: 1.4em 0 0.4em; }
+  .headerlink { visibility: hidden; margin-left: 6px; font-size: 0.8em; }
+  h1:hover .headerlink, h2:hover .headerlink, h3:hover .headerlink { visibility: visible; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .highlight {
+    margin: 12px 0;
+    overflow-x: auto;
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 3px;
+  }
+  .highlight pre { margin: 0; padding: 8px 12px; font-family: var(--mono); font-size: 0.88em; line-height: 1.45; }
+  .highlight .lang { display: block; font-size: 0.75em; color: var(--muted); padding: 4px 12px 0; font-family: var(--sans); }
+  .highlight .k { color: var(--kw); font-weight: bold; }
+  .highlight .s { color: var(--str); }
+  .highlight .n { color: var(--num); }
+  .highlight .c { color: var(--com); font-style: italic; }
+  .highlight .gp { color: var(--prompt); font-weight: bold; }
+
+  .admonition { margin: 16px 0; padding: 2px 14px 6px; border: 1px solid var(--note-border); background: var(--note-bg); border-radius: 3px; }
+  .admonition-title { font-weight: bold; margin: 8px 0 4px; }
+  .admonition p, .admonition ul { margin: 6px 0; }
+  .admonition.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+  .admonition.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+  .admonition.seealso { background: var(--seealso-bg); border-color: var(--seealso-border); }
+  .admonition.compare { background: var(--cs-bg); border-color: var(--cs-border); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); font-weight: 600; }
+
+  .footer {
+    border-top: 1px solid var(--bar-border);
+    background: var(--bar-bg);
+    padding: 12px 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) { .body { padding: 8px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<div class="related">
+  <div>
+    <a href="https://docs.python.org/3/">Python 3 docs</a><span class="sep">»</span>
+    <a href="index.html">The Python Tutorial</a><span class="sep">»</span>
+    14. Interactive Input Editing and History Substitution
+  </div>
+  <div>
+    <a href="https://docs.python.org/3/tutorial/interactive.html">original</a>
+    <span class="sep">|</span>
+    <a href="13_what_now.html">← previous</a>
+    <span class="sep">|</span>
+    <a href="index.html">contents</a>
+    <span class="sep">|</span>
+    <a href="15_floating_point_arithmetic_issues_and_limitations.html">next →</a>
+  </div>
+</div>
+
+<main class="body">
+
+<h1 id="top">14. Interactive Input Editing and History Substitution<a class="headerlink" href="#top">¶</a></h1>
+
+<p>This short chapter is about the <strong>REPL</strong> — the <code>&gt;&gt;&gt;</code> prompt you get from running <code>python3</code> with no file (chapter 2). The official text describes the REPL as it was before Python 3.13, and lists features it wished for. Most of those wishes have come true. These notes describe what you actually get today, and when to use a better tool instead.</p>
+
+<h2 id="readline">Line editing<a class="headerlink" href="#readline">¶</a></h2>
+
+<p>The tutorial explains that line editing (moving the cursor, editing, recalling history) is provided by the <strong>GNU Readline</strong> library, with keys similar to the Bash and Korn shells. That was true for the classic REPL. Since <strong>Python 3.13</strong>, the default REPL is a new one written in Python (<code>_pyrepl</code>, based on code from the PyPy project), which handles editing itself and works the same on macOS, Linux and Windows. The familiar shell keys still work:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Key</th><th>Action</th></tr>
+  <tr><td><kbd>←</kbd> <kbd>→</kbd>, <kbd>Ctrl-A</kbd> / <kbd>Ctrl-E</kbd></td><td>move the cursor; jump to start / end of line</td></tr>
+  <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>previous / next history entry — a whole <code>for</code> loop or <code>def</code> comes back as <strong>one</strong> editable block</td></tr>
+  <tr><td><kbd>Ctrl-R</kbd></td><td>search history backwards (as in Bash)</td></tr>
+  <tr><td><kbd>Tab</kbd></td><td>complete names (<a href="#completion">below</a>)</td></tr>
+  <tr><td><kbd>Ctrl-K</kbd> / <kbd>Ctrl-U</kbd></td><td>delete to end / start of line</td></tr>
+  <tr><td><kbd>Ctrl-L</kbd> or <code>clear</code></td><td>clear the screen</td></tr>
+  <tr><td><kbd>F1</kbd></td><td>interactive help browser (with its own history)</td></tr>
+  <tr><td><kbd>F2</kbd></td><td>show history <em>without</em> prompts and output — perfect for copying code into a file</td></tr>
+  <tr><td><kbd>F3</kbd></td><td>paste mode: paste a large block (blank lines included) without the REPL running it line by line; press <kbd>F3</kbd> again to finish</td></tr>
+  <tr><td><kbd>Ctrl-D</kbd> or <code>exit</code></td><td>leave (Windows: <kbd>Ctrl-Z</kbd> Enter)</td></tr>
+  <tr><td><kbd>Ctrl-C</kbd></td><td>cancel the current input or interrupt running code (<code>KeyboardInterrupt</code>, chapter 8)</td></tr>
+</table>
+</div>
+
+<p>The new REPL also <strong>indents automatically</strong> after a line ending in <code>:</code> — one of the wishes in the tutorial's section 14.2 — shows <strong>colored</strong> prompts and tracebacks (3.13), and highlights Python <strong>syntax</strong> as you type (3.14).</p>
+
+<p>Commands like <code>exit</code>, <code>quit</code>, <code>help</code> and <code>clear</code> now work <strong>without parentheses</strong>. They are special REPL commands, not Python syntax: in a script you still need <code>exit()</code> or <code>sys.exit()</code>. And if you create a variable named <code>exit</code>, typing <code>exit</code> shows your variable instead.</p>
+
+<h2 id="completion">14.1. Tab Completion and History Editing<a class="headerlink" href="#completion">¶</a></h2>
+
+<p>Press <kbd>Tab</kbd> to complete Python keywords, the names of your variables, and built-in names. For a dotted expression like <code>text.st</code>, the REPL <strong>evaluates</strong> everything before the last dot (<code>text</code>), then lists matching attributes of the resulting object (<code>startswith</code>, <code>strip</code>). Since <strong>3.14</strong> it also completes module names in imports: <code>import co</code><kbd>Tab</kbd> suggests <code>collections</code>, <code>concurrent</code>…, and <code>from concurrent import i</code><kbd>Tab</kbd> suggests <code>interpreters</code>.</p>
+
+<div class="admonition warning">
+  <p class="admonition-title">Completion can run code</p>
+  <p>To complete <code>obj.attr.x</code>, the REPL evaluates <code>obj.attr</code>. If that is a property, or an object with a custom <code>__getattr__</code> (chapter 9), your code runs — maybe a database query or a network call — just because you pressed <kbd>Tab</kbd>. IDEs avoid this by using static analysis instead.</p>
+</div>
+
+<p><strong>History</strong> is saved between sessions in <code>~/.python_history</code>. Since 3.13 you can choose another location with the <code>PYTHON_HISTORY</code> environment variable. Be aware that this file keeps anything you typed — including API keys or passwords you pasted into the REPL.</p>
+
+<h3 id="config">Configuring the REPL<a class="headerlink" href="#config">¶</a></h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Environment variable</th><th>Effect</th></tr>
+  <tr><td><code>PYTHON_BASIC_REPL=1</code></td><td>use the old Readline-based REPL (if the new one causes problems in some terminal)</td></tr>
+  <tr><td><code>PYTHON_HISTORY=path</code></td><td>where history is stored (3.13+)</td></tr>
+  <tr><td><code>PYTHON_COLORS=0</code>, <code>NO_COLOR=1</code></td><td>turn off colors; <code>FORCE_COLOR=1</code> turns them on</td></tr>
+  <tr><td><code>PYTHONSTARTUP=path</code></td><td>a Python file run at REPL start, e.g. common imports (chapter 16)</td></tr>
+</table>
+</div>
+
+<h2 id="alternatives">14.2. Alternatives to the Interactive Interpreter<a class="headerlink" href="#alternatives">¶</a></h2>
+
+<p>The tutorial wished for automatic indentation, smarter completion and bracket checking, and pointed to <strong>IPython</strong> and <strong>bpython</strong> as enhanced alternatives. The built-in REPL now does part of this. The alternatives are still worth knowing, because they do much more:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Tool</th><th>What it adds</th><th>.NET / JS relative</th></tr>
+  <tr><td><strong>IPython</strong> (<code>uvx ipython</code>)</td><td>rich completion, <code>obj?</code> for help and <code>obj??</code> for source, "magic" commands: <code>%timeit</code>, <code>%run script.py</code>, <code>%debug</code> after a crash, <code>%autoreload</code> to pick up edited modules, shell commands with <code>!ls</code></td><td>C# Interactive / <code>dotnet fsi</code>, but richer</td></tr>
+  <tr><td><strong>Jupyter</strong> notebooks</td><td>cells of code with saved output, charts and tables inline; built on IPython. The standard tool for data work.</td><td>Polyglot / .NET Interactive notebooks</td></tr>
+  <tr><td>VS Code / PyCharm</td><td>notebooks inside the editor, an "interactive window", and a debug console that runs code in a paused program</td><td>Visual Studio's Immediate window</td></tr>
+  <tr><td><strong>ptpython</strong>, <strong>bpython</strong></td><td>REPLs with live completion menus, signatures and syntax checks as you type</td><td>—</td></tr>
+  <tr><td><code>python -m asyncio</code></td><td>a standard REPL where top-level <code>await</code> works</td><td>Node REPL (top-level await)</td></tr>
+</table>
+</div>
+
+<p>The last row needs a word, because everywhere else <code>await</code> outside an <code>async def</code> is a syntax error. The asyncio REPL runs an event loop for you, so you can try asynchronous code one line at a time:</p>
+
+<div class="highlight"><span class="lang">python -m asyncio</span><pre><span class="gp">$ </span>python3 -m asyncio
+asyncio REPL 3.14.3 ...
+&gt;&gt;&gt; import asyncio
+&gt;&gt;&gt; await asyncio.sleep(0.1, result="done")
+'done'
+</pre></div>
+
+<p>This is the fastest way to explore an async library, such as an <code>httpx.AsyncClient</code>, before you write a program around it. IPython and Jupyter support top-level <code>await</code> as well.</p>
+
+<h3 id="debugging">The REPL as a debugging tool<a class="headerlink" href="#debugging">¶</a></h3>
+
+<p>Two techniques from earlier chapters that make the REPL far more useful than a calculator:</p>
+
+<div class="highlight"><pre>$ python3 -i app.py                <span class="c"># run the script, then stay in the REPL with all its variables (chapter 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> pdb; pdb.pm()           <span class="c"># if it crashed: open the debugger at the failing line</span>
+
+<span class="c"># in your code:</span>
+breakpoint()                       <span class="c"># stops here in pdb (chapter 8)</span>
+(Pdb) interact                     <span class="c"># open a full REPL with the current local variables</span>
+</pre></div>
+
+<p>Inside <code>pdb</code>: <code>p expr</code> prints a value, <code>n</code> next line, <code>s</code> step into, <code>c</code> continue, <code>l</code> list source, <code>w</code> show the stack, <code>q</code> quit. In practice you will mostly use your IDE's debugger, but <code>breakpoint()</code> works everywhere — over SSH, in a container, in CI.</p>
+
+<p><strong>Pattern: post-mortem without editing the code.</strong> If you forgot <code>-i</code>, or the script runs somewhere you cannot add <code>breakpoint()</code>, start it under pdb and let it run until it crashes:</p>
+
+<div class="highlight"><span class="lang">Stop in the debugger at the uncaught exception</span><pre><span class="gp">$ </span>python3 -m pdb -c continue crash.py
+Traceback (most recent call last):
+  ...
+ZeroDivisionError: division by zero
+Uncaught exception. Entering post mortem debugging
+<span class="gp">&gt; </span>crash.py(2)f()
+-&gt; return 1 / x
+(Pdb) p x
+0
+</pre></div>
+
+<p><code>-c continue</code> means "run at once instead of stopping at the first line". When the exception is not caught, pdb opens at the line that raised it, with all local variables of that frame. Use <code>u</code> and <code>d</code> to walk up and down the stack. This is the Visual Studio experience of "break when an exception is thrown", in a terminal.</p>
+
+<p><strong>Pattern: attach to a running process (3.14+).</strong> A program that hangs or behaves strangely in production can be inspected without restarting it:</p>
+
+<div class="highlight"><pre><span class="gp">$ </span>python3 -m pdb -p 12345         <span class="c"> # PID of a running Python 3.14 process</span>
+</pre></div>
+
+<p>This uses the new safe external debugger interface (<a href="https://peps.python.org/pep-0768/">PEP 768</a>), the equivalent of "Attach to Process" in Visual Studio. The target must be the same Python version, and on Linux and macOS the operating system may require extra permissions (the same as for any debugger that attaches to a process).</p>
+
+<div class="admonition tip">
+  <p class="admonition-title">What to take from this chapter</p>
+  <ul>
+    <li>Since 3.13 the REPL has multi-line editing, auto-indent, color, and <kbd>F1</kbd> help / <kbd>F2</kbd> clean history / <kbd>F3</kbd> paste mode; 3.14 adds syntax highlighting and import completion.</li>
+    <li><kbd>Tab</kbd> completion evaluates the expression before the dot — it can run your code.</li>
+    <li>History lives in <code>~/.python_history</code>; don't paste secrets into the REPL.</li>
+    <li>For serious interactive work use IPython or Jupyter; for debugging use <code>python -i</code>, <code>pdb.pm()</code> and <code>breakpoint()</code>.</li>
+  </ul>
+</div>
+
+<div class="admonition seealso">
+  <p class="admonition-title">See also</p>
+  <ul>
+    <li><a href="https://docs.python.org/3/tutorial/appendix.html#tut-interac">Interactive Mode</a> — the tutorial's appendix (our chapter 16)</li>
+    <li><a href="https://docs.python.org/3/using/cmdline.html#environment-variables">Environment variables</a> in "Command line and environment"</li>
+    <li><a href="https://docs.python.org/3/library/pdb.html"><code>pdb</code></a> — the debugger commands</li>
+    <li><a href="https://ipython.readthedocs.io/">IPython documentation</a></li>
+  </ul>
+</div>
+
+<p><strong>Next:</strong> <a href="15_floating_point_arithmetic_issues_and_limitations.html">15. Floating-Point Arithmetic: Issues and Limitations</a>.</p>
+
+</main>
+
+<div class="footer">
+  Study notes based on <a href="https://docs.python.org/3/tutorial/interactive.html">The Python Tutorial — Interactive Input Editing and History Substitution</a> (© Python Software Foundation), rewritten for a C#/TypeScript developer.
+</div>
+
+</body>
+</html>

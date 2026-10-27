@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3776ab">
+<title>7. Input and Output — for C# / TypeScript developers</title>
+<style>
+  /* Look and feel modelled on docs.python.org (pydoctheme) */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    --mono: menlo, consolas, monospace;
+    --bg: #ffffff;
+    --fg: #222222;
+    --muted: #555555;
+    --link: #0072aa;
+    --link-visited: #6363bb;
+    --link-hover: #0095c4;
+    --bar-bg: #f8f8f8;
+    --bar-border: #cccccc;
+    --heading: #1a1a1a;
+    --rule: #cccccc;
+    --code-bg: #ecf0f3;
+    --pre-bg: #eeffcc;
+    --pre-border: #aacc99;
+    --th-bg: #ededed;
+    --tip-bg: #ddffdd;
+    --tip-border: green;
+    --note-bg: #eeeeee;
+    --note-border: #cccccc;
+    --warn-bg: #ffe4e4;
+    --warn-border: red;
+    --seealso-bg: #ffffcc;
+    --seealso-border: #dddd66;
+    --cs-bg: #f3eefc;
+    --cs-border: #8a63d2;
+    --kw: #007020;
+    --str: #4070a0;
+    --num: #208050;
+    --com: #408090;
+    --prompt: #c65d09;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #222222;
+      --fg: rgba(255,255,255,0.87);
+      --muted: #aaaaaa;
+      --link: #77aaff;
+      --link-visited: #b48ae0;
+      --link-hover: #99c4ff;
+      --bar-bg: #333333;
+      --bar-border: #444444;
+      --heading: #ffffff;
+      --rule: #555555;
+      --code-bg: #424242;
+      --pre-bg: #333333;
+      --pre-border: #555555;
+      --th-bg: #333333;
+      --tip-bg: #2a442a;
+      --tip-border: #4caf50;
+      --note-bg: #333333;
+      --note-border: #555555;
+      --warn-bg: #4a2a2a;
+      --warn-border: #e57373;
+      --seealso-bg: #3d3d24;
+      --seealso-border: #8a8a3a;
+      --cs-bg: #2f2840;
+      --cs-border: #a688e0;
+      --kw: #66d9a6;
+      --str: #8cb4ff;
+      --num: #9ad49a;
+      --com: #8aa8b0;
+      --prompt: #f0a060;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:visited { color: var(--link-visited); }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  .related {
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    padding: 6px 16px;
+    font-size: 0.9em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .related .sep { color: var(--muted); margin: 0 4px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 8px 24px 48px; }
+  h1, h2, h3 { color: var(--heading); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2em; margin: 0.6em 0 0.5em; }
+  h2 { font-size: 1.5em; margin: 1.8em 0 0.6em; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.2em; margin: 1.4em 0 0.4em; }
+  .headerlink { visibility: hidden; margin-left: 6px; font-size: 0.8em; }
+  h1:hover .headerlink, h2:hover .headerlink, h3:hover .headerlink { visibility: visible; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .highlight {
+    margin: 12px 0;
+    overflow-x: auto;
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 3px;
+  }
+  .highlight pre { margin: 0; padding: 8px 12px; font-family: var(--mono); font-size: 0.88em; line-height: 1.45; }
+  .highlight .lang { display: block; font-size: 0.75em; color: var(--muted); padding: 4px 12px 0; font-family: var(--sans); }
+  .highlight .k { color: var(--kw); font-weight: bold; }
+  .highlight .s { color: var(--str); }
+  .highlight .n { color: var(--num); }
+  .highlight .c { color: var(--com); font-style: italic; }
+  .highlight .gp { color: var(--prompt); font-weight: bold; }
+
+  .admonition { margin: 16px 0; padding: 2px 14px 6px; border: 1px solid var(--note-border); background: var(--note-bg); border-radius: 3px; }
+  .admonition-title { font-weight: bold; margin: 8px 0 4px; }
+  .admonition p, .admonition ul { margin: 6px 0; }
+  .admonition.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+  .admonition.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+  .admonition.seealso { background: var(--seealso-bg); border-color: var(--seealso-border); }
+  .admonition.compare { background: var(--cs-bg); border-color: var(--cs-border); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); font-weight: 600; }
+
+  details { margin: 10px 0 16px; border: 1px dashed var(--pre-border); border-radius: 3px; padding: 6px 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--link); }
+
+  .footer {
+    border-top: 1px solid var(--bar-border);
+    background: var(--bar-bg);
+    padding: 12px 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) { .body { padding: 8px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<div class="related">
+  <div>
+    <a href="https://docs.python.org/3/">Python 3 docs</a><span class="sep">»</span>
+    <a href="index.html">The Python Tutorial</a><span class="sep">»</span>
+    7. Input and Output
+  </div>
+  <div>
+    <a href="https://docs.python.org/3/tutorial/inputoutput.html">original</a>
+    <span class="sep">|</span>
+    <a href="06_modules.html">← previous</a>
+    <span class="sep">|</span>
+    <a href="index.html">contents</a>
+    <span class="sep">|</span>
+    <a href="08_errors_and_exceptions.html">next →</a>
+  </div>
+</div>
+
+<main class="body">
+
+<h1 id="top">7. Input and Output<a class="headerlink" href="#top">¶</a></h1>
+
+<p>This chapter has two halves: <strong>formatting text</strong> (f-strings and the older styles you will still meet) and <strong>files</strong> (text vs binary, <code>with</code>, JSON). Along the way it touches ideas that matter far beyond I/O: <code>repr</code> vs <code>str</code>, <code>bytes</code> vs <code>str</code>, and context managers.</p>
+
+<h2 id="formatting">7.1. Fancier Output Formatting<a class="headerlink" href="#formatting">¶</a></h2>
+
+<p>Ways to write output: the REPL echo, <code>print()</code>, and the <code>write()</code> method of a file object (<code>sys.stdout</code> is a file object for standard output). Ways to <em>build</em> the text — from modern to legacy:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Style</th><th>Example</th><th>Use it?</th></tr>
+  <tr><td>f-string (3.6+)</td><td><code>f"{name} is {age}"</code></td><td><strong>Yes</strong> — the default choice</td></tr>
+  <tr><td><code>str.format()</code></td><td><code>"{} is {}".format(name, age)</code></td><td>When the template is separate from the values (stored, translated)</td></tr>
+  <tr><td><code>%</code> formatting</td><td><code>"%s is %d" % (name, age)</code></td><td>Legacy; but still the style of the <code>logging</code> module</td></tr>
+  <tr><td><code>string.Template</code></td><td><code>Template("$name is $age")</code></td><td>For templates written by <em>users</em></td></tr>
+  <tr><td>Manual</td><td><code>name.ljust(10)</code></td><td>Rarely; format specs do it better</td></tr>
+</table>
+</div>
+
+<p>The tutorial's <code>str.format()</code> example uses the same mini-language as f-strings:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>yes_votes = 42_572_654
+<span class="gp">&gt;&gt;&gt; </span>total_votes = 85_705_149
+<span class="gp">&gt;&gt;&gt; </span>percentage = yes_votes / total_votes
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'{:-9} YES votes  {:2.2%}'</span>.format(yes_votes, percentage)
+' 42572654 YES votes  49.67%'
+<span class="gp">&gt;&gt;&gt; </span>f<span class="s">'{yes_votes:-9} YES votes  {percentage:2.2%}'</span>     <span class="c"># the same as an f-string</span>
+' 42572654 YES votes  49.67%'
+</pre></div>
+
+<p><code>:-9</code> means "width 9, minus sign only for negatives"; <code>:2.2%</code> means "multiply by 100, two decimals, add <code>%</code>". The full list follows below.</p>
+
+<h3 id="repr-str"><code>str()</code> and <code>repr()</code> again<a class="headerlink" href="#repr-str">¶</a></h3>
+
+<p>From chapter 3: <code>str(x)</code> is the text for <strong>users</strong>; <code>repr(x)</code> is the text for <strong>developers</strong> — unambiguous, often valid Python you could paste back. For numbers, lists and dicts they look the same; for strings they differ:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>s = <span class="s">'Hello, world.'</span>
+<span class="gp">&gt;&gt;&gt; </span>str(s)
+'Hello, world.'
+<span class="gp">&gt;&gt;&gt; </span>repr(s)
+"'Hello, world.'"
+<span class="gp">&gt;&gt;&gt; </span>print(repr(<span class="s">'hello, world\n'</span>))    <span class="c"># repr shows quotes and escapes</span>
+'hello, world\n'
+<span class="gp">&gt;&gt;&gt; </span>repr((32.5, 40000, (<span class="s">'spam'</span>, <span class="s">'eggs'</span>)))
+"(32.5, 40000, ('spam', 'eggs'))"
+</pre></div>
+
+<p>Practical use: in <strong>log and error messages, show values with <code>repr</code></strong> (<code>f"bad value: {value!r}"</code>). Then <code>""</code>, <code>" "</code>, <code>None</code> and <code>"None"</code> all look different, which saves hours of debugging. C# has no direct equivalent; it is closest to the debugger display.</p>
+
+<h3 id="fstrings">7.1.1. Formatted String Literals (f-strings)<a class="headerlink" href="#fstrings">¶</a></h3>
+
+<p>Prefix the string with <code>f</code> (or <code>F</code>) and put any <strong>expression</strong> in <code>{}</code>. An optional <strong>format spec</strong> follows a colon:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> math
+<span class="gp">&gt;&gt;&gt; </span>print(f<span class="s">'The value of pi is approximately {math.pi:.3f}.'</span>)
+The value of pi is approximately 3.142.
+<span class="gp">&gt;&gt;&gt; </span>table = {<span class="s">'Sjoerd'</span>: 4127, <span class="s">'Jack'</span>: 4098, <span class="s">'Dcab'</span>: 7678}
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> name, phone <span class="k">in</span> table.items():
+<span class="gp">... </span>    print(f<span class="s">'{name:10} ==&gt; {phone:10d}'</span>)     <span class="c"># minimum width 10: columns line up</span>
+<span class="gp">...</span>
+Sjoerd     ==&gt;       4127
+Jack       ==&gt;       4098
+Dcab       ==&gt;       7678
+</pre></div>
+
+<p>Notice that strings align left and numbers align right by default. Before the colon you can add a <strong>conversion</strong>: <code>!r</code> applies <code>repr()</code>, <code>!s</code> <code>str()</code>, <code>!a</code> <code>ascii()</code>. And <code>=</code> (3.8+) prints the expression text too — the fastest debug print in any language:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>animals = <span class="s">'eels'</span>
+<span class="gp">&gt;&gt;&gt; </span>print(f<span class="s">'My hovercraft is full of {animals!r}.'</span>)
+My hovercraft is full of 'eels'.
+<span class="gp">&gt;&gt;&gt; </span>bugs, count, area = <span class="s">'roaches'</span>, 13, <span class="s">'living room'</span>
+<span class="gp">&gt;&gt;&gt; </span>print(f<span class="s">'Debugging {bugs=} {count=} {area=}'</span>)
+Debugging bugs='roaches' count=13 area='living room'
+<span class="gp">&gt;&gt;&gt; </span>x = 3.14159
+<span class="gp">&gt;&gt;&gt; </span>print(f<span class="s">"{x=:.2f}"</span>, f<span class="s">"{x = }"</span>)        <span class="c"># combine with a spec; spaces are kept</span>
+x=3.14 x = 3.14159
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> interpolated strings <code>$"{price:F2}"</code>. <strong>JS:</strong> template literals <code>`${price.toFixed(2)}`</code>.</p>
+  <p><strong>Important difference:</strong> Python formatting is <strong>culture-independent</strong>. <code>f"{1234.5:,.2f}"</code> is always <code>'1,234.50'</code>, on any machine. C# <code>ToString("N2")</code> uses the current culture (<code>1.234,50</code> on a German system). That is safer for logs and file formats; for user-facing local formats, use the <code>n</code> spec with the <code>locale</code> module or a library like Babel.</p>
+</div>
+
+<p>Since <strong>Python 3.12</strong> (<a href="https://peps.python.org/pep-0701/">PEP 701</a>) f-strings are full expressions: you can reuse the same quote inside (<code>f"{", ".join(names)}"</code>), nest f-strings, and split long expressions over several lines. In older versions you must alternate quotes: <code>f"{', '.join(names)}"</code>. Write literal braces by doubling them: <code>f"{{literal}}"</code> gives <code>{literal}</code>.</p>
+
+<h3 id="format-spec">The format spec mini-language<a class="headerlink" href="#format-spec">¶</a></h3>
+
+<p>Everything after the colon follows one grammar: <code>[[fill]align][sign][#][0][width][grouping][.precision][type]</code>. The common pieces:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Spec</th><th>Result</th><th>Meaning</th><th>C# similar</th></tr>
+  <tr><td><code>{42:5}</code></td><td><code>'   42'</code></td><td>width 5</td><td><code>{42,5}</code></td></tr>
+  <tr><td><code>{"ab":&lt;5}</code> / <code>{"ab":&gt;5}</code> / <code>{"ab":^6}</code></td><td><code>'ab   '</code> / <code>'   ab'</code> / <code>'  ab  '</code></td><td>align left / right / center</td><td><code>{s,-5}</code> / <code>{s,5}</code></td></tr>
+  <tr><td><code>{"ab":*^6}</code></td><td><code>'**ab**'</code></td><td>fill character</td><td>—</td></tr>
+  <tr><td><code>{3.5:08.2f}</code></td><td><code>'00003.50'</code></td><td>zero-pad, width 8, 2 decimals</td><td><code>{x:00000.00}</code></td></tr>
+  <tr><td><code>{1234567.891:,.2f}</code></td><td><code>'1,234,567.89'</code></td><td>thousands separator</td><td><code>{x:N2}</code> (culture!)</td></tr>
+  <tr><td><code>{1234567:_}</code></td><td><code>'1_234_567'</code></td><td>underscore separator</td><td>—</td></tr>
+  <tr><td><code>{0.25:.1%}</code></td><td><code>'25.0%'</code></td><td>percent</td><td><code>{x:P1}</code></td></tr>
+  <tr><td><code>{12345.678:.2e}</code></td><td><code>'1.23e+04'</code></td><td>scientific</td><td><code>{x:E2}</code></td></tr>
+  <tr><td><code>{255:x}</code> / <code>{255:#x}</code> / <code>{5:08b}</code></td><td><code>'ff'</code> / <code>'0xff'</code> / <code>'00000101'</code></td><td>hex / with prefix / binary</td><td><code>{x:x}</code> / — / <code>{x:B8}</code> (.NET 8)</td></tr>
+  <tr><td><code>{3:+}</code></td><td><code>'+3'</code></td><td>always show sign</td><td><code>{x:+0;-0}</code></td></tr>
+  <tr><td><code>{"hi":&gt;{w}}</code></td><td><code>'        hi'</code> (w = 10)</td><td>spec built from a variable</td><td>—</td></tr>
+  <tr><td><code>{now:%Y-%m-%d %H:%M}</code></td><td><code>'2026-10-28 14:05'</code></td><td>dates: <code>strftime</code> codes</td><td><code>{now:yyyy-MM-dd HH:mm}</code></td></tr>
+</table>
+</div>
+
+<p>How the last row works: <code>f"{obj:spec}"</code> calls <code>format(obj, spec)</code>, which calls the object's <code>__format__(spec)</code> method. Each type decides what its spec means; <code>datetime</code> uses <code>strftime</code> codes, numbers use the grammar above. Your own classes can define <code>__format__</code> too — like implementing <code>IFormattable</code> in C#.</p>
+
+<p><strong>Trap: A format spec on None fails.</strong></p>
+
+<div class="highlight"><span class="lang">None has no width or precision</span><pre><span class="gp">&gt;&gt;&gt; </span>price = <span class="k">None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="s">f"{price:&gt;8.2f}"</span>
+Traceback (most recent call last):
+  ...
+TypeError: unsupported format string passed to NoneType.__format__
+<span class="gp">&gt;&gt;&gt; </span><span class="s">f"{price if price is not None else 'n/a':&gt;8}"</span>
+'     n/a'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">f"{price!s:&gt;8}"</span>        <span class="c"># !s first converts to str, so a str spec applies</span>
+'    None'
+</pre></div>
+
+<p>A spec is passed to the value's <code>__format__</code> method. <code>float</code> understands <code>.2f</code>, but <code>None</code> only accepts an empty spec. This typically breaks a report on the first row that has a missing value. Handle the missing value before you format, as above.</p>
+
+<h3 id="template">Templates: <code>string.Template</code> and t-strings<a class="headerlink" href="#template">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> string <span class="k">import</span> Template
+<span class="gp">&gt;&gt;&gt; </span>t = Template(<span class="s">'$who likes $what'</span>)
+<span class="gp">&gt;&gt;&gt; </span>t.substitute(who=<span class="s">'tim'</span>, what=<span class="s">'kung pao'</span>)
+'tim likes kung pao'
+<span class="gp">&gt;&gt;&gt; </span>t.safe_substitute(who=<span class="s">'tim'</span>)          <span class="c"># missing names stay as they are</span>
+'tim likes $what'
+</pre></div>
+
+<p><code>Template</code> has no format specs and no expressions — and that is the point: it is safe for templates that come from <strong>users or config files</strong>. Never call <code>.format()</code> on an untrusted template: <code>"{0.secret}".format(user)</code> reads attributes of whatever object you pass, which can leak data.</p>
+
+<p>Python 3.14 added <strong>t-strings</strong> (<a href="https://peps.python.org/pep-0750/">PEP 750</a>): <code>t"Hello {name}"</code> looks like an f-string but produces a <code>Template</code> object (from <code>string.templatelib</code>) that keeps the text parts and the values separate. A library can then escape the values before joining — for safe SQL, HTML or shell commands. You will meet them inside libraries more than in your own code; ordinary text still uses f-strings.</p>
+
+<h3 id="format-method">7.1.2. The <code>str.format()</code> Method<a class="headerlink" href="#format-method">¶</a></h3>
+
+<p>The pre-f-string API (Python 2.6+). You will see it a lot in existing code:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="s">'We are the {} who say "{}!"'</span>.format(<span class="s">'knights'</span>, <span class="s">'Ni'</span>)
+'We are the knights who say "Ni!"'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'{1} and {0}'</span>.format(<span class="s">'spam'</span>, <span class="s">'eggs'</span>)              <span class="c"># by position, like C# string.Format</span>
+'eggs and spam'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'This {food} is {adjective}.'</span>.format(food=<span class="s">'spam'</span>, adjective=<span class="s">'absolutely horrible'</span>)
+'This spam is absolutely horrible.'
+<span class="gp">&gt;&gt;&gt; </span>table = {<span class="s">'Sjoerd'</span>: 4127, <span class="s">'Jack'</span>: 4098, <span class="s">'Dcab'</span>: 8637678}
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'Jack: {0[Jack]:d}; Sjoerd: {0[Sjoerd]:d}'</span>.format(table)   <span class="c"># index into an argument</span>
+'Jack: 4098; Sjoerd: 4127'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'Jack: {Jack:d}; Sjoerd: {Sjoerd:d}'</span>.format(**table)      <span class="c"># dict as keyword arguments</span>
+'Jack: 4098; Sjoerd: 4127'
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> x <span class="k">in</span> range(1, 4):
+<span class="gp">... </span>    print(<span class="s">'{0:2d} {1:3d} {2:4d}'</span>.format(x, x*x, x*x*x))
+<span class="gp">...</span>
+ 1   1    1
+ 2   4    8
+ 3   9   27
+</pre></div>
+
+<p>It is the same idea as C# <code>string.Format("{0} and {1}", a, b)</code>. Its one real advantage over f-strings: the template is a <strong>normal string</strong>, so it can be stored in a file or a translation catalog and filled in later. An f-string is evaluated immediately where it is written. (The tutorial also shows a trick with <code>vars()</code>, which returns a dict of the current local variables; you can safely skip it.)</p>
+
+<h3 id="manual">7.1.3. Manual String Formatting<a class="headerlink" href="#manual">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="s">'abc'</span>.rjust(5, <span class="s">'.'</span>), <span class="s">'abc'</span>.ljust(5), <span class="s">'abc'</span>.center(7)    <span class="c"># C# PadLeft / PadRight</span>
+('..abc', 'abc  ', '  abc  ')
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'toolong'</span>.ljust(3)                     <span class="c"># never truncates</span>
+'toolong'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'12'</span>.zfill(5), <span class="s">'-3.14'</span>.zfill(7)        <span class="c"># zero-pad, sign aware</span>
+('00012', '-003.14')
+</pre></div>
+
+<p>These return <strong>new</strong> strings (strings are immutable). They never cut a long value; add a slice if you really want that (<code>s.ljust(n)[:n]</code>). In practice, format specs like <code>f"{s:&gt;5}"</code> replace them.</p>
+
+<h3 id="percent">7.1.4. Old String Formatting (<code>%</code>)<a class="headerlink" href="#percent">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="s">'The value of pi is approximately %5.3f.'</span> % math.pi
+'The value of pi is approximately 3.142.'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"%s is %d years"</span> % (<span class="s">"Ann"</span>, 30)
+'Ann is 30 years'
+</pre></div>
+
+<p>C <code>printf</code> style, the oldest form. Recognise it, don't write it — with one important exception: the <strong><code>logging</code></strong> module uses <code>%</code>-style placeholders and formats <em>lazily</em>:</p>
+
+<div class="highlight"><pre>log.debug(<span class="s">"loaded %d rows from %s"</span>, count, path)   <span class="c"># formatted only if DEBUG is enabled</span>
+log.debug(f<span class="s">"loaded {count} rows from {path}"</span>)   <span class="c"># formatted always, even when discarded</span>
+</pre></div>
+
+<p>This is the same idea as message templates in .NET <code>ILogger</code> (<code>"Loaded {Count} rows"</code>, count). Ruff even has a rule for it (<code>G004</code>, f-string in logging call). Chapter 11 covers logging.</p>
+
+<h2 id="files">7.2. Reading and Writing Files<a class="headerlink" href="#files">¶</a></h2>
+
+<p><code>open(file, mode)</code> returns a <strong>file object</strong> (Python's word for a stream). Always use it with <code>with</code>, and always pass an <code>encoding</code> for text:</p>
+
+<div class="highlight"><pre><span class="k">with</span> open(<span class="s">"workfile"</span>, <span class="s">"w"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+    f.write(<span class="s">"This is the first line of the file.\n"</span>)
+    f.write(<span class="s">"Second line of the file\n"</span>)
+
+<span class="k">with</span> open(<span class="s">"workfile"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:     <span class="c"># mode defaults to "r"</span>
+    read_data = f.read()
+
+print(f.closed)       <span class="c"># True: closed automatically at the end of the block</span>
+</pre></div>
+
+<h3 id="modes">Modes<a class="headerlink" href="#modes">¶</a></h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Mode</th><th>Meaning</th><th>C# <code>FileMode</code></th></tr>
+  <tr><td><code>"r"</code></td><td>read (default); error if missing</td><td><code>Open</code></td></tr>
+  <tr><td><code>"w"</code></td><td>write; <strong>erases</strong> an existing file</td><td><code>Create</code></td></tr>
+  <tr><td><code>"a"</code></td><td>append at the end; creates if missing</td><td><code>Append</code></td></tr>
+  <tr><td><code>"x"</code></td><td>create; <code>FileExistsError</code> if it exists</td><td><code>CreateNew</code></td></tr>
+  <tr><td><code>"+"</code> (added)</td><td>read and write: <code>"r+"</code>, <code>"w+"</code></td><td><code>FileAccess.ReadWrite</code></td></tr>
+  <tr><td><code>"b"</code> (added)</td><td>binary: <code>"rb"</code>, <code>"wb"</code> — read/write <code>bytes</code></td><td><code>FileStream</code> vs <code>StreamReader</code></td></tr>
+  <tr><td><code>"t"</code> (default)</td><td>text: read/write <code>str</code></td><td><code>StreamReader</code>/<code>Writer</code></td></tr>
+</table>
+</div>
+
+<p><strong>Trap: "w" empties the file the moment you open it.</strong></p>
+
+<div class="highlight"><span class="lang">Reading and writing the same file — wrong and right</span><pre><span class="k">from</span> pathlib <span class="k">import</span> Path
+
+<span class="c"># WRONG: the second open() truncates the file before the first one reads it</span>
+<span class="k">with</span> open(<span class="s">"notes.txt"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> src, open(<span class="s">"notes.txt"</span>, <span class="s">"w"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> dst:
+    <span class="k">for</span> line <span class="k">in</span> src:                 <span class="c"># src now sees an empty file</span>
+        dst.write(line.upper())      <span class="c"># result: notes.txt is empty</span>
+
+<span class="c"># RIGHT for small files: read everything first, then write</span>
+p = Path(<span class="s">"notes.txt"</span>)
+p.write_text(p.read_text(encoding=<span class="s">"utf-8"</span>).upper(), encoding=<span class="s">"utf-8"</span>)
+</pre></div>
+
+<p>Mode <code>"w"</code> truncates the file to zero bytes inside <code>open()</code> itself, before you write anything. The same is true when an exception happens between <code>open</code> and <code>write</code>: the old content is already gone. For files that must not be lost, use the atomic-write pattern below.</p>
+
+<p><strong>Pattern: Atomic write: never leave a half-written file.</strong></p>
+
+<div class="highlight"><span class="lang">Write to a temp file, then rename over the target</span><pre><span class="k">import</span> json
+<span class="k">import</span> os
+<span class="k">import</span> tempfile
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+<span class="k">def</span> write_json_atomic(path: Path, data) -&gt; <span class="k">None</span>:
+    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=<span class="s">".tmp"</span>)   <span class="c"># same folder = same disk</span>
+    <span class="k">try</span>:
+        <span class="k">with</span> os.fdopen(fd, <span class="s">"w"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+            json.dump(data, f, indent=<span class="n">2</span>)
+            f.flush()
+            os.fsync(f.fileno())          <span class="c"># make sure the bytes are on disk</span>
+        os.replace(tmp, path)             <span class="c"># atomic rename, also on Windows</span>
+    <span class="k">except</span> BaseException:
+        os.unlink(tmp)
+        <span class="k">raise</span>
+
+<span class="k">with</span> tempfile.TemporaryDirectory() <span class="k">as</span> d:
+    target = Path(d) / <span class="s">"state.json"</span>
+    write_json_atomic(target, {<span class="s">"version"</span>: <span class="n">2</span>})
+    print(target.read_text(encoding=<span class="s">"utf-8"</span>))
+</pre></div>
+
+<p>If the program crashes in the middle, the old file is still complete and only a <code>.tmp</code> file is left over. <code>os.replace</code> is the Python version of <code>File.Replace</code> / <code>File.Move(overwrite: true)</code>. The <code>except BaseException: ... raise</code> part cleans up and then re-raises <em>any</em> error, including Ctrl-C.</p>
+
+<h3 id="text-binary">Text mode vs binary mode<a class="headerlink" href="#text-binary">¶</a></h3>
+
+<p>Python separates text and bytes strictly:</p>
+<ul>
+  <li><strong>Text mode</strong> gives you <code>str</code>. Python <strong>decodes</strong> bytes from the file using the <code>encoding</code>, and translates line endings: <code>\r\n</code> (Windows) becomes <code>\n</code> when reading, and <code>\n</code> becomes the platform's line ending when writing.</li>
+  <li><strong>Binary mode</strong> (<code>"b"</code>) gives you <code>bytes</code> — raw data, no decoding, no newline changes, and no <code>encoding</code> argument allowed. Use it for images, ZIPs, PDFs and anything that is not text; newline translation would corrupt it.</li>
+</ul>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>b = <span class="s">"café"</span>.encode(<span class="s">"utf-8"</span>)      <span class="c"># str -&gt; bytes</span>
+<span class="gp">&gt;&gt;&gt; </span>b, len(b), len(<span class="s">"café"</span>)
+(b'caf\xc3\xa9', 5, 4)
+<span class="gp">&gt;&gt;&gt; </span>b.decode(<span class="s">"utf-8"</span>)               <span class="c"># bytes -&gt; str</span>
+'café'
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"a"</span> + <span class="s">b"b"</span>
+TypeError: can only concatenate str (not "bytes") to str
+</pre></div>
+
+<p><code>bytes</code> is an immutable sequence of integers 0–255, written <code>b"..."</code> — like a read-only C# <code>byte[]</code> or a JS <code>Uint8Array</code>. (<code>bytearray</code> is the mutable version.) The two types never mix silently. The rule of thumb: <strong>decode at the edges</strong> (when data comes in), work with <code>str</code> inside, <strong>encode at the edges</strong> (when data goes out).</p>
+
+<div class="admonition warning">
+  <p class="admonition-title">Always pass <code>encoding="utf-8"</code></p>
+  <p>The tutorial says the default text encoding is UTF-8. That is true since <strong>Python 3.15</strong> (chapter 2, PEP 686). On 3.14 and older, the default is the locale encoding, which is often not UTF-8 on Windows. Code that must run on more than one version should say <code>encoding="utf-8"</code> explicitly. Linters (ruff <code>PLW1514</code>) can enforce it.</p>
+</div>
+
+<p><strong>Trap: Indexing bytes gives an int.</strong></p>
+
+<div class="highlight"><span class="lang">bytes is a sequence of integers</span><pre><span class="gp">&gt;&gt;&gt; </span>data = <span class="s">b"GIF89a"</span>
+<span class="gp">&gt;&gt;&gt; </span>data[<span class="n">0</span>]                <span class="c"># one item: an int from 0 to 255</span>
+71
+<span class="gp">&gt;&gt;&gt; </span>data[:<span class="n">1</span>]               <span class="c"># a slice: still bytes</span>
+b'G'
+<span class="gp">&gt;&gt;&gt; </span>data[<span class="n">0</span>] == <span class="s">"G"</span>, data[<span class="n">0</span>] == ord(<span class="s">"G"</span>), data.startswith(<span class="s">b"GIF"</span>)
+(False, True, True)
+<span class="gp">&gt;&gt;&gt; </span><span class="s">"GIF"</span> <span class="k">in</span> data.decode(<span class="s">"ascii"</span>)
+True
+</pre></div>
+
+<p>For <code>str</code>, an index gives a 1-character string. For <code>bytes</code>, it gives an <code>int</code>, like an item of a C# <code>byte[]</code>. Comparing that with a string is simply <code>False</code>, with no error, so a file-signature check can quietly never match. Compare <code>bytes</code> with <code>bytes</code> (<code>b"..."</code>), or slice instead of indexing.</p>
+
+<h3 id="with"><code>with</code> = C# <code>using</code><a class="headerlink" href="#with">¶</a></h3>
+
+<p>The <code>with</code> statement guarantees that <code>f.close()</code> runs when the block ends — normally <em>or</em> because of an exception. It is shorter than writing <code>try/finally</code> yourself.</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> <code>using var f = File.OpenText(path);</code> — the object is disposed at the end of the scope.</p>
+  <p><strong>Python:</strong> <code>with open(path) as f:</code> — any object with <code>__enter__</code> and <code>__exit__</code> methods (a <strong>context manager</strong>) can be used. Locks, database transactions, temp folders and HTTP clients all work this way. Chapter 8 shows how to write your own.</p>
+  <p><strong>Important difference:</strong> <code>with</code> does not create a scope (chapter 4). The name <code>f</code> still exists after the block — but the file is closed, so using it fails:</p>
+</div>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>f.read()
+ValueError: I/O operation on closed file.
+</pre></div>
+
+<p>Several files in one <code>with</code>: <code>with open(a) as src, open(b, "w") as dst:</code> (and since 3.10 you can wrap them in parentheses over several lines).</p>
+
+<p>Why it matters: written data is <strong>buffered</strong>. Without <code>close()</code> (or <code>flush()</code>), the last part may never reach the disk, even if the program exits normally. CPython usually closes a file once nothing refers to it any more, but that is an implementation detail; other Pythons (PyPy) do it later. Python warns about this with a <code>ResourceWarning</code> in development mode (<code>-X dev</code>).</p>
+
+<h3 id="methods">7.2.1. Methods of File Objects<a class="headerlink" href="#methods">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>f.read()                   <span class="c"># everything (careful with huge files)</span>
+'This is the first line of the file.\nSecond line of the file\n'
+<span class="gp">&gt;&gt;&gt; </span>f.read()                   <span class="c"># at end of file: empty string, not an error</span>
+''
+<span class="gp">&gt;&gt;&gt; </span>f.read(10)                 <span class="c"># at most 10 characters (text) or bytes (binary)</span>
+</pre></div>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>f.readline()               <span class="c"># one line, WITH its '\n'</span>
+'This is the first line of the file.\n'
+<span class="gp">&gt;&gt;&gt; </span>f.readline()
+'Second line of the file\n'
+<span class="gp">&gt;&gt;&gt; </span>f.readline()               <span class="c"># '' = end of file; an empty line would be '\n'</span>
+''
+</pre></div>
+
+<p>The best way to read lines is to <strong>loop over the file object</strong>. It reads one line at a time, so it works on files bigger than your memory — like <code>File.ReadLines</code> (lazy) rather than <code>File.ReadAllLines</code>:</p>
+
+<div class="highlight"><pre><span class="k">with</span> open(<span class="s">"workfile"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+    <span class="k">for</span> line <span class="k">in</span> f:
+        print(line, end=<span class="s">""</span>)      <span class="c"># the line already ends with '\n'</span>
+</pre></div>
+
+<div class="admonition warning">
+  <p class="admonition-title">Lines keep their <code>\n</code></p>
+  <p>Unlike C# <code>ReadLine()</code>, each line includes the newline. Strip it with <code>line.rstrip("\n")</code> (or <code>line.strip()</code> to remove all surrounding whitespace). For a small file, <code>f.read().splitlines()</code> gives a clean list without newlines. <code>list(f)</code> and <code>f.readlines()</code> keep them.</p>
+</div>
+
+<p>Writing:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>f.write(<span class="s">'This is a test\n'</span>)        <span class="c"># returns the number of characters written</span>
+15
+<span class="gp">&gt;&gt;&gt; </span>f.write(str((<span class="s">'the answer'</span>, 42)))   <span class="c"># write() only takes str (or bytes in binary mode)</span>
+18
+<span class="gp">&gt;&gt;&gt; </span>print(<span class="s">"total:"</span>, 42, file=f)      <span class="c"># print() can write to any file, and adds the newline</span>
+</pre></div>
+
+<p><code>write()</code> adds <strong>no newline</strong> (it is <code>Write</code>, not <code>WriteLine</code>), and neither does <code>writelines(list)</code>. <code>print(..., file=f)</code> is often the easiest way to write formatted lines.</p>
+
+<p><strong>Position:</strong> <code>f.tell()</code> returns the current position; <code>f.seek(offset, whence)</code> moves it (<code>whence</code>: 0 = from start, 1 = from current, 2 = from end — like <code>SeekOrigin</code>):</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>f = open(<span class="s">'workfile'</span>, <span class="s">'wb+'</span>)
+<span class="gp">&gt;&gt;&gt; </span>f.write(<span class="s">b'0123456789abcdef'</span>)
+16
+<span class="gp">&gt;&gt;&gt; </span>f.seek(5)          <span class="c"># go to the 6th byte</span>
+5
+<span class="gp">&gt;&gt;&gt; </span>f.read(1)
+b'5'
+<span class="gp">&gt;&gt;&gt; </span>f.seek(-3, 2)      <span class="c"># 3 bytes before the end</span>
+13
+<span class="gp">&gt;&gt;&gt; </span>f.read(1)
+b'd'
+</pre></div>
+
+<p>In text mode, positions are opaque numbers (because characters can take several bytes): only seek to <code>0</code>, to the end, or to a value you got from <code>tell()</code>. Arbitrary seeking is a binary-mode thing.</p>
+
+<p>Errors are exceptions, all subclasses of <code>OSError</code>: <code>FileNotFoundError</code>, <code>FileExistsError</code>, <code>PermissionError</code>, <code>IsADirectoryError</code>. In the EAFP style (chapter 5), you try to open the file and catch the error, rather than checking <code>exists()</code> first — which also avoids a race condition between the check and the open.</p>
+
+<p><strong>Pattern: Reading binary data in chunks.</strong></p>
+
+<div class="highlight"><span class="lang">Hash a large file without loading it into memory</span><pre><span class="k">import</span> hashlib
+<span class="k">import</span> io
+
+<span class="k">def</span> sha256_of(f) -&gt; str:
+    h = hashlib.sha256()
+    <span class="k">while</span> chunk := f.read(<span class="n">64</span> * <span class="n">1024</span>):     <span class="c"># walrus: read, test for b"" (end), loop</span>
+        h.update(chunk)
+    <span class="k">return</span> h.hexdigest()
+
+print(sha256_of(io.BytesIO(<span class="s">b"hello"</span>)))   <span class="c"># 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824</span>
+<span class="c"># Python 3.11+: with open(path, "rb") as f: hashlib.file_digest(f, "sha256").hexdigest()</span>
+</pre></div>
+
+<p><code>read(n)</code> returns at most <code>n</code> bytes and returns <code>b""</code> at the end of the file. Because <code>b""</code> is falsy, the walrus loop ends by itself. This is the same as C# <code>while ((n = stream.Read(buffer)) &gt; 0)</code>.</p>
+
+<p><strong>Pattern: Testing code that reads or writes files: io.StringIO.</strong></p>
+
+<div class="highlight"><span class="lang">Accept a file object, not a file name</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> io
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> count_errors(lines) -&gt; int:            <span class="c"># works with any iterable of lines</span>
+<span class="gp">... </span>    <span class="k">return</span> sum(<span class="n">1</span> <span class="k">for</span> line <span class="k">in</span> lines <span class="k">if</span> line.startswith(<span class="s">"ERROR"</span>))
+...
+<span class="gp">&gt;&gt;&gt; </span>fake = io.StringIO(<span class="s">"INFO start\nERROR db down\nERROR retry\n"</span>)
+<span class="gp">&gt;&gt;&gt; </span>count_errors(fake)
+2
+</pre></div>
+
+<p><code>io.StringIO</code> (text) and <code>io.BytesIO</code> (binary) are in-memory file objects, like C# <code>StringReader</code>/<code>MemoryStream</code>. When a function takes an already opened file, or just "an iterable of lines", instead of a path, tests can pass a <code>StringIO</code>, and production code can pass <code>open(...)</code> or <code>sys.stdin</code>. This is duck typing applied to I/O: anything with the right methods works.</p>
+
+<h3 id="pathlib">Modern file handling: <code>pathlib</code><a class="headerlink" href="#pathlib">¶</a></h3>
+
+<p>The tutorial uses plain strings for paths. Modern Python code uses <code>pathlib.Path</code> objects (3.4+), which combine <code>System.IO.Path</code>, <code>File</code> and <code>Directory</code> in one type:</p>
+
+<div class="highlight"><pre><span class="k">from</span> pathlib <span class="k">import</span> Path
+
+p = Path(<span class="s">"data"</span>) / <span class="s">"out.txt"</span>               <span class="c"># / joins paths, like Path.Combine</span>
+p.parent.mkdir(parents=True, exist_ok=True)   <span class="c"># Directory.CreateDirectory</span>
+p.write_text(<span class="s">"hello\n"</span>, encoding=<span class="s">"utf-8"</span>)   <span class="c"># File.WriteAllText (opens and closes for you)</span>
+text = p.read_text(encoding=<span class="s">"utf-8"</span>)       <span class="c"># File.ReadAllText</span>
+raw = p.read_bytes()                        <span class="c"># File.ReadAllBytes</span>
+
+p.name, p.stem, p.suffix, p.parent           <span class="c"># 'out.txt', 'out', '.txt', Path('data')</span>
+p.exists(), p.is_file()
+<span class="k">for</span> py <span class="k">in</span> Path(<span class="s">"src"</span>).rglob(<span class="s">"*.py"</span>):         <span class="c"># recursive search</span>
+    ...
+<span class="k">with</span> p.open(encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:       <span class="c"># same as open(p, ...)</span>
+    ...
+</pre></div>
+
+<p><code>Path</code> uses <code>/</code> everywhere and does the right thing on Windows. Every function that takes a filename also accepts a <code>Path</code>. Prefer it over the older <code>os.path.join()</code> style, which you will still see in old code.</p>
+
+<p><strong>Trap: Joining with an absolute path throws away the base.</strong></p>
+
+<div class="highlight"><span class="lang">A path part that starts with / replaces everything before it</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="gp">&gt;&gt;&gt; </span>Path(<span class="s">"/srv/uploads"</span>) / <span class="s">"report.pdf"</span>
+PosixPath('/srv/uploads/report.pdf')
+<span class="gp">&gt;&gt;&gt; </span>Path(<span class="s">"/srv/uploads"</span>) / <span class="s">"/etc/passwd"</span>
+PosixPath('/etc/passwd')
+<span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> os
+<span class="gp">&gt;&gt;&gt; </span>os.path.join(<span class="s">"/srv/uploads"</span>, <span class="s">"/etc/passwd"</span>)
+'/etc/passwd'
+</pre></div>
+
+<p>C# <code>Path.Combine</code> has the same rule, but it is easy to forget when the second part comes from a user (an upload name, a URL parameter). <code>"../../etc/passwd"</code> is a second way out. Before you open a user-supplied path, resolve it and check that it is still inside the folder you allow:</p>
+
+<div class="highlight"><span class="lang">Keep a user path inside a base folder</span><pre><span class="k">from</span> pathlib <span class="k">import</span> Path
+
+<span class="k">def</span> safe_path(base: Path, user_part: str) -&gt; Path:
+    target = (base / user_part).resolve()
+    <span class="k">if</span> <span class="k">not</span> target.is_relative_to(base.resolve()):      <span class="c"># Python 3.9+</span>
+        <span class="k">raise</span> PermissionError(<span class="s">f"path escapes {base}: {user_part!r}"</span>)
+    <span class="k">return</span> target
+
+base = Path(<span class="s">"/srv/uploads"</span>)
+print(safe_path(base, <span class="s">"a/b.txt"</span>))            <span class="c"># /srv/uploads/a/b.txt</span>
+<span class="k">for</span> bad <span class="k">in</span> [<span class="s">"/etc/passwd"</span>, <span class="s">"../../etc/passwd"</span>]:
+    <span class="k">try</span>:
+        safe_path(base, bad)
+    <span class="k">except</span> PermissionError <span class="k">as</span> e:
+        print(<span class="s">"blocked:"</span>, e)
+</pre></div>
+
+<h3 id="input">Reading input<a class="headerlink" href="#input">¶</a></h3>
+
+<p>Despite its title, the chapter does not cover input. The basics:</p>
+<ul>
+  <li><code>input("Name: ")</code> prints the prompt and returns one line from standard input as a <strong><code>str</code></strong>, without the newline — like <code>Console.ReadLine()</code>. Convert yourself: <code>int(input(...))</code>. At end of input it raises <code>EOFError</code>.</li>
+  <li>To process piped input (<code>cat data.txt | python3 tool.py</code>), loop over <code>sys.stdin</code> like a file: <code>for line in sys.stdin:</code>.</li>
+</ul>
+
+<h3 id="formats">Other file formats in the standard library<a class="headerlink" href="#formats">¶</a></h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Format</th><th>Module</th><th>Note</th></tr>
+  <tr><td>CSV</td><td><code>csv</code></td><td>Open files with <code>newline=""</code>: the csv module writes <code>\r\n</code> itself, and text-mode translation would double it on Windows.</td></tr>
+  <tr><td>TOML</td><td><code>tomllib</code> (3.11+)</td><td>Read only. This is the format of <code>pyproject.toml</code>.</td></tr>
+  <tr><td>INI</td><td><code>configparser</code></td><td>Old-style config files</td></tr>
+  <tr><td>SQLite</td><td><code>sqlite3</code></td><td>A full SQL database in a file, built in</td></tr>
+  <tr><td>ZIP / tar / gzip</td><td><code>zipfile</code>, <code>tarfile</code>, <code>gzip</code></td><td>Chapter 10</td></tr>
+  <tr><td>Temp files</td><td><code>tempfile</code></td><td><code>TemporaryDirectory()</code> is a context manager</td></tr>
+</table>
+</div>
+
+<p><strong>Pattern: CSV with header rows.</strong></p>
+
+<div class="highlight"><span class="lang">csv.DictReader / DictWriter</span><pre><span class="k">import</span> csv
+<span class="k">import</span> io
+
+text = <span class="s">'name,city\nAnn,"Oslo, Norway"\nBob,Bergen\n'</span>
+
+rows = list(csv.DictReader(io.StringIO(text)))     <span class="c"># a real file works the same way</span>
+print(rows[<span class="n">0</span>])            <span class="c"># {'name': 'Ann', 'city': 'Oslo, Norway'}</span>
+
+out = io.StringIO()
+writer = csv.DictWriter(out, fieldnames=[<span class="s">"name"</span>, <span class="s">"city"</span>])
+writer.writeheader()
+writer.writerows(rows)
+print(out.getvalue().splitlines())   <span class="c"># ['name,city', 'Ann,"Oslo, Norway"', 'Bob,Bergen']</span>
+</pre></div>
+
+<p><code>DictReader</code> uses the first row as keys and handles quotes and commas inside fields, which <code>split(",")</code> cannot do. Every value is a <code>str</code>; convert numbers yourself. With real files, open them as <code>open(path, newline="", encoding="utf-8")</code>, as the table above says. For Excel files that start with a byte-order mark, use <code>encoding="utf-8-sig"</code>.</p>
+
+<h2 id="json">7.2.2. Saving Structured Data with <code>json</code><a class="headerlink" href="#json">¶</a></h2>
+
+<p><strong>Serializing</strong> turns Python objects into a JSON string; <strong>deserializing</strong> turns it back. Four functions — the <code>s</code> stands for "string":</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Python</th><th>Does</th><th>C# <code>System.Text.Json</code></th><th>JS</th></tr>
+  <tr><td><code>json.dumps(obj)</code></td><td>object → str</td><td><code>JsonSerializer.Serialize</code></td><td><code>JSON.stringify</code></td></tr>
+  <tr><td><code>json.loads(s)</code></td><td>str → object</td><td><code>JsonSerializer.Deserialize</code></td><td><code>JSON.parse</code></td></tr>
+  <tr><td><code>json.dump(obj, f)</code></td><td>object → file</td><td><code>SerializeAsync(stream, ...)</code></td><td>—</td></tr>
+  <tr><td><code>json.load(f)</code></td><td>file → object</td><td><code>DeserializeAsync(stream)</code></td><td>—</td></tr>
+</table>
+</div>
+
+<div class="highlight"><pre><span class="k">import</span> json
+
+data = {<span class="s">"name"</span>: <span class="s">"Ann"</span>, <span class="s">"tags"</span>: [<span class="s">"a"</span>, <span class="s">"b"</span>], <span class="s">"active"</span>: True, <span class="s">"manager"</span>: None}
+
+<span class="k">with</span> open(<span class="s">"data.json"</span>, <span class="s">"w"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+    json.dump(data, f, indent=<span class="n">2</span>, ensure_ascii=False)
+
+<span class="k">with</span> open(<span class="s">"data.json"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+    loaded = json.load(f)                <span class="c"># a plain dict</span>
+</pre></div>
+
+<p>Useful options of <code>dump</code>/<code>dumps</code>: <code>indent=2</code> (pretty print), <code>sort_keys=True</code> (stable output for diffs and tests), <code>ensure_ascii=False</code> (write <code>"Zürich"</code> instead of the default <code>"Z&#92;u00fcrich"</code>). JSON files must be UTF-8; <code>json.load</code> also accepts a file opened in binary mode.</p>
+
+<p><strong>Pattern: JSON Lines: one object per line.</strong></p>
+
+<div class="highlight"><span class="lang">Stream records instead of loading one huge array</span><pre><span class="k">import</span> io
+<span class="k">import</span> json
+
+buf = io.StringIO()
+<span class="k">for</span> event <span class="k">in</span> [{<span class="s">"id"</span>: <span class="n">1</span>, <span class="s">"ok"</span>: <span class="k">True</span>}, {<span class="s">"id"</span>: <span class="n">2</span>, <span class="s">"ok"</span>: <span class="k">False</span>}]:
+    buf.write(json.dumps(event) + <span class="s">"\n"</span>)        <span class="c"># append-only, crash-safe per line</span>
+
+buf.seek(<span class="n">0</span>)
+failed = [e[<span class="s">"id"</span>] <span class="k">for</span> line <span class="k">in</span> buf <span class="k">if</span> (e := json.loads(line)) <span class="k">and</span> <span class="k">not</span> e[<span class="s">"ok"</span>]]
+print(failed)          <span class="c"># [2]</span>
+</pre></div>
+
+<p>A file with one JSON document per line (<code>.jsonl</code>) can be appended to and read one line at a time, so memory stays constant. That is why logs and ML datasets use it. A single JSON array has to be parsed completely before you can use the first item.</p>
+
+<h3 id="json-types">Type mapping<a class="headerlink" href="#json-types">¶</a></h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Python</th><th>JSON</th><th>Back to Python</th></tr>
+  <tr><td><code>dict</code></td><td>object</td><td><code>dict</code></td></tr>
+  <tr><td><code>list</code>, <code>tuple</code></td><td>array</td><td><code>list</code> (tuples do not survive)</td></tr>
+  <tr><td><code>str</code></td><td>string</td><td><code>str</code></td></tr>
+  <tr><td><code>int</code>, <code>float</code></td><td>number</td><td><code>int</code> if no decimal point (any size), else <code>float</code></td></tr>
+  <tr><td><code>True</code> / <code>False</code></td><td><code>true</code> / <code>false</code></td><td><code>True</code> / <code>False</code></td></tr>
+  <tr><td><code>None</code></td><td><code>null</code></td><td><code>None</code></td></tr>
+</table>
+</div>
+
+<p><strong>Predict:</strong></p>
+<div class="highlight"><pre>json.loads(json.dumps({<span class="n">1</span>: <span class="s">"one"</span>, <span class="s">"tags"</span>: (<span class="s">"a"</span>, <span class="s">"b"</span>)}))
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+  <p><code>{'1': 'one', 'tags': ['a', 'b']}</code>. JSON object keys are always strings, so the int key <code>1</code> became <code>'1'</code>, and the tuple became a list. A round trip through JSON is <strong>not</strong> lossless for Python types.</p>
+</details>
+
+<h3 id="json-custom">Objects, dates and other types<a class="headerlink" href="#json-custom">¶</a></h3>
+
+<p>Unlike <code>System.Text.Json</code>, the <code>json</code> module does <strong>not</strong> know your classes, dates or decimals:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>json.dumps({<span class="s">"when"</span>: datetime.now()})
+TypeError: Object of type datetime is not JSON serializable
+<span class="gp">&gt;&gt;&gt; </span>json.dumps({<span class="s">"when"</span>: now, <span class="s">"amount"</span>: Decimal(<span class="s">"1.10"</span>)}, default=str)   <span class="c"># fallback converter</span>
+'{"when": "2026-10-28 14:05:00", "amount": "1.10"}'
+<span class="gp">&gt;&gt;&gt; </span>json.dumps(asdict(Point(1, 2)))          <span class="c"># a dataclass -&gt; dict first</span>
+'{"x": 1, "y": 2}'
+</pre></div>
+
+<p>And <code>json.loads</code> always gives you plain dicts and lists, never your classes. In real applications people use a library to map JSON to typed objects and validate it — most commonly <strong>pydantic</strong> (used by FastAPI). That is the Python counterpart of deserializing into a C# class.</p>
+
+<div class="admonition warning">
+  <p class="admonition-title">NaN is not valid JSON</p>
+  <p><code>json.dumps(float("nan"))</code> returns <code>'NaN'</code>, which strict parsers (JavaScript's <code>JSON.parse</code>, .NET) reject. Pass <code>allow_nan=False</code> to get a <code>ValueError</code> instead of broken output.</p>
+</div>
+
+<h3 id="pickle"><code>pickle</code>: Python-only, and unsafe<a class="headerlink" href="#pickle">¶</a></h3>
+
+<p>The <code>pickle</code> module can save almost any Python object in a binary format. But only Python can read it, and <strong>loading pickle data can run arbitrary code</strong>. Never unpickle data from an untrusted source (uploads, network, other users).</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> <code>BinaryFormatter</code> — which Microsoft made obsolete and then removed (.NET 9) for exactly this reason.</p>
+  <p><strong>Python:</strong> <code>pickle</code> is still standard and widely used inside trusted systems (for example to send data between your own processes, or to cache ML models). For files and network data that cross a trust boundary, use JSON.</p>
+</div>
+
+<div class="admonition tip">
+  <p class="admonition-title">What to take from this chapter</p>
+  <ul>
+    <li>Use f-strings. Learn the format spec: <code>:&gt;10</code>, <code>:,.2f</code>, <code>:.1%</code>, <code>:08b</code>, <code>:%Y-%m-%d</code>. Formatting is culture-independent.</li>
+    <li><code>{x!r}</code> in messages, <code>{x=}</code> for debugging.</li>
+    <li><code>.format()</code> for stored templates, <code>Template</code> for untrusted ones, <code>%</code> for <code>logging</code> calls.</li>
+    <li>Open files with <code>with</code> and <code>encoding="utf-8"</code>. <code>"b"</code> for non-text data.</li>
+    <li><code>str</code> and <code>bytes</code> never mix: decode at input, encode at output.</li>
+    <li>Loop over a file for lines; each line ends with <code>\n</code>. <code>write()</code> adds no newline.</li>
+    <li>Use <code>pathlib.Path</code> for paths and simple whole-file reads and writes.</li>
+    <li><code>json</code> handles dicts, lists, str, numbers, bool, None — not dates, decimals or your classes.</li>
+    <li>Never <code>pickle.load</code> untrusted data.</li>
+  </ul>
+</div>
+
+<div class="admonition seealso">
+  <p class="admonition-title">See also</p>
+  <ul>
+    <li><a href="https://docs.python.org/3/library/string.html#formatspec">Format Specification Mini-Language</a> and <a href="https://docs.python.org/3/library/datetime.html#format-codes"><code>strftime</code> format codes</a></li>
+    <li><a href="https://docs.python.org/3/library/functions.html#open"><code>open()</code></a> and <a href="https://docs.python.org/3/library/pathlib.html"><code>pathlib</code></a></li>
+    <li><a href="https://docs.python.org/3/library/json.html"><code>json</code></a>, <a href="https://docs.python.org/3/library/csv.html"><code>csv</code></a>, <a href="https://docs.python.org/3/library/tomllib.html"><code>tomllib</code></a></li>
+    <li><a href="https://docs.python.org/3/library/pickle.html"><code>pickle</code></a> — read the security warning at the top</li>
+  </ul>
+</div>
+
+<p><strong>Next:</strong> <a href="08_errors_and_exceptions.html">8. Errors and Exceptions</a> — <code>try</code>/<code>except</code>, raising, chaining, and writing context managers.</p>
+
+</main>
+
+<div class="footer">
+  Study notes based on <a href="https://docs.python.org/3/tutorial/inputoutput.html">The Python Tutorial — Input and Output</a> (© Python Software Foundation), rewritten for a C#/TypeScript developer.
+</div>
+
+</body>
+</html>

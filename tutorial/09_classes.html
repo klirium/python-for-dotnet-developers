@@ -1,0 +1,1230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3776ab">
+<title>9. Classes — for C# / TypeScript developers</title>
+<style>
+  /* Look and feel modelled on docs.python.org (pydoctheme) */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    --mono: menlo, consolas, monospace;
+    --bg: #ffffff;
+    --fg: #222222;
+    --muted: #555555;
+    --link: #0072aa;
+    --link-visited: #6363bb;
+    --link-hover: #0095c4;
+    --bar-bg: #f8f8f8;
+    --bar-border: #cccccc;
+    --heading: #1a1a1a;
+    --rule: #cccccc;
+    --code-bg: #ecf0f3;
+    --pre-bg: #eeffcc;
+    --pre-border: #aacc99;
+    --th-bg: #ededed;
+    --tip-bg: #ddffdd;
+    --tip-border: green;
+    --note-bg: #eeeeee;
+    --note-border: #cccccc;
+    --warn-bg: #ffe4e4;
+    --warn-border: red;
+    --seealso-bg: #ffffcc;
+    --seealso-border: #dddd66;
+    --cs-bg: #f3eefc;
+    --cs-border: #8a63d2;
+    --kw: #007020;
+    --str: #4070a0;
+    --num: #208050;
+    --com: #408090;
+    --prompt: #c65d09;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #222222;
+      --fg: rgba(255,255,255,0.87);
+      --muted: #aaaaaa;
+      --link: #77aaff;
+      --link-visited: #b48ae0;
+      --link-hover: #99c4ff;
+      --bar-bg: #333333;
+      --bar-border: #444444;
+      --heading: #ffffff;
+      --rule: #555555;
+      --code-bg: #424242;
+      --pre-bg: #333333;
+      --pre-border: #555555;
+      --th-bg: #333333;
+      --tip-bg: #2a442a;
+      --tip-border: #4caf50;
+      --note-bg: #333333;
+      --note-border: #555555;
+      --warn-bg: #4a2a2a;
+      --warn-border: #e57373;
+      --seealso-bg: #3d3d24;
+      --seealso-border: #8a8a3a;
+      --cs-bg: #2f2840;
+      --cs-border: #a688e0;
+      --kw: #66d9a6;
+      --str: #8cb4ff;
+      --num: #9ad49a;
+      --com: #8aa8b0;
+      --prompt: #f0a060;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:visited { color: var(--link-visited); }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  .related {
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    padding: 6px 16px;
+    font-size: 0.9em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .related .sep { color: var(--muted); margin: 0 4px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 8px 24px 48px; }
+  h1, h2, h3 { color: var(--heading); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2em; margin: 0.6em 0 0.5em; }
+  h2 { font-size: 1.5em; margin: 1.8em 0 0.6em; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.2em; margin: 1.4em 0 0.4em; }
+  .headerlink { visibility: hidden; margin-left: 6px; font-size: 0.8em; }
+  h1:hover .headerlink, h2:hover .headerlink, h3:hover .headerlink { visibility: visible; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .highlight {
+    margin: 12px 0;
+    overflow-x: auto;
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 3px;
+  }
+  .highlight pre { margin: 0; padding: 8px 12px; font-family: var(--mono); font-size: 0.88em; line-height: 1.45; }
+  .highlight .lang { display: block; font-size: 0.75em; color: var(--muted); padding: 4px 12px 0; font-family: var(--sans); }
+  .highlight .k { color: var(--kw); font-weight: bold; }
+  .highlight .s { color: var(--str); }
+  .highlight .n { color: var(--num); }
+  .highlight .c { color: var(--com); font-style: italic; }
+  .highlight .gp { color: var(--prompt); font-weight: bold; }
+
+  .admonition { margin: 16px 0; padding: 2px 14px 6px; border: 1px solid var(--note-border); background: var(--note-bg); border-radius: 3px; }
+  .admonition-title { font-weight: bold; margin: 8px 0 4px; }
+  .admonition p, .admonition ul { margin: 6px 0; }
+  .admonition.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+  .admonition.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+  .admonition.seealso { background: var(--seealso-bg); border-color: var(--seealso-border); }
+  .admonition.compare { background: var(--cs-bg); border-color: var(--cs-border); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); font-weight: 600; }
+
+  details { margin: 10px 0 16px; border: 1px dashed var(--pre-border); border-radius: 3px; padding: 6px 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--link); }
+
+  .footer {
+    border-top: 1px solid var(--bar-border);
+    background: var(--bar-bg);
+    padding: 12px 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) { .body { padding: 8px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<div class="related">
+  <div>
+    <a href="https://docs.python.org/3/">Python 3 docs</a><span class="sep">»</span>
+    <a href="index.html">The Python Tutorial</a><span class="sep">»</span>
+    9. Classes
+  </div>
+  <div>
+    <a href="https://docs.python.org/3/tutorial/classes.html">original</a>
+    <span class="sep">|</span>
+    <a href="08_errors_and_exceptions.html">← previous</a>
+    <span class="sep">|</span>
+    <a href="index.html">contents</a>
+    <span class="sep">|</span>
+    <a href="10_brief_tour_of_the_standard_library.html">next →</a>
+  </div>
+</div>
+
+<main class="body">
+
+<h1 id="top">9. Classes<a class="headerlink" href="#top">¶</a></h1>
+
+<p>Python classes give you everything you expect from OOP — inheritance, overriding, polymorphism, operator overloading — but the model underneath is very different from C#. A Python class is a <strong>run-time object</strong> built from a namespace (a dict of names), not a compile-time type. Once you see that, everything else in this chapter follows: no field declarations, an explicit <code>self</code>, every method virtual, nothing truly private, and classes you can change while the program runs.</p>
+
+<p>The official chapter is old and leaves out much of modern Python OOP. These notes follow its sections and add what you need for real code: properties, class and static methods, special methods, abstract classes and protocols, dataclasses in depth, and decorators.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>C# feature</th><th>Python</th></tr>
+  <tr><td>fields declared in the class</td><td>attributes created by assignment, usually in <code>__init__</code></td></tr>
+  <tr><td>constructor</td><td><code>__init__(self, ...)</code> (an initializer)</td></tr>
+  <tr><td><code>this</code> (implicit)</td><td><code>self</code> (explicit first parameter)</td></tr>
+  <tr><td><code>public</code> / <code>private</code></td><td>everything public; <code>_name</code> = internal by convention</td></tr>
+  <tr><td><code>virtual</code> / <code>override</code></td><td>every method is virtual; <code>@typing.override</code> for checkers</td></tr>
+  <tr><td>properties <code>{ get; set; }</code></td><td><code>@property</code></td></tr>
+  <tr><td><code>static</code> methods</td><td><code>@staticmethod</code>, and <code>@classmethod</code></td></tr>
+  <tr><td><code>abstract class</code></td><td><code>abc.ABC</code> + <code>@abstractmethod</code></td></tr>
+  <tr><td><code>interface</code></td><td><code>typing.Protocol</code> (structural, like TS interfaces)</td></tr>
+  <tr><td><code>record</code></td><td><code>@dataclass</code></td></tr>
+  <tr><td>operator overloading, <code>ToString</code>, <code>Equals</code></td><td>special methods: <code>__add__</code>, <code>__str__</code>, <code>__eq__</code>…</td></tr>
+  <tr><td>single inheritance + interfaces</td><td>multiple inheritance</td></tr>
+  <tr><td><code>IEnumerable</code> + <code>yield return</code></td><td><code>__iter__</code> + generators (<code>yield</code>)</td></tr>
+</table>
+</div>
+
+<h2 id="names-objects">9.1. A Word About Names and Objects<a class="headerlink" href="#names-objects">¶</a></h2>
+
+<p>You know this already from chapters 3 and 4: several names can point to the same object (<strong>aliasing</strong>). With immutable objects you never notice. With mutable ones, a change through one name is visible through all of them. That is also why passing an object to a function is cheap (only a reference is passed) and why the function can change the caller's object.</p>
+
+<h2 id="scopes">9.2. Python Scopes and Namespaces<a class="headerlink" href="#scopes">¶</a></h2>
+
+<p>Two terms, which the tutorial defines carefully:</p>
+<ul>
+  <li>A <strong>namespace</strong> is a mapping from names to objects — in CPython, usually a real <code>dict</code>. Examples: the built-in names, a module's global names, a function call's local names, and the <strong>attributes of an object</strong>. Names in different namespaces are unrelated: two modules can both define <code>maximize</code>.</li>
+  <li>A <strong>scope</strong> is a region of the source code where a namespace can be used <em>without a prefix</em>. It is decided by where the code is written (lexically), not by who calls it.</li>
+</ul>
+
+<p>An <strong>attribute</strong> is any name after a dot: in <code>z.real</code>, <code>real</code> is an attribute of <code>z</code>; in <code>modname.funcname</code>, <code>funcname</code> is an attribute of the module object. A module's attributes and its global names are the <em>same</em> namespace.</p>
+
+<p>Namespace lifetimes: built-ins live as long as the interpreter; a module's namespace is created when it is imported and usually lives until exit; a function's local namespace is created at each call and forgotten when it returns. Your script's top level is a module named <code>__main__</code>.</p>
+
+<p>During execution, unqualified names are looked up in the <strong>LEGB</strong> order from chapter 4: Local → Enclosing functions → Global (module) → Built-in. Assignment always creates or rebinds a name in the <strong>innermost</strong> scope, unless <code>global</code> or <code>nonlocal</code> says otherwise. So do <code>import</code>, <code>def</code> and <code>class</code>: they are all assignments of a name.</p>
+
+<h3 id="scope-example">9.2.1. Scopes and Namespaces Example<a class="headerlink" href="#scope-example">¶</a></h3>
+
+<p><strong>Predict the four lines of output:</strong></p>
+
+<div class="highlight"><pre><span class="k">def</span> scope_test():
+    <span class="k">def</span> do_local():
+        spam = <span class="s">"local spam"</span>
+    <span class="k">def</span> do_nonlocal():
+        <span class="k">nonlocal</span> spam
+        spam = <span class="s">"nonlocal spam"</span>
+    <span class="k">def</span> do_global():
+        <span class="k">global</span> spam
+        spam = <span class="s">"global spam"</span>
+
+    spam = <span class="s">"test spam"</span>
+    do_local()
+    print(<span class="s">"After local assignment:"</span>, spam)
+    do_nonlocal()
+    print(<span class="s">"After nonlocal assignment:"</span>, spam)
+    do_global()
+    print(<span class="s">"After global assignment:"</span>, spam)
+
+scope_test()
+print(<span class="s">"In global scope:"</span>, spam)
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+<div class="highlight"><pre>After local assignment: test spam
+After nonlocal assignment: nonlocal spam
+After global assignment: nonlocal spam
+In global scope: global spam
+</pre></div>
+  <ul>
+    <li><code>do_local</code> creates its own local <code>spam</code>; <code>scope_test</code>'s <code>spam</code> is untouched.</li>
+    <li><code>nonlocal</code> rebinds <code>scope_test</code>'s <code>spam</code>.</li>
+    <li><code>global</code> rebinds the <strong>module-level</strong> <code>spam</code> — which did not exist yet and is created now. <code>scope_test</code>'s local <code>spam</code> is a different name, so line 3 still shows <code>nonlocal spam</code>.</li>
+  </ul>
+</details>
+
+<h2 id="first-look">9.3. A First Look at Classes<a class="headerlink" href="#first-look">¶</a></h2>
+
+<h3 id="definition">9.3.1. Class Definition Syntax<a class="headerlink" href="#definition">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">class</span> ClassName:
+    &lt;statement-1&gt;
+    ...
+    &lt;statement-N&gt;
+</pre></div>
+
+<p>Like <code>def</code>, <code>class</code> is a <strong>statement that runs</strong>. What happens when Python executes it:</p>
+<ol>
+  <li>A new namespace is created, and the class <strong>body runs</strong> inside it, top to bottom, like a small function. Each <code>def</code> in the body binds a function name there; each assignment binds a class attribute.</li>
+  <li>When the body finishes, Python builds a <strong>class object</strong> from that namespace.</li>
+  <li>The class object is bound to <code>ClassName</code> in the surrounding scope.</li>
+</ol>
+
+<p>So a class can be defined inside an <code>if</code> or inside a function, and the body can contain any statement (in practice: mostly <code>def</code>s and a few assignments).</p>
+
+<h3 id="class-objects">9.3.2. Class Objects<a class="headerlink" href="#class-objects">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">class</span> MyClass:
+    <span class="s">"""A simple example class"""</span>
+    i = <span class="n">12345</span>
+
+    <span class="k">def</span> f(self):
+        <span class="k">return</span> <span class="s">'hello world'</span>
+</pre></div>
+
+<p>A class object supports two operations:</p>
+<ul>
+  <li><strong>Attribute references</strong>: <code>MyClass.i</code> is <code>12345</code>, <code>MyClass.f</code> is a function, <code>MyClass.__doc__</code> is the docstring. You can assign to them: <code>MyClass.i = 0</code>.</li>
+  <li><strong>Instantiation</strong>: call the class like a function. <code>x = MyClass()</code> creates a new instance. There is no <code>new</code>.</li>
+</ul>
+
+<p>Classes are objects too: <code>type(MyClass)</code> is <code>&lt;class 'type'&gt;</code>. <code>type</code> is the class of classes (a <strong>metaclass</strong>) — you will rarely need more than that fact. C# has <code>System.Type</code> for reflection, but in Python the class object <em>is</em> the type itself, passed around and called like any value.</p>
+
+<h3 id="init"><code>__init__</code><a class="headerlink" href="#init">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">class</span> Complex:
+<span class="gp">... </span>    <span class="k">def</span> __init__(self, realpart, imagpart):
+<span class="gp">... </span>        self.r = realpart
+<span class="gp">... </span>        self.i = imagpart
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span>x = Complex(3.0, -4.5)
+<span class="gp">&gt;&gt;&gt; </span>x.r, x.i
+(3.0, -4.5)
+</pre></div>
+
+<p>Calling <code>Complex(3.0, -4.5)</code> first creates an empty instance, then calls <code>__init__(instance, 3.0, -4.5)</code> to fill it in. Strictly, <code>__init__</code> is an <strong>initializer</strong>, not a constructor: the object already exists when it runs. (The actual creation step is <code>__new__</code>; you only override it in special cases, like subclassing immutable types.)</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C#:</strong> fields are declared in the class body; the constructor assigns them; <code>this.r</code> or just <code>r</code>.</p>
+  <p><strong>Python:</strong> there are no field declarations. <code>self.r = realpart</code> <em>creates</em> the attribute <code>r</code> on this instance. Inside methods you must always write <code>self.r</code>; a bare <code>r</code> would be a local variable.</p>
+  <p><strong>Important difference:</strong> one class, one <code>__init__</code> — no constructor overloading. Use default arguments, or <code>@classmethod</code> factories (<a href="#classmethod">below</a>).</p>
+</div>
+
+<h3 id="instances">9.3.3. Instance Objects<a class="headerlink" href="#instances">¶</a></h3>
+
+<p>Instance <strong>data attributes</strong> need no declaration; they appear when assigned and can be deleted:</p>
+
+<div class="highlight"><pre>x.counter = <span class="n">1</span>                  <span class="c"># any code can add an attribute to an instance</span>
+<span class="k">while</span> x.counter &lt; <span class="n">10</span>:
+    x.counter = x.counter * <span class="n">2</span>
+print(x.counter)               <span class="c"># 16</span>
+<span class="k">del</span> x.counter
+</pre></div>
+
+<p>Each instance stores its attributes in its own dict, <code>x.__dict__</code>. That flexibility has a cost: a typo like <code>self.nmae = name</code> silently creates a new attribute. Type checkers and linters catch most of these; <code>__slots__</code> (<a href="#slots">below</a>) can forbid new attributes completely.</p>
+
+<p>Type checkers want to know what attributes a class has. Modern code often lists them as <strong>annotations</strong> in the class body, like C# field declarations:</p>
+
+<div class="highlight"><pre><span class="k">class</span> Complex:
+    r: float                   <span class="c"># only an annotation: creates NO attribute and no value</span>
+    i: float
+
+    <span class="k">def</span> __init__(self, r: float, i: float) -&gt; None:
+        self.r = r
+        self.i = i
+</pre></div>
+
+<p>The other kind of attribute is a <strong>method</strong>: a function defined in the class. <code>x.f</code> is a valid method because <code>MyClass.f</code> is a function; <code>x.i</code> is a data attribute because <code>MyClass.i</code> is not.</p>
+
+<h3 id="methods">9.3.4. Method Objects — what <code>self</code> really is<a class="headerlink" href="#methods">¶</a></h3>
+
+<p><code>f</code> was defined with one parameter, <code>self</code>, but <code>x.f()</code> is called with none. The rule:</p>
+
+<div class="highlight"><pre>x.f()          <span class="c"># is exactly the same as:</span>
+MyClass.f(x)   <span class="c"># the instance is passed as the first argument</span>
+</pre></div>
+
+<p>When you look up <code>x.f</code>, Python finds the function <code>f</code> in the class and wraps it together with <code>x</code> into a <strong>bound method</strong> object. Calling the bound method calls the function with <code>x</code> inserted first. A bound method can be stored and called later:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>x.f
+&lt;bound method MyClass.f of &lt;__main__.MyClass object at 0x10742e120&gt;&gt;
+<span class="gp">&gt;&gt;&gt; </span>MyClass.f
+&lt;function MyClass.f at 0x1074feb90&gt;
+<span class="gp">&gt;&gt;&gt; </span>xf = x.f              <span class="c"># like a C# delegate with its target: Func&lt;string&gt; xf = x.F;</span>
+<span class="gp">&gt;&gt;&gt; </span>xf()
+'hello world'
+<span class="gp">&gt;&gt;&gt; </span>xf.__self__ <span class="k">is</span> x, xf.__func__ <span class="k">is</span> MyClass.f
+(True, True)
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C#:</strong> <code>this</code> is implicit and always means the current object.</p>
+  <p><strong>JS:</strong> <code>this</code> depends on <em>how</em> a function is called; <code>const f = obj.method; f()</code> loses <code>this</code>, so people use <code>.bind()</code> or arrow functions.</p>
+  <p><strong>Python:</strong> <code>self</code> is an ordinary parameter. Binding happens when you <em>read</em> <code>x.f</code>, so <code>callback = x.f</code> keeps its object — no <code>bind</code> needed. And <code>self</code> is only a <strong>convention</strong>; the name has no special meaning to the language. Always use it anyway.</p>
+</div>
+
+<h3 id="class-instance-vars">9.3.5. Class and Instance Variables<a class="headerlink" href="#class-instance-vars">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">class</span> Dog:
+    kind = <span class="s">'canine'</span>          <span class="c"># class variable: one value, shared by all instances (like C# static)</span>
+
+    <span class="k">def</span> __init__(self, name):
+        self.name = name     <span class="c"># instance variable: one per instance</span>
+</pre></div>
+
+<p>Attribute lookup on an instance checks the <strong>instance first, then the class</strong> (then base classes). That is why <code>d.kind</code> works: <code>d</code> has no <code>kind</code>, so the class's value is found. Two traps follow from this.</p>
+
+<p><strong>Trap 1 — a mutable class variable is shared.</strong> Same idea as the mutable default argument in chapter 4:</p>
+
+<div class="highlight"><pre><span class="k">class</span> Dog:
+    tricks = []              <span class="c"># WRONG: one list for all dogs</span>
+    <span class="k">def</span> __init__(self, name):
+        self.name = name
+    <span class="k">def</span> add_trick(self, trick):
+        self.tricks.append(trick)
+
+d, e = Dog(<span class="s">'Fido'</span>), Dog(<span class="s">'Buddy'</span>)
+d.add_trick(<span class="s">'roll over'</span>)
+e.add_trick(<span class="s">'play dead'</span>)
+d.tricks                     <span class="c"># ['roll over', 'play dead']</span>
+</pre></div>
+
+<p>Fix: create the list in <code>__init__</code> — <code>self.tricks = []</code> — so each dog gets its own. Coming from C#, where <code>List&lt;string&gt; tricks = new();</code> in the class body creates one list <em>per instance</em>, this is an easy mistake.</p>
+
+<p><strong>Trap 2 — assigning through an instance creates an instance attribute.</strong> <strong>Predict:</strong></p>
+
+<div class="highlight"><pre><span class="k">class</span> Counter:
+    count = <span class="n">0</span>
+    <span class="k">def</span> hit(self):
+        self.count += <span class="n">1</span>
+
+c1, c2 = Counter(), Counter()
+c1.hit(); c1.hit()
+print(Counter.count, c1.count, c2.count)
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+  <p><code>0 2 0</code>. <code>self.count += 1</code> means <code>self.count = self.count + 1</code>. The <em>read</em> finds the class value 0; the <em>write</em> always goes to the instance's own dict, creating <code>c1.count</code>. The class attribute is never changed. To update a shared counter, write <code>Counter.count += 1</code> (or <code>type(self).count += 1</code>). The tutorial's <code>Warehouse</code> example shows the same rule: <code>w2.region = 'east'</code> hides the class value for <code>w2</code> only.</p>
+</details>
+
+<p>In practice, class variables are used for <strong>constants</strong> and defaults that are never mutated (<code>MAX_SIZE = 100</code>), not for state.</p>
+
+<h2 id="remarks">9.4. Random Remarks<a class="headerlink" href="#remarks">¶</a></h2>
+
+<ul>
+  <li><strong>No data hiding.</strong> Nothing in Python can enforce that clients don't touch an object's attributes. Encapsulation is by <strong>convention</strong>: <code>_name</code> means "internal" (<a href="#private">9.6</a>). (C extensions can hide data; Python code cannot.)</li>
+  <li><strong>No shorthand inside methods.</strong> You always write <code>self.data</code> and <code>self.add(x)</code>. The tutorial argues this helps readability: you can never confuse a local variable with an attribute.</li>
+  <li><strong>Methods are just functions stored in the class.</strong> You could assign a function defined outside the class to a class attribute and it would become a method. Possible, but confusing — don't.</li>
+  <li><strong>Methods use the module's globals</strong>, not the class's. Inside a method, a class variable must be written <code>self.kind</code> or <code>Dog.kind</code>; a bare <code>kind</code> is not found. The class body is <em>not</em> an enclosing scope for its methods.</li>
+  <li>Every value has a class: <code>obj.__class__</code>, or <code>type(obj)</code>. <code>(5).__class__</code> is <code>int</code>.</li>
+</ul>
+
+<div class="highlight"><pre><span class="k">class</span> Bag:
+    <span class="k">def</span> __init__(self):
+        self.data = []
+
+    <span class="k">def</span> add(self, x):
+        self.data.append(x)
+
+    <span class="k">def</span> addtwice(self, x):
+        self.add(x)            <span class="c"># call another method through self</span>
+        self.add(x)
+</pre></div>
+
+<h2 id="properties">Properties, class methods and static methods<a class="headerlink" href="#properties">¶</a></h2>
+
+<p>The tutorial does not cover these, but you will see them in every codebase. Each uses a <strong>decorator</strong> — the <code>@name</code> line above a <code>def</code> (explained <a href="#decorators">below</a>).</p>
+
+<h3 id="property"><code>@property</code><a class="headerlink" href="#property">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">class</span> Temperature:
+    <span class="k">def</span> __init__(self, celsius: float) -&gt; None:
+        self.celsius = celsius             <span class="c"># goes through the setter below</span>
+
+    <span class="k">@property</span>
+    <span class="k">def</span> celsius(self) -&gt; float:           <span class="c"># getter</span>
+        <span class="k">return</span> self._celsius
+
+    <span class="k">@celsius.setter</span>
+    <span class="k">def</span> celsius(self, value: float) -&gt; None:
+        <span class="k">if</span> value &lt; -<span class="n">273.15</span>:
+            <span class="k">raise</span> ValueError(f<span class="s">"below absolute zero: {value}"</span>)
+        self._celsius = value
+
+    <span class="k">@property</span>
+    <span class="k">def</span> fahrenheit(self) -&gt; float:        <span class="c"># read-only computed property</span>
+        <span class="k">return</span> self._celsius * <span class="n">9</span> / <span class="n">5</span> + <span class="n">32</span>
+
+t = Temperature(<span class="n">20</span>)
+t.fahrenheit          <span class="c"># 68.0 — no parentheses</span>
+t.fahrenheit = <span class="n">5</span>      <span class="c"># AttributeError: property 'fahrenheit' of 'Temperature' object has no setter</span>
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> <code>public double Celsius { get =&gt; _celsius; set { ...validate...; _celsius = value; } }</code>.</p>
+  <p><strong>Important difference:</strong> in C#, changing a field to a property is a breaking change (binary and reflection), so you write <code>{ get; set; }</code> from day one. In Python, <code>obj.x</code> looks the same whether <code>x</code> is a plain attribute or a property. So the Python convention is: <strong>start with plain public attributes</strong>, and turn one into a property only when it needs logic. Never write <code>get_x()</code>/<code>set_x()</code> methods "just in case".</p>
+</div>
+
+<p><strong>Trap: A property that calls itself.</strong></p>
+
+<div class="highlight"><span class="lang">The setter assigns to the property, not to a field</span><pre><span class="k">class</span> User:
+    <span class="k">def</span> __init__(self, name):
+        self.name = name             <span class="c"># goes through the setter (good: validated)</span>
+
+    @property
+    <span class="k">def</span> name(self):
+        <span class="k">return</span> self.name             <span class="c"># BUG: reads the property again</span>
+
+    @name.setter
+    <span class="k">def</span> name(self, value):
+        self.name = value.strip()    <span class="c"># BUG: calls this setter again</span>
+
+<span class="k">try</span>:
+    User(<span class="s">"ann"</span>)
+<span class="k">except</span> RecursionError <span class="k">as</span> e:
+    print(<span class="s">"RecursionError:"</span>, e)      <span class="c"># maximum recursion depth exceeded</span>
+</pre></div>
+
+<p>In C#, a property and its backing field have different names (<code>Name</code> / <code>_name</code>), so the mistake is hard to make. In Python, <code>self.name</code> inside the property <em>is</em> the property. Store the value under a different name, by convention with an underscore:</p>
+
+<div class="highlight"><span class="lang">Fixed: the data lives in _name</span><pre><span class="k">class</span> User:
+    <span class="k">def</span> __init__(self, name):
+        self.name = name
+
+    @property
+    <span class="k">def</span> name(self):
+        <span class="k">return</span> self._name
+
+    @name.setter
+    <span class="k">def</span> name(self, value):
+        <span class="k">if</span> <span class="k">not</span> value.strip():
+            <span class="k">raise</span> ValueError(<span class="s">"name must not be empty"</span>)
+        self._name = value.strip()
+
+print(User(<span class="s">"  ann "</span>).name)          <span class="c"># ann</span>
+</pre></div>
+
+<p><strong>Pattern: Computing a value once: cached_property.</strong></p>
+
+<div class="highlight"><span class="lang">functools.cached_property — like Lazy&lt;T&gt;</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> functools <span class="k">import</span> cached_property
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span> Report:
+<span class="gp">... </span>    <span class="k">def</span> __init__(self, rows):
+<span class="gp">... </span>        self.rows = rows
+<span class="gp">... </span>    @cached_property
+<span class="gp">... </span>    <span class="k">def</span> total(self):
+<span class="gp">... </span>        print(<span class="s">"computing..."</span>)
+<span class="gp">... </span>        <span class="k">return</span> sum(self.rows)
+...
+<span class="gp">&gt;&gt;&gt; </span>r = Report([<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>])
+<span class="gp">&gt;&gt;&gt; </span>r.total
+computing...
+6
+<span class="gp">&gt;&gt;&gt; </span>r.total                   <span class="c"># second access: stored value, no call</span>
+6
+<span class="gp">&gt;&gt;&gt; </span><span class="k">del</span> r.total               <span class="c"># clear the cache; the next access computes again</span>
+</pre></div>
+
+<p>On first access, the result is stored in the instance's <code>__dict__</code> under the same name, and later reads find it there directly. It does not notice changes to <code>rows</code>; use it for values that do not change, or <code>del</code> the attribute to reset it. It needs a <code>__dict__</code>, so it does not work with <code>slots=True</code>. In C#, the equivalent is a <code>Lazy&lt;T&gt;</code> field.</p>
+
+<h3 id="classmethod"><code>@classmethod</code> and <code>@staticmethod</code><a class="headerlink" href="#classmethod">¶</a></h3>
+
+<div class="highlight"><pre><span class="k">import</span> json
+
+<span class="k">class</span> User:
+    <span class="k">def</span> __init__(self, name: str, email: str) -&gt; None:
+        self.name = name
+        self.email = email
+
+    <span class="k">@classmethod</span>
+    <span class="k">def</span> from_json(cls, text: str) -&gt; <span class="s">"User"</span>:     <span class="c"># gets the CLASS as first argument</span>
+        data = json.loads(text)
+        <span class="k">return</span> cls(data[<span class="s">"name"</span>], data[<span class="s">"email"</span>])
+
+    <span class="k">@staticmethod</span>
+    <span class="k">def</span> is_valid_email(s: str) -&gt; bool:          <span class="c"># gets nothing automatically</span>
+        <span class="k">return</span> <span class="s">"@"</span> <span class="k">in</span> s
+
+u = User.from_json(<span class="s">'{"name": "Ann", "email": "a@x.io"}'</span>)
+User.is_valid_email(<span class="s">"x"</span>)                        <span class="c"># False</span>
+</pre></div>
+
+<ul>
+  <li>A <strong><code>@classmethod</code></strong> receives the class (named <code>cls</code> by convention). Its main use is <strong>alternative constructors</strong> — <code>from_json</code>, <code>from_row</code>, <code>dict.fromkeys</code>, <code>datetime.fromisoformat</code>. This replaces C# constructor overloading and static factory methods. Because it gets <code>cls</code>, a subclass calling <code>Sub.from_json(...)</code> gets a <code>Sub</code>.</li>
+  <li>A <strong><code>@staticmethod</code></strong> is a plain function stored in the class's namespace — C# <code>static</code>. In Python it is often better as a module-level function; use it when the function clearly belongs with the class.</li>
+</ul>
+
+<h2 id="dunder">Special methods: Python's protocols<a class="headerlink" href="#dunder">¶</a></h2>
+
+<p>Python's built-in syntax and functions call methods with double-underscore names ("<strong>dunder</strong>" methods) on your objects. <code>len(x)</code> calls <code>x.__len__()</code>, <code>a + b</code> calls <code>a.__add__(b)</code>, <code>for</code> calls <code>__iter__</code>. Implement the method and your class works with the syntax. This is Python's equivalent of operator overloading <em>and</em> of interfaces like <code>IEnumerable</code>, <code>IEquatable</code> and <code>IDisposable</code> — but nothing is declared; you just define the method.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>You write</th><th>Python calls</th><th>C# equivalent</th></tr>
+  <tr><td><code>repr(x)</code>, REPL, debugger</td><td><code>__repr__</code></td><td>debugger display</td></tr>
+  <tr><td><code>str(x)</code>, <code>print(x)</code>, f-string</td><td><code>__str__</code> (falls back to <code>__repr__</code>)</td><td><code>ToString()</code></td></tr>
+  <tr><td><code>x == y</code></td><td><code>__eq__</code></td><td><code>Equals</code>, <code>operator ==</code></td></tr>
+  <tr><td><code>hash(x)</code>, dict key, set member</td><td><code>__hash__</code></td><td><code>GetHashCode</code></td></tr>
+  <tr><td><code>x &lt; y</code></td><td><code>__lt__</code> (also <code>__le__</code>, <code>__gt__</code>, <code>__ge__</code>)</td><td><code>IComparable</code>, <code>operator &lt;</code></td></tr>
+  <tr><td><code>x + y</code>, <code>x * y</code></td><td><code>__add__</code>, <code>__mul__</code> (and <code>__radd__</code>…)</td><td><code>operator +</code></td></tr>
+  <tr><td><code>len(x)</code></td><td><code>__len__</code></td><td><code>Count</code></td></tr>
+  <tr><td><code>x[i]</code>, <code>x[i] = v</code></td><td><code>__getitem__</code>, <code>__setitem__</code></td><td>indexer <code>this[int i]</code></td></tr>
+  <tr><td><code>v in x</code></td><td><code>__contains__</code></td><td><code>Contains</code></td></tr>
+  <tr><td><code>for v in x</code></td><td><code>__iter__</code></td><td><code>GetEnumerator</code></td></tr>
+  <tr><td><code>if x:</code></td><td><code>__bool__</code> (else <code>__len__</code>)</td><td><code>operator true</code></td></tr>
+  <tr><td><code>x(...)</code></td><td><code>__call__</code></td><td>a delegate / functor</td></tr>
+  <tr><td><code>with x:</code></td><td><code>__enter__</code>, <code>__exit__</code></td><td><code>IDisposable</code></td></tr>
+</table>
+</div>
+
+<div class="highlight"><pre><span class="k">class</span> Vector:
+    <span class="k">def</span> __init__(self, x, y):
+        self.x, self.y = x, y
+
+    <span class="k">def</span> __repr__(self):
+        <span class="k">return</span> f<span class="s">"Vector({self.x}, {self.y})"</span>
+
+    <span class="k">def</span> __add__(self, other):
+        <span class="k">return</span> Vector(self.x + other.x, self.y + other.y)
+
+    <span class="k">def</span> __mul__(self, k):                    <span class="c"># Vector * 3</span>
+        <span class="k">return</span> Vector(self.x * k, self.y * k)
+
+    <span class="k">def</span> __rmul__(self, k):                   <span class="c"># 3 * Vector: called when int's __mul__ gives up</span>
+        <span class="k">return</span> self * k
+
+    <span class="k">def</span> __abs__(self):
+        <span class="k">return</span> (self.x**<span class="n">2</span> + self.y**<span class="n">2</span>) ** <span class="n">0.5</span>
+
+Vector(<span class="n">1</span>, <span class="n">2</span>) + Vector(<span class="n">3</span>, <span class="n">4</span>)    <span class="c"># Vector(4, 6)</span>
+<span class="n">3</span> * Vector(<span class="n">1</span>, <span class="n">2</span>)               <span class="c"># Vector(3, 6)</span>
+abs(Vector(<span class="n">3</span>, <span class="n">4</span>))             <span class="c"># 5.0</span>
+</pre></div>
+
+<p>Implementing just <code>__len__</code> and <code>__getitem__</code> makes a class behave like a sequence: <code>len()</code>, indexing, slicing (if you pass the slice through), <code>in</code>, <code>for</code> and <code>reversed()</code> all work. This "implement a couple of methods and the language does the rest" pattern is what Python developers mean by <strong>protocols</strong>.</p>
+
+<p><strong>Always write a <code>__repr__</code></strong> for your classes. The default is <code>&lt;__main__.MyClass object at 0x10742e120&gt;</code>, which is useless in logs and debuggers.</p>
+
+<h3 id="eq-hash">Equality and hashing<a class="headerlink" href="#eq-hash">¶</a></h3>
+
+<p>By default, <code>==</code> on your objects compares <strong>identity</strong> (like reference equality for C# classes): <code>Plain() == Plain()</code> is <code>False</code>. When you define <code>__eq__</code>, there is a trap. <strong>Predict:</strong></p>
+
+<div class="highlight"><pre><span class="k">class</span> Point:
+    <span class="k">def</span> __init__(self, x, y):
+        self.x, self.y = x, y
+
+    <span class="k">def</span> __eq__(self, other):
+        <span class="k">if</span> <span class="k">not</span> isinstance(other, Point):
+            <span class="k">return</span> NotImplemented          <span class="c"># "I don't know how to compare with that"</span>
+        <span class="k">return</span> (self.x, self.y) == (other.x, other.y)
+
+print(Point(<span class="n">1</span>, <span class="n">2</span>) == Point(<span class="n">1</span>, <span class="n">2</span>))
+s = {Point(<span class="n">1</span>, <span class="n">2</span>)}
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+  <p>The first line prints <code>True</code>. The second raises <code>TypeError: cannot use 'Point' as a set element (unhashable type: 'Point')</code>. When a class defines <code>__eq__</code> but not <code>__hash__</code>, Python sets <code>__hash__ = None</code>, because the inherited identity-based hash would break the rule "equal objects have equal hashes". If the object is immutable, add <code>def __hash__(self): return hash((self.x, self.y))</code>. Or use a <code>@dataclass(frozen=True)</code>, which writes both for you.</p>
+  <p><code>return NotImplemented</code> (a special constant, not the exception <code>NotImplementedError</code>) tells Python to try the other operand's method and finally fall back to identity.</p>
+</details>
+
+<p><strong>Trap: __eq__ that assumes the other type.</strong></p>
+
+<div class="highlight"><span class="lang">Comparing with an unrelated object should not crash</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">class</span> Money:
+<span class="gp">... </span>    <span class="k">def</span> __init__(self, amount):
+<span class="gp">... </span>        self.amount = amount
+<span class="gp">... </span>    <span class="k">def</span> __eq__(self, other):
+<span class="gp">... </span>        <span class="k">return</span> self.amount == other.amount      <span class="c"># assumes other is Money</span>
+...
+<span class="gp">&gt;&gt;&gt; </span>Money(<span class="n">5</span>) == <span class="n">5</span>
+Traceback (most recent call last):
+  ...
+AttributeError: 'int' object has no attribute 'amount'
+<span class="gp">&gt;&gt;&gt; </span>Money(<span class="n">5</span>) <span class="k">in</span> [<span class="k">None</span>, Money(<span class="n">5</span>)]                     <span class="c"># `in` uses == too</span>
+Traceback (most recent call last):
+  ...
+AttributeError: 'NoneType' object has no attribute 'amount'
+</pre></div>
+
+<p>Check the type first, and <code>return NotImplemented</code> for types you do not handle: <code>if not isinstance(other, Money): return NotImplemented</code>. Then <code>Money(5) == 5</code> is simply <code>False</code>. This is the same rule as a correct C# <code>Equals(object obj)</code> override.</p>
+
+<p><strong>Pattern: Full comparison support from two methods.</strong></p>
+
+<div class="highlight"><span class="lang">functools.total_ordering</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> functools <span class="k">import</span> total_ordering
+<span class="gp">&gt;&gt;&gt; </span>@total_ordering
+<span class="gp">... </span><span class="k">class</span> Version:
+<span class="gp">... </span>    <span class="k">def</span> __init__(self, text):
+<span class="gp">... </span>        self.parts = tuple(int(p) <span class="k">for</span> p <span class="k">in</span> text.split(<span class="s">"."</span>))
+<span class="gp">... </span>    <span class="k">def</span> __eq__(self, other):
+<span class="gp">... </span>        <span class="k">return</span> self.parts == other.parts <span class="k">if</span> isinstance(other, Version) <span class="k">else</span> NotImplemented
+<span class="gp">... </span>    <span class="k">def</span> __lt__(self, other):
+<span class="gp">... </span>        <span class="k">return</span> self.parts &lt; other.parts <span class="k">if</span> isinstance(other, Version) <span class="k">else</span> NotImplemented
+<span class="gp">... </span>    <span class="k">def</span> __repr__(self):
+<span class="gp">... </span>        <span class="k">return</span> <span class="s">f"Version({'.'.join(map(str, self.parts))!r})"</span>
+...
+<span class="gp">&gt;&gt;&gt; </span>Version(<span class="s">"3.10"</span>) &gt; Version(<span class="s">"3.9"</span>), Version(<span class="s">"1.0"</span>) &gt;= Version(<span class="s">"1.0"</span>)
+(True, True)
+<span class="gp">&gt;&gt;&gt; </span>max([Version(<span class="s">"3.9"</span>), Version(<span class="s">"3.14"</span>), Version(<span class="s">"3.10"</span>)])
+Version('3.14')
+</pre></div>
+
+<p>Define <code>__eq__</code> and one ordering method, and <code>@total_ordering</code> fills in the other comparisons. Comparing tuples of ints gives the correct version order. Comparing the strings would not: <code>"3.10" &lt; "3.9"</code>. If the ordering is simply "by these fields", <code>@dataclass(order=True)</code> is even shorter.</p>
+
+<h2 id="inheritance">9.5. Inheritance<a class="headerlink" href="#inheritance">¶</a></h2>
+
+<div class="highlight"><pre><span class="k">class</span> Animal:
+    <span class="k">def</span> __init__(self, name):
+        self.name = name
+
+    <span class="k">def</span> speak(self):
+        <span class="k">return</span> f<span class="s">"{self.name} makes {self.sound()}"</span>
+
+    <span class="k">def</span> sound(self):
+        <span class="k">return</span> <span class="s">"a sound"</span>
+
+<span class="k">class</span> Cat(Animal):                         <span class="c"># C#: class Cat : Animal</span>
+    <span class="k">def</span> __init__(self, name, indoor):
+        super().__init__(name)                 <span class="c"># C#: : base(name)</span>
+        self.indoor = indoor
+
+    <span class="k">def</span> sound(self):                          <span class="c"># overrides — no keyword needed</span>
+        <span class="k">return</span> <span class="s">"meow"</span>
+
+Cat(<span class="s">"Tom"</span>, True).speak()                    <span class="c"># 'Tom makes meow'</span>
+</pre></div>
+
+<ul>
+  <li>The base class goes in parentheses. It can be any expression, e.g. <code>class C(othermodule.Base):</code>. Without one, a class inherits from <code>object</code>.</li>
+  <li>Attribute lookup goes instance → class → base classes, recursively. That is all "inheritance" means at run time.</li>
+  <li><strong>All methods are virtual.</strong> <code>Animal.speak</code> calls <code>self.sound()</code>, and since <code>self</code> is a <code>Cat</code>, it gets <code>Cat.sound</code>. There is no <code>virtual</code>/<code>override</code>/<code>new</code>/<code>sealed</code>. Since 3.12, <code>@typing.override</code> lets a type checker verify that you really override something (like the C# <code>override</code> keyword), and <code>@typing.final</code> works like <code>sealed</code> — both only for checkers.</li>
+  <li>Call the base version with <code>super().method(args)</code>. (The tutorial shows the older <code>BaseClassName.method(self, args)</code>; prefer <code>super()</code>.)</li>
+</ul>
+
+<div class="admonition warning">
+  <p class="admonition-title">The base <code>__init__</code> is not called automatically</p>
+  <p>In C#, a derived constructor always runs a base constructor. In Python, if a subclass defines <code>__init__</code>, the parent's <code>__init__</code> runs <strong>only if you call <code>super().__init__(...)</code></strong>. Forget it, and the attributes the parent sets never exist: <code>AttributeError: 'Cat' object has no attribute 'name'</code> — later, somewhere else.</p>
+</div>
+
+<p>Built-in functions for types:</p>
+<ul>
+  <li><code>isinstance(obj, int)</code> — is <code>obj</code> an <code>int</code> or a subclass? Accepts a tuple: <code>isinstance(x, (int, float))</code>. Like C# <code>obj is int</code>.</li>
+  <li><code>issubclass(bool, int)</code> is <code>True</code>; <code>issubclass(float, int)</code> is <code>False</code>.</li>
+</ul>
+
+<p>But use them less than you would in C#. Idiomatic Python relies on <strong>duck typing</strong>: "if it walks like a duck and quacks like a duck, it's a duck". A function that needs something with <code>.read()</code> just calls <code>.read()</code>; it does not check the class. The tutorial's "Odds and Ends" says the same: code that expects a file can be given any object with <code>read()</code> and <code>readline()</code> methods.</p>
+
+<p><strong>Pattern: A plugin registry with __init_subclass__.</strong></p>
+
+<div class="highlight"><span class="lang">Subclasses register themselves when they are defined</span><pre><span class="k">class</span> Exporter:
+    registry: dict[str, type[<span class="s">"Exporter"</span>]] = {}
+
+    <span class="k">def</span> __init_subclass__(cls, *, fmt: str, **kwargs):
+        super().__init_subclass__(**kwargs)
+        Exporter.registry[fmt] = cls          <span class="c"># runs when each `class` statement runs</span>
+
+    <span class="k">def</span> export(self, data) -&gt; str:
+        <span class="k">raise</span> NotImplementedError
+
+<span class="k">class</span> CsvExporter(Exporter, fmt=<span class="s">"csv"</span>):
+    <span class="k">def</span> export(self, data):
+        <span class="k">return</span> <span class="s">","</span>.join(map(str, data))
+
+<span class="k">class</span> JsonExporter(Exporter, fmt=<span class="s">"json"</span>):
+    <span class="k">def</span> export(self, data):
+        <span class="k">import</span> json
+        <span class="k">return</span> json.dumps(data)
+
+print(sorted(Exporter.registry))                   <span class="c"># ['csv', 'json']</span>
+print(Exporter.registry[<span class="s">"csv"</span>]().export([<span class="n">1</span>, <span class="n">2</span>]))   <span class="c"># 1,2</span>
+</pre></div>
+
+<p>Because a <code>class</code> statement runs code (<a href="#definition">9.3.1</a>), a base class can react when a subclass is created. <code>__init_subclass__</code> is called with the new class, plus any keyword arguments written in the class header (<code>fmt="csv"</code>). It replaces the C# habit of scanning an assembly with reflection to find all implementations. The one condition: the module that defines the subclass must be imported.</p>
+
+<h3 id="abc-protocol">Abstract classes and interfaces<a class="headerlink" href="#abc-protocol">¶</a></h3>
+
+<p>Two tools, for two styles:</p>
+
+<div class="highlight"><pre><span class="k">from</span> abc <span class="k">import</span> ABC, abstractmethod
+
+<span class="k">class</span> Shape(ABC):                          <span class="c"># nominal: subclasses must inherit from it</span>
+    <span class="k">@abstractmethod</span>
+    <span class="k">def</span> area(self) -&gt; float: ...
+
+Shape()   <span class="c"># TypeError: Can't instantiate abstract class Shape without an implementation for abstract method 'area'</span>
+</pre></div>
+
+<div class="highlight"><pre><span class="k">from</span> typing <span class="k">import</span> Protocol
+
+<span class="k">class</span> SupportsClose(Protocol):             <span class="c"># structural: anything with close() matches</span>
+    <span class="k">def</span> close(self) -&gt; None: ...
+
+<span class="k">class</span> Resource:                            <span class="c"># does NOT mention SupportsClose</span>
+    <span class="k">def</span> close(self) -&gt; None:
+        print(<span class="s">"closed"</span>)
+
+<span class="k">def</span> shutdown(r: SupportsClose) -&gt; None:
+    r.close()
+
+shutdown(Resource())                       <span class="c"># accepted by the type checker</span>
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong><code>ABC</code> = C# <code>abstract class</code>:</strong> nominal (you must inherit), checked at run time when you instantiate, can contain shared code.</p>
+  <p><strong><code>Protocol</code> = TypeScript <code>interface</code>:</strong> structural — a class matches if it has the right methods, without declaring anything. It is checked by the type checker, not at run time (unless you add <code>@runtime_checkable</code> for <code>isinstance</code>).</p>
+  <p><strong>C# interfaces</strong> are nominal (<code>class X : IFoo</code>), so neither is an exact match. For "what a function needs from its argument", modern Python prefers <code>Protocol</code>; for a base class with shared behavior and required hooks, use <code>ABC</code>.</p>
+</div>
+
+<p><strong>Pattern: Dependency injection without a container.</strong></p>
+
+<div class="highlight"><span class="lang">Constructor injection with a Protocol</span><pre><span class="k">from</span> typing <span class="k">import</span> Protocol
+
+<span class="k">class</span> Clock(Protocol):
+    <span class="k">def</span> now(self) -&gt; float: ...
+
+<span class="k">class</span> Mailer(Protocol):
+    <span class="k">def</span> send(self, to: str, body: str) -&gt; <span class="k">None</span>: ...
+
+<span class="k">class</span> ReminderService:
+    <span class="k">def</span> __init__(self, mailer: Mailer, clock: Clock) -&gt; <span class="k">None</span>:
+        self._mailer = mailer
+        self._clock = clock
+
+    <span class="k">def</span> remind(self, to: str, due: float) -&gt; bool:
+        <span class="k">if</span> self._clock.now() &gt;= due:
+            self._mailer.send(to, <span class="s">"Your item is due"</span>)
+            <span class="k">return</span> <span class="k">True</span>
+        <span class="k">return</span> <span class="k">False</span>
+
+<span class="c"># a test: fakes need no base class, only the right methods</span>
+<span class="k">class</span> FakeClock:
+    <span class="k">def</span> now(self) -&gt; float:
+        <span class="k">return</span> <span class="n">100.0</span>
+
+<span class="k">class</span> FakeMailer:
+    <span class="k">def</span> __init__(self):
+        self.sent = []
+    <span class="k">def</span> send(self, to, body):
+        self.sent.append((to, body))
+
+mailer = FakeMailer()
+print(ReminderService(mailer, FakeClock()).remind(<span class="s">"ann@example.com"</span>, due=<span class="n">50</span>))   <span class="c"># True</span>
+print(mailer.sent)       <span class="c"># [('ann@example.com', 'Your item is due')]</span>
+</pre></div>
+
+<p>The same design as in C#: depend on an abstraction and receive it in the constructor. But Python needs much less ceremony. The interfaces are <code>Protocol</code>s, so the fakes do not inherit from anything, and the "composition root" is just the place in <code>main()</code> where you call <code>ReminderService(SmtpMailer(...), SystemClock())</code>. Most Python applications have no DI container. FastAPI's <code>Depends()</code> is the main exception you will meet.</p>
+
+<h3 id="mi">9.5.1. Multiple Inheritance<a class="headerlink" href="#mi">¶</a></h3>
+
+<p>A class can have several base classes: <code>class Derived(Base1, Base2, Base3):</code>. In simple cases, lookup is depth-first, left to right. In general Python computes a <strong>Method Resolution Order (MRO)</strong> — a single list of classes that keeps each class's left-to-right order and visits every class only once, even in a "diamond". You can see it:</p>
+
+<div class="highlight"><pre><span class="k">class</span> A:
+    <span class="k">def</span> hi(self): <span class="k">return</span> <span class="s">"A"</span>
+<span class="k">class</span> B(A):
+    <span class="k">def</span> hi(self): <span class="k">return</span> <span class="s">"B&gt;"</span> + super().hi()
+<span class="k">class</span> C(A):
+    <span class="k">def</span> hi(self): <span class="k">return</span> <span class="s">"C&gt;"</span> + super().hi()
+<span class="k">class</span> D(B, C):
+    <span class="k">def</span> hi(self): <span class="k">return</span> <span class="s">"D&gt;"</span> + super().hi()
+
+[k.__name__ <span class="k">for</span> k <span class="k">in</span> D.__mro__]   <span class="c"># ['D', 'B', 'C', 'A', 'object']</span>
+D().hi()                          <span class="c"># 'D&gt;B&gt;C&gt;A'</span>
+</pre></div>
+
+<p>Look at <code>B.hi</code>: its <code>super()</code> called <strong><code>C.hi</code></strong>, not <code>A.hi</code>, even though <code>B</code> only inherits from <code>A</code>. <strong><code>super()</code> means "the next class in the MRO of the actual object"</strong>, not "my parent". This makes cooperative multiple inheritance work, and it is why every method in such a hierarchy should call <code>super()</code> consistently.</p>
+
+<p>C# has no multiple inheritance of classes. In practice, Python uses it mostly for <strong>mixins</strong>: small classes that add one capability (<code>class Report(JsonMixin, BaseReport):</code>), similar to C# default interface methods. Deep diamonds are rare in application code; prefer composition.</p>
+
+<h2 id="private">9.6. Private Variables<a class="headerlink" href="#private">¶</a></h2>
+
+<p>Truly private attributes <strong>do not exist</strong> in Python. The conventions:</p>
+<ul>
+  <li><code>_name</code> (one underscore): "internal — not part of the public API, may change". Respected by everyone, enforced by no one (linters and IDEs warn).</li>
+  <li><code>__name</code> (two leading underscores, at most one trailing): <strong>name mangling</strong>. Inside a class body, Python rewrites it to <code>_ClassName__name</code>.</li>
+</ul>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">class</span> Mapping:
+<span class="gp">... </span>    <span class="k">def</span> __init__(self):
+<span class="gp">... </span>        self.__secret = 1
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span>m = Mapping()
+<span class="gp">&gt;&gt;&gt; </span>m.__dict__
+{'_Mapping__secret': 1}
+<span class="gp">&gt;&gt;&gt; </span>m.__secret
+AttributeError: 'Mapping' object has no attribute '__secret'
+<span class="gp">&gt;&gt;&gt; </span>m._Mapping__secret            <span class="c"># still reachable</span>
+1
+</pre></div>
+
+<p>Mangling is <strong>not</strong> a privacy feature. Its purpose is to avoid <strong>name clashes with subclasses</strong>: a base class can keep a private copy of a method (the tutorial's <code>__update = update</code> example) that a subclass cannot accidentally override. Use <code>_name</code> by default; use <code>__name</code> only for that specific problem. Note that <code>__name__</code>-style names (two underscores on <em>both</em> sides) are special methods, not mangled.</p>
+
+<h2 id="dataclasses">9.7. Odds and Ends — dataclasses<a class="headerlink" href="#dataclasses">¶</a></h2>
+
+<p>For a "record" or "struct" with named fields, use a <strong>dataclass</strong>. The class body lists fields as annotations, and the <code>@dataclass</code> decorator generates <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> from them:</p>
+
+<div class="highlight"><pre><span class="k">from</span> dataclasses <span class="k">import</span> dataclass, field
+
+<span class="k">@dataclass</span>
+<span class="k">class</span> Employee:
+    name: str
+    dept: str
+    salary: int = <span class="n">0</span>                                    <span class="c"># default value</span>
+    skills: list[str] = field(default_factory=list)   <span class="c"># mutable default: a NEW list per instance</span>
+
+<span class="gp">&gt;&gt;&gt; </span>john = Employee(<span class="s">'john'</span>, <span class="s">'computer lab'</span>, 1000)
+<span class="gp">&gt;&gt;&gt; </span>john
+Employee(name='john', dept='computer lab', salary=1000, skills=[])
+<span class="gp">&gt;&gt;&gt; </span>john == Employee(<span class="s">'john'</span>, <span class="s">'computer lab'</span>, 1000)     <span class="c"># value equality</span>
+True
+</pre></div>
+
+<p>Dataclasses protect you from the mutable-default trap: <code>items: list = []</code> raises <code>ValueError: mutable default &lt;class 'list'&gt; for field items is not allowed: use default_factory</code>.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Option</th><th>Effect</th><th>C# record equivalent</th></tr>
+  <tr><td><code>@dataclass</code></td><td><code>__init__</code>, <code>__repr__</code>, <code>__eq__</code></td><td><code>record class</code> (but mutable)</td></tr>
+  <tr><td><code>frozen=True</code></td><td>assignment raises <code>FrozenInstanceError</code>; also generates <code>__hash__</code></td><td><code>record</code> with <code>init</code>-only properties</td></tr>
+  <tr><td><code>order=True</code></td><td><code>&lt;</code>, <code>&gt;</code>… comparing fields in order, like tuples</td><td><code>IComparable</code></td></tr>
+  <tr><td><code>slots=True</code> (3.10+)</td><td>uses <code>__slots__</code>: less memory, no new attributes</td><td>—</td></tr>
+  <tr><td><code>kw_only=True</code> (3.10+)</td><td>all fields keyword-only in <code>__init__</code></td><td>object initializer <code>{ Name = ... }</code></td></tr>
+  <tr><td><code>dataclasses.replace(obj, x=1)</code> / <code>copy.replace</code> (3.13+)</td><td>a copy with some fields changed</td><td><code>with { X = 1 }</code></td></tr>
+  <tr><td><code>dataclasses.asdict(obj)</code></td><td>to a dict (e.g. for JSON)</td><td>—</td></tr>
+</table>
+</div>
+
+<p>Dataclasses also set <code>__match_args__</code>, so they work with positional patterns in <code>match</code> (chapter 4). Related tools you will see: <code>typing.NamedTuple</code> (an immutable tuple with field names), <code>typing.TypedDict</code> (a type for plain dicts), and third-party <strong>pydantic</strong> <code>BaseModel</code> (dataclass-like, with validation and JSON parsing — used by FastAPI) and <strong>attrs</strong> (the library dataclasses was modeled on).</p>
+
+<p><strong>Pattern: Validating dataclasses with __post_init__.</strong></p>
+
+<div class="highlight"><span class="lang">Runs right after the generated __init__</span><pre><span class="k">from</span> dataclasses <span class="k">import</span> dataclass, field
+
+@dataclass(frozen=<span class="k">True</span>)
+<span class="k">class</span> Temperature:
+    celsius: float
+    fahrenheit: float = field(init=<span class="k">False</span>)      <span class="c"># computed, not a constructor parameter</span>
+
+    <span class="k">def</span> __post_init__(self):
+        <span class="k">if</span> self.celsius &lt; -<span class="n">273.15</span>:
+            <span class="k">raise</span> ValueError(<span class="s">f"below absolute zero: {self.celsius}"</span>)
+        <span class="c"># frozen: normal assignment is blocked, so use object.__setattr__</span>
+        object.__setattr__(self, <span class="s">"fahrenheit"</span>, self.celsius * <span class="n">9</span> / <span class="n">5</span> + <span class="n">32</span>)
+
+print(Temperature(<span class="n">100</span>))        <span class="c"># Temperature(celsius=100, fahrenheit=212.0)</span>
+<span class="k">try</span>:
+    Temperature(-<span class="n">300</span>)
+<span class="k">except</span> ValueError <span class="k">as</span> e:
+    print(e)                   <span class="c"># below absolute zero: -300</span>
+</pre></div>
+
+<p><code>__post_init__</code> is the place for validation and computed fields, like the body of a C# record constructor. Note that dataclasses <strong>do not check types</strong>: <code>Temperature("hot")</code> is accepted until <code>&lt;</code> fails. When the data comes from outside (JSON, forms, environment variables), use <strong>pydantic</strong>, which validates and converts types for you.</p>
+
+<p><strong>Trap: Dataclass inheritance and default values.</strong></p>
+
+<div class="highlight"><span class="lang">Fields are collected base-first; defaults cannot come before non-defaults</span><pre><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+@dataclass
+<span class="k">class</span> Base:
+    id: int
+    active: bool = <span class="k">True</span>
+
+<span class="k">try</span>:
+    @dataclass
+    <span class="k">class</span> Customer(Base):
+        name: str                   <span class="c"># no default, but comes after `active`</span>
+<span class="k">except</span> TypeError <span class="k">as</span> e:
+    print(e)                        <span class="c"># non-default argument 'name' follows default argument 'active'</span>
+
+@dataclass(kw_only=<span class="k">True</span>)            <span class="c"># fix: keyword-only fields have no order rule</span>
+<span class="k">class</span> Customer(Base):
+    name: str
+
+print(Customer(<span class="n">1</span>, name=<span class="s">"Ann"</span>))      <span class="c"># Customer(id=1, active=True, name='Ann')</span>
+</pre></div>
+
+<p>The generated <code>__init__</code> is a normal Python function. Its parameters are the fields of all base classes first, then the subclass's own fields, and Python does not allow a parameter without a default after one with a default (chapter 4). <code>kw_only=True</code> (3.10+) on the subclass, or on single fields with <code>field(kw_only=True)</code>, removes the restriction.</p>
+
+<p><strong>Trap: frozen=True is not deep.</strong></p>
+
+<div class="highlight"><span class="lang">A frozen dataclass can still hold a mutable list</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> dataclasses <span class="k">import</span> dataclass, field
+<span class="gp">&gt;&gt;&gt; </span>@dataclass(frozen=<span class="k">True</span>)
+<span class="gp">... </span><span class="k">class</span> Order:
+<span class="gp">... </span>    id: int
+<span class="gp">... </span>    items: list = field(default_factory=list)
+...
+<span class="gp">&gt;&gt;&gt; </span>o = Order(<span class="n">1</span>)
+<span class="gp">&gt;&gt;&gt; </span>o.items.append(<span class="s">"spam"</span>)          <span class="c"># allowed: the list itself is mutable</span>
+<span class="gp">&gt;&gt;&gt; </span>o
+Order(id=1, items=['spam'])
+<span class="gp">&gt;&gt;&gt; </span>hash(o)
+Traceback (most recent call last):
+  ...
+TypeError: unhashable type: 'list'
+</pre></div>
+
+<p>Like the tuple in chapter 5, <code>frozen</code> only stops you from rebinding the fields (<code>o.items = []</code>). It does not freeze the objects inside. The generated <code>__hash__</code> hashes all fields, so it fails on the list. For real immutability, use immutable field types: <code>tuple[str, ...]</code> instead of <code>list[str]</code>, and <code>frozenset</code> instead of <code>set</code>.</p>
+
+<p><strong>Pattern: Enums.</strong></p>
+
+<div class="highlight"><span class="lang">enum.Enum, auto() and StrEnum (3.11+)</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> enum <span class="k">import</span> Enum, StrEnum, auto
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span> Color(Enum):
+<span class="gp">... </span>    RED = <span class="n">1</span>
+<span class="gp">... </span>    GREEN = <span class="n">2</span>
+...
+<span class="gp">&gt;&gt;&gt; </span>Color.RED, Color.RED.name, Color.RED.value
+(&lt;Color.RED: 1&gt;, 'RED', 1)
+<span class="gp">&gt;&gt;&gt; </span>Color(<span class="n">2</span>), Color[<span class="s">"GREEN"</span>]          <span class="c"># by value, by name</span>
+(&lt;Color.GREEN: 2&gt;, &lt;Color.GREEN: 2&gt;)
+<span class="gp">&gt;&gt;&gt; </span>Color.RED == <span class="n">1</span>                    <span class="c"># an Enum member is NOT its value</span>
+False
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span> Status(StrEnum):
+<span class="gp">... </span>    ACTIVE = auto()               <span class="c"># auto() in a StrEnum = the lowercase name</span>
+<span class="gp">... </span>    BANNED = auto()
+...
+<span class="gp">&gt;&gt;&gt; </span>Status.ACTIVE == <span class="s">"active"</span>, <span class="s">f"{Status.BANNED}"</span>
+(True, 'banned')
+<span class="gp">&gt;&gt;&gt; </span>[s.value <span class="k">for</span> s <span class="k">in</span> Status]          <span class="c"># iterate over all members</span>
+['active', 'banned']
+</pre></div>
+
+<p>An <code>Enum</code> is a class whose attributes become singleton members. Each member has a <code>.name</code> and a <code>.value</code>. Compare members with <code>is</code> or <code>==</code>. Unlike a C# <code>enum</code>, a plain <code>Enum</code> member does <strong>not</strong> equal its integer, so you cannot mix them up by accident. When you do want the value to act like a string or a number, for JSON, databases or HTTP parameters, use <code>StrEnum</code> or <code>IntEnum</code>. For flag combinations (<code>[Flags]</code> in C#), there is <code>enum.Flag</code>: <code>Perm.READ | Perm.WRITE</code>. Members are dotted names, so they work as value patterns in <code>match</code>: <code>case Color.RED:</code> (chapter 4).</p>
+
+<h3 id="slots"><code>__slots__</code><a class="headerlink" href="#slots">¶</a></h3>
+
+<p>A class can declare <code>__slots__ = ("x", "y")</code>. Instances then have no <code>__dict__</code>: they store exactly those attributes, use less memory, and reject any other attribute — <code>AttributeError: 'Slotted' object has no attribute 'y' and no __dict__ for setting new attributes</code>. Useful for many small objects, and to catch attribute typos. <code>@dataclass(slots=True)</code> does it for you.</p>
+
+<h3 id="generics">Generic classes<a class="headerlink" href="#generics">¶</a></h3>
+
+<p>Since Python <strong>3.12</strong> (<a href="https://peps.python.org/pep-0695/">PEP 695</a>) there is direct syntax for generic classes and functions, close to C#:</p>
+
+<div class="highlight"><pre><span class="k">class</span> Box[T]:                                <span class="c"># C#: class Box&lt;T&gt;</span>
+    <span class="k">def</span> __init__(self, item: T) -&gt; None:
+        self.item = item
+
+    <span class="k">def</span> get(self) -&gt; T:
+        <span class="k">return</span> self.item
+
+<span class="k">def</span> first[T](items: list[T]) -&gt; T:          <span class="c"># C#: T First&lt;T&gt;(List&lt;T&gt; items)</span>
+    <span class="k">return</span> items[<span class="n">0</span>]
+</pre></div>
+
+<p>As with all hints, the type parameter is only checked by a type checker — <code>Box[int]("x")</code> runs fine. Older code uses <code>T = TypeVar("T")</code> and <code>class Box(Generic[T]):</code> for the same thing.</p>
+
+<h2 id="decorators">Decorators, briefly<a class="headerlink" href="#decorators">¶</a></h2>
+
+<p>You have now seen <code>@dataclass</code>, <code>@property</code>, <code>@classmethod</code>, <code>@abstractmethod</code> and <code>@contextmanager</code>. A <strong>decorator</strong> is simply a function that takes a function (or class) and returns a replacement. The <code>@</code> line is shorthand:</p>
+
+<div class="highlight"><pre><span class="k">@log_calls</span>
+<span class="k">def</span> add(a, b):
+    <span class="k">return</span> a + b
+
+<span class="c"># means exactly:</span>
+<span class="k">def</span> add(a, b):
+    <span class="k">return</span> a + b
+add = log_calls(add)
+</pre></div>
+
+<p>Writing one uses closures and <code>*args, **kwargs</code> from chapter 4:</p>
+
+<div class="highlight"><pre><span class="k">import</span> functools
+
+<span class="k">def</span> log_calls(func):
+    <span class="k">@functools.wraps</span>(func)                    <span class="c"># copy name and docstring to the wrapper</span>
+    <span class="k">def</span> wrapper(*args, **kwargs):
+        print(f<span class="s">"calling {func.__name__}{args}"</span>)
+        <span class="k">return</span> func(*args, **kwargs)
+    <span class="k">return</span> wrapper
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# attributes</strong> (<code>[HttpGet]</code>) are passive metadata that a framework reads by reflection. <strong>Python decorators</strong> are <em>code that runs when the <code>def</code> or <code>class</code> statement runs</em> and can replace the function entirely — closer to middleware, or to a source generator that runs at import time. TS decorators are the nearest relative. Frameworks use them heavily: <code>@app.get("/users")</code> in FastAPI, <code>@pytest.fixture</code>, <code>@functools.cache</code>.</p>
+</div>
+
+<h2 id="iterators">9.8. Iterators<a class="headerlink" href="#iterators">¶</a></h2>
+
+<p><code>for</code> works on lists, tuples, dicts, strings and files because they all follow the same <strong>iterator protocol</strong>:</p>
+
+<ol>
+  <li><code>for</code> calls <code>iter(container)</code>, which calls <code>container.__iter__()</code> and returns an <strong>iterator</strong>.</li>
+  <li>Each round calls <code>next(iterator)</code> → <code>iterator.__next__()</code>, which returns the next item.</li>
+  <li>When there are no more items, <code>__next__</code> raises <code>StopIteration</code>, and the loop ends.</li>
+</ol>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>it = iter(<span class="s">'abc'</span>)
+<span class="gp">&gt;&gt;&gt; </span>next(it), next(it), next(it)
+('a', 'b', 'c')
+<span class="gp">&gt;&gt;&gt; </span>next(it)
+StopIteration
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C#:</strong> <code>IEnumerable.GetEnumerator()</code> ↔ <code>__iter__</code>; <code>IEnumerator.MoveNext()</code> + <code>Current</code> ↔ <code>__next__</code>, which returns the item or raises <code>StopIteration</code>.</p>
+  <p><strong>JS:</strong> almost identical — <code>[Symbol.iterator]()</code> ↔ <code>__iter__</code>, and <code>next()</code> returning <code>{done: true}</code> ↔ raising <code>StopIteration</code>.</p>
+</div>
+
+<p>Two words to keep apart:</p>
+<ul>
+  <li>An <strong>iterable</strong> can produce iterators (it has <code>__iter__</code>): lists, dicts, strings, ranges. You can loop over it again and again.</li>
+  <li>An <strong>iterator</strong> is the cursor (it has <code>__next__</code>, and its <code>__iter__</code> returns itself). It is <strong>single-use</strong>: once exhausted, it stays empty. Files, generators, <code>zip()</code>, <code>map()</code> and <code>enumerate()</code> return iterators.</li>
+</ul>
+
+<div class="highlight"><pre><span class="k">class</span> Reverse:
+    <span class="s">"""Iterator for looping over a sequence backwards."""</span>
+    <span class="k">def</span> __init__(self, data):
+        self.data = data
+        self.index = len(data)
+
+    <span class="k">def</span> __iter__(self):
+        <span class="k">return</span> self
+
+    <span class="k">def</span> __next__(self):
+        <span class="k">if</span> self.index == <span class="n">0</span>:
+            <span class="k">raise</span> StopIteration
+        self.index = self.index - <span class="n">1</span>
+        <span class="k">return</span> self.data[self.index]
+
+<span class="gp">&gt;&gt;&gt; </span>rev = Reverse(<span class="s">'spam'</span>)
+<span class="gp">&gt;&gt;&gt; </span>list(rev), list(rev)          <span class="c"># single-use: the second pass is empty</span>
+(['m', 'a', 'p', 's'], [])
+</pre></div>
+
+<p>You will almost never write <code>__next__</code> by hand. Generators do it for you.</p>
+
+<h2 id="generators">9.9. Generators<a class="headerlink" href="#generators">¶</a></h2>
+
+<p>A function that contains <code>yield</code> is a <strong>generator function</strong>. Calling it does <em>not</em> run the body; it returns a <strong>generator</strong> object (an iterator). Each <code>next()</code> runs the body until the next <code>yield</code>, hands out that value, and <strong>pauses</strong> there, keeping all local variables:</p>
+
+<div class="highlight"><pre><span class="k">def</span> reverse(data):
+    <span class="k">for</span> index <span class="k">in</span> range(len(data) - <span class="n">1</span>, -<span class="n">1</span>, -<span class="n">1</span>):
+        <span class="k">yield</span> data[index]
+
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> char <span class="k">in</span> reverse(<span class="s">'golf'</span>):
+<span class="gp">... </span>    print(char, end=<span class="s">' '</span>)
+f l o g
+</pre></div>
+
+<p>Same as the <code>Reverse</code> class, without <code>__iter__</code>, <code>__next__</code>, <code>self.index</code> or <code>StopIteration</code> — Python generates all of that. <strong>Predict</strong> the order of the output:</p>
+
+<div class="highlight"><pre><span class="k">def</span> gen():
+    print(<span class="s">"started"</span>)
+    <span class="k">yield</span> <span class="n">1</span>
+    print(<span class="s">"after 1"</span>)
+    <span class="k">yield</span> <span class="n">2</span>
+    print(<span class="s">"finished"</span>)
+
+g = gen()
+print(<span class="s">"created"</span>)
+print(next(g))
+print(list(g))
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+<div class="highlight"><pre>created
+started
+1
+after 1
+finished
+[2]
+</pre></div>
+  <p>Nothing runs at <code>gen()</code>; "started" appears only at the first <code>next()</code>. <code>list(g)</code> then runs the rest, collecting the remaining value <code>2</code>. Returning from the function (falling off the end) raises <code>StopIteration</code> for you.</p>
+</details>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> an iterator method with <code>yield return</code> returning <code>IEnumerable&lt;T&gt;</code> — the same deferred execution and the same compiler-generated state machine. <code>return</code> ends it, like <code>yield break</code>.</p>
+  <p><strong>JS:</strong> <code>function*</code> with <code>yield</code>; <code>yield from other</code> in Python = <code>yield* other</code> in JS.</p>
+  <p><strong>Important difference:</strong> a Python generator object is single-use (it is an iterator). A C# <code>IEnumerable</code> from <code>yield return</code> restarts each time you <code>foreach</code> it.</p>
+</div>
+
+<p>Generators are how Python processes data lazily, in pipelines, with constant memory:</p>
+
+<div class="highlight"><pre><span class="k">def</span> read_records(path):
+    <span class="k">with</span> open(path, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+        <span class="k">for</span> line <span class="k">in</span> f:
+            <span class="k">yield</span> line.rstrip(<span class="s">"\n"</span>).split(<span class="s">","</span>)
+
+<span class="k">def</span> chain(*iterables):
+    <span class="k">for</span> it <span class="k">in</span> iterables:
+        <span class="k">yield from</span> it                         <span class="c"># delegate to another iterable</span>
+
+<span class="k">def</span> naturals():                             <span class="c"># infinite — fine, because it is lazy</span>
+    n = <span class="n">0</span>
+    <span class="k">while</span> True:
+        <span class="k">yield</span> n
+        n += <span class="n">1</span>
+
+<span class="k">import</span> itertools
+list(itertools.islice(naturals(), <span class="n">5</span>))      <span class="c"># [0, 1, 2, 3, 4]  — like LINQ Take(5)</span>
+</pre></div>
+
+<p>Type hints for them: <code>Iterator[str]</code> (or <code>Generator[str, None, None]</code>) from <code>collections.abc</code>. Historically, generators that can also <em>receive</em> values (<code>send()</code>) were the basis of Python's coroutines; modern <code>async def</code>/<code>await</code> is a separate feature built on the same idea.</p>
+
+<h2 id="genexp">9.10. Generator Expressions<a class="headerlink" href="#genexp">¶</a></h2>
+
+<p>As in chapter 5: a comprehension in parentheses is a lazy generator. When it is the only argument of a function call, the extra parentheses can be dropped:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span>sum(i*i <span class="k">for</span> i <span class="k">in</span> range(10))                        <span class="c"># sum of squares</span>
+285
+<span class="gp">&gt;&gt;&gt; </span>sum(x*y <span class="k">for</span> x, y <span class="k">in</span> zip([10, 20, 30], [7, 5, 3]))  <span class="c"># dot product</span>
+260
+<span class="gp">&gt;&gt;&gt; </span>unique_words = set(word <span class="k">for</span> line <span class="k">in</span> page <span class="k">for</span> word <span class="k">in</span> line.split())
+<span class="gp">&gt;&gt;&gt; </span>best = max((s.gpa, s.name) <span class="k">for</span> s <span class="k">in</span> graduates)     <span class="c"># tuples compare item by item</span>
+<span class="gp">&gt;&gt;&gt; </span>x = [[1, 2, 3], [], [4, 5]]
+<span class="gp">&gt;&gt;&gt; </span>list(*i <span class="k">for</span> i <span class="k">in</span> x)                               <span class="c"># 3.15+: unpacking (PEP 798)</span>
+[1, 2, 3, 4, 5]
+</pre></div>
+
+<p>Use a generator expression when the result is consumed once, right away (by <code>sum</code>, <code>max</code>, <code>any</code>, <code>"".join</code>, a <code>for</code> loop). Use a list comprehension when you need to keep the result, index it, or loop over it twice.</p>
+
+<div class="admonition tip">
+  <p class="admonition-title">What to take from this chapter</p>
+  <ul>
+    <li>A class is a run-time object built from its body's namespace; instances keep attributes in their own <code>__dict__</code>.</li>
+    <li>No field declarations: <code>self.x = ...</code> in <code>__init__</code> creates attributes. Annotations in the class body are only for type checkers (except in dataclasses).</li>
+    <li><code>self</code> is explicit; <code>x.f()</code> is <code>Class.f(x)</code>; bound methods keep their object.</li>
+    <li>Lookup: instance → class → bases (MRO). Writes go to the instance. Never use mutable class attributes for per-instance state.</li>
+    <li>Start with public attributes; add <code>@property</code> when logic is needed. <code>@classmethod</code> for alternative constructors.</li>
+    <li>Special methods (<code>__repr__</code>, <code>__eq__</code>, <code>__len__</code>, <code>__iter__</code>…) plug your class into the language. Always write <code>__repr__</code>. <code>__eq__</code> without <code>__hash__</code> makes objects unhashable.</li>
+    <li>All methods are virtual; call <code>super().__init__()</code> yourself; <code>super()</code> follows the MRO.</li>
+    <li><code>ABC</code> ≈ abstract class; <code>Protocol</code> ≈ TS interface; prefer duck typing to <code>isinstance</code>.</li>
+    <li><code>_name</code> = internal; <code>__name</code> = name mangling, not privacy.</li>
+    <li><code>@dataclass</code> ≈ C# record; use <code>field(default_factory=list)</code>, <code>frozen=True</code>, <code>slots=True</code>.</li>
+    <li><code>@decorator</code> means <code>f = decorator(f)</code> — code that runs at definition time.</li>
+    <li>Iterables give iterators; iterators are single-use. Generators (<code>yield</code>) ≈ C# <code>yield return</code>, lazy and paused between items.</li>
+  </ul>
+</div>
+
+<div class="admonition seealso">
+  <p class="admonition-title">See also</p>
+  <ul>
+    <li><a href="https://docs.python.org/3/reference/datamodel.html">The Python Data Model</a> — every special method (the most important reference page for classes)</li>
+    <li><a href="https://docs.python.org/3/library/dataclasses.html"><code>dataclasses</code></a>, <a href="https://docs.python.org/3/library/abc.html"><code>abc</code></a>, <a href="https://docs.python.org/3/library/typing.html#typing.Protocol"><code>typing.Protocol</code></a></li>
+    <li><a href="https://docs.python.org/3/howto/descriptor.html">Descriptor HowTo Guide</a> — how properties and methods work underneath</li>
+    <li><a href="https://docs.python.org/3/howto/mro.html">The Python 2.3 Method Resolution Order</a> — the MRO algorithm in detail</li>
+    <li><a href="https://docs.python.org/3/library/itertools.html"><code>itertools</code></a> — building blocks for iterators</li>
+  </ul>
+</div>
+
+<p><strong>Next:</strong> <a href="10_brief_tour_of_the_standard_library.html">10. Brief Tour of the Standard Library</a>.</p>
+
+</main>
+
+<div class="footer">
+  Study notes based on <a href="https://docs.python.org/3/tutorial/classes.html">The Python Tutorial — Classes</a> (© Python Software Foundation), rewritten for a C#/TypeScript developer.
+</div>
+
+</body>
+</html>

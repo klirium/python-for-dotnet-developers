@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3776ab">
+<title>6. Modules — for C# / TypeScript developers</title>
+<style>
+  /* Look and feel modelled on docs.python.org (pydoctheme) */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    --mono: menlo, consolas, monospace;
+    --bg: #ffffff;
+    --fg: #222222;
+    --muted: #555555;
+    --link: #0072aa;
+    --link-visited: #6363bb;
+    --link-hover: #0095c4;
+    --bar-bg: #f8f8f8;
+    --bar-border: #cccccc;
+    --heading: #1a1a1a;
+    --rule: #cccccc;
+    --code-bg: #ecf0f3;
+    --pre-bg: #eeffcc;
+    --pre-border: #aacc99;
+    --th-bg: #ededed;
+    --tip-bg: #ddffdd;
+    --tip-border: green;
+    --note-bg: #eeeeee;
+    --note-border: #cccccc;
+    --warn-bg: #ffe4e4;
+    --warn-border: red;
+    --seealso-bg: #ffffcc;
+    --seealso-border: #dddd66;
+    --cs-bg: #f3eefc;
+    --cs-border: #8a63d2;
+    --kw: #007020;
+    --str: #4070a0;
+    --num: #208050;
+    --com: #408090;
+    --prompt: #c65d09;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #222222;
+      --fg: rgba(255,255,255,0.87);
+      --muted: #aaaaaa;
+      --link: #77aaff;
+      --link-visited: #b48ae0;
+      --link-hover: #99c4ff;
+      --bar-bg: #333333;
+      --bar-border: #444444;
+      --heading: #ffffff;
+      --rule: #555555;
+      --code-bg: #424242;
+      --pre-bg: #333333;
+      --pre-border: #555555;
+      --th-bg: #333333;
+      --tip-bg: #2a442a;
+      --tip-border: #4caf50;
+      --note-bg: #333333;
+      --note-border: #555555;
+      --warn-bg: #4a2a2a;
+      --warn-border: #e57373;
+      --seealso-bg: #3d3d24;
+      --seealso-border: #8a8a3a;
+      --cs-bg: #2f2840;
+      --cs-border: #a688e0;
+      --kw: #66d9a6;
+      --str: #8cb4ff;
+      --num: #9ad49a;
+      --com: #8aa8b0;
+      --prompt: #f0a060;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:visited { color: var(--link-visited); }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  .related {
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    padding: 6px 16px;
+    font-size: 0.9em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .related .sep { color: var(--muted); margin: 0 4px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 8px 24px 48px; }
+  h1, h2, h3 { color: var(--heading); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2em; margin: 0.6em 0 0.5em; }
+  h2 { font-size: 1.5em; margin: 1.8em 0 0.6em; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.2em; margin: 1.4em 0 0.4em; }
+  .headerlink { visibility: hidden; margin-left: 6px; font-size: 0.8em; }
+  h1:hover .headerlink, h2:hover .headerlink, h3:hover .headerlink { visibility: visible; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .highlight {
+    margin: 12px 0;
+    overflow-x: auto;
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 3px;
+  }
+  .highlight pre { margin: 0; padding: 8px 12px; font-family: var(--mono); font-size: 0.88em; line-height: 1.45; }
+  .highlight .lang { display: block; font-size: 0.75em; color: var(--muted); padding: 4px 12px 0; font-family: var(--sans); }
+  .highlight .k { color: var(--kw); font-weight: bold; }
+  .highlight .s { color: var(--str); }
+  .highlight .n { color: var(--num); }
+  .highlight .c { color: var(--com); font-style: italic; }
+  .highlight .gp { color: var(--prompt); font-weight: bold; }
+
+  .admonition { margin: 16px 0; padding: 2px 14px 6px; border: 1px solid var(--note-border); background: var(--note-bg); border-radius: 3px; }
+  .admonition-title { font-weight: bold; margin: 8px 0 4px; }
+  .admonition p, .admonition ul { margin: 6px 0; }
+  .admonition.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+  .admonition.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+  .admonition.seealso { background: var(--seealso-bg); border-color: var(--seealso-border); }
+  .admonition.compare { background: var(--cs-bg); border-color: var(--cs-border); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); font-weight: 600; }
+
+  details { margin: 10px 0 16px; border: 1px dashed var(--pre-border); border-radius: 3px; padding: 6px 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--link); }
+
+  .footer {
+    border-top: 1px solid var(--bar-border);
+    background: var(--bar-bg);
+    padding: 12px 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) { .body { padding: 8px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<div class="related">
+  <div>
+    <a href="https://docs.python.org/3/">Python 3 docs</a><span class="sep">»</span>
+    <a href="index.html">The Python Tutorial</a><span class="sep">»</span>
+    6. Modules
+  </div>
+  <div>
+    <a href="https://docs.python.org/3/tutorial/modules.html">original</a>
+    <span class="sep">|</span>
+    <a href="05_data_structures.html">← previous</a>
+    <span class="sep">|</span>
+    <a href="index.html">contents</a>
+    <span class="sep">|</span>
+    <a href="07_input_and_output.html">next →</a>
+  </div>
+</div>
+
+<main class="body">
+
+<h1 id="top">6. Modules<a class="headerlink" href="#top">¶</a></h1>
+
+<p>Once a program is bigger than one file, you split it into <strong>modules</strong>. This chapter explains what a module is, what <code>import</code> really does at run time, how Python finds modules, and how to group modules into <strong>packages</strong>. Python's model is very different from C# <code>using</code> and namespaces, and much closer to ES modules — but with its own traps.</p>
+
+<h2 id="what-is">What a module is<a class="headerlink" href="#what-is">¶</a></h2>
+
+<p>A <strong>module</strong> is a <code>.py</code> file. The file name without <code>.py</code> is the module name. Inside the module, that name is available as the global variable <code>__name__</code>. Save this as <code>fibo.py</code>:</p>
+
+<div class="highlight"><span class="lang">fibo.py</span><pre><span class="c"># Fibonacci numbers module</span>
+print(<span class="s">"fibo: running top-level code"</span>)    <span class="c"># added so you can see when the file runs</span>
+
+<span class="k">def</span> fib(n):
+    <span class="s">"""Write Fibonacci series up to n."""</span>
+    a, b = <span class="n">0</span>, <span class="n">1</span>
+    <span class="k">while</span> a &lt; n:
+        print(a, end=<span class="s">' '</span>)
+        a, b = b, a+b
+    print()
+
+<span class="k">def</span> fib2(n):
+    <span class="s">"""Return Fibonacci series up to n."""</span>
+    result = []
+    a, b = <span class="n">0</span>, <span class="n">1</span>
+    <span class="k">while</span> a &lt; n:
+        result.append(a)
+        a, b = b, a+b
+    <span class="k">return</span> result
+</pre></div>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> fibo
+fibo: running top-level code
+<span class="gp">&gt;&gt;&gt; </span>fibo.fib(1000)
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987
+<span class="gp">&gt;&gt;&gt; </span>fibo.fib2(100)
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+<span class="gp">&gt;&gt;&gt; </span>fibo.__name__
+'fibo'
+<span class="gp">&gt;&gt;&gt; </span>type(fibo)
+&lt;class 'module'&gt;
+<span class="gp">&gt;&gt;&gt; </span>fib = fibo.fib          <span class="c"># a local shortcut to the same function object</span>
+</pre></div>
+
+<h3 id="import-runs">What <code>import</code> actually does<a class="headerlink" href="#import-runs">¶</a></h3>
+
+<p>The first time a module is imported, Python:</p>
+<ol>
+  <li><strong>finds</strong> the file (using <code>sys.path</code>, <a href="#search-path">6.1.2</a>),</li>
+  <li>creates an empty <strong>module object</strong> and stores it in the cache <code>sys.modules["fibo"]</code>,</li>
+  <li><strong>runs the whole file, top to bottom</strong>, inside that module's namespace. Each <code>def</code> and assignment adds a name (an attribute) to the module,</li>
+  <li><strong>binds</strong> the name <code>fibo</code> in the importing namespace to that module object.</li>
+</ol>
+
+<p>Every later <code>import fibo</code> anywhere in the program only does step 4: it finds the module in <code>sys.modules</code> and does not run the file again. So a module is effectively a <strong>singleton</strong> object, and its top-level code runs <strong>once per process</strong>.</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> none, really. <code>using System.Text;</code> is a compile-time hint that shortens names; it runs no code. Namespaces are only names; the code lives in assemblies that the runtime loads.</p>
+  <p><strong>TS/JS equivalent:</strong> ES modules — one file is one module, it runs once on first import, and the result is cached. This is the right mental model.</p>
+  <p><strong>Important difference:</strong> <code>import</code> is a normal <strong>statement</strong> that runs when reached. It can be inside a function or an <code>if</code>, and its failure is a run-time <code>ModuleNotFoundError</code>/<code>ImportError</code>. And because importing runs the file, <strong>any top-level code is a side effect of importing</strong>.</p>
+</div>
+
+<div class="admonition warning">
+  <p class="admonition-title">Keep module top level cheap</p>
+  <p>Don't open database connections, read big files, start threads or call web APIs at module level: it happens on import — including when a test runner or a type checker plugin imports your module. Put that work in functions and call them from your program's entry point. Module-level constants, functions and classes are fine.</p>
+</div>
+
+<p><strong>Trap: Values computed at import time.</strong></p>
+
+<div class="highlight"><span class="lang">settings.py</span><pre><span class="k">import</span> os
+<span class="k">from</span> datetime <span class="k">import</span> datetime
+
+STARTED = datetime.now()                     <span class="c"># fine: meant to be fixed</span>
+API_URL = os.environ.get(<span class="s">"API_URL"</span>, <span class="s">"http://localhost"</span>)   <span class="c"># read ONCE, at import</span>
+
+<span class="k">def</span> default_deadline(days=<span class="n">7</span>, now=datetime.now()):   <span class="c"># BUG: the time of import, forever</span>
+    ...
+</pre></div>
+
+<p>Top-level code runs once, the first time the module is imported. So <code>API_URL</code> reflects the environment at import time: a test that sets <code>os.environ["API_URL"]</code> <em>after</em> the import has no effect. And a default value like <code>now=datetime.now()</code> is frozen at the moment the <code>def</code> ran, the same rule as the mutable-default trap in chapter 4. Read configuration inside a function, such as <code>get_settings()</code>, and use <code>now=None</code> in the signature.</p>
+
+<h2 id="more">6.1. More on Modules<a class="headerlink" href="#more">¶</a></h2>
+
+<p>Each module has its own <strong>global namespace</strong>. "Global" in Python means "module-level", not "program-wide" — there are no truly global variables across files. Two modules can both have a variable <code>count</code> without any clash. From outside, you reach another module's globals as attributes: <code>modname.itemname</code>.</p>
+
+<h3 id="forms">The forms of <code>import</code><a class="headerlink" href="#forms">¶</a></h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Python</th><th>Binds in your namespace</th><th>TS equivalent</th></tr>
+  <tr><td><code>import fibo</code></td><td><code>fibo</code> (the module)</td><td><code>import * as fibo from "./fibo"</code></td></tr>
+  <tr><td><code>import fibo as f</code></td><td><code>f</code> (the module)</td><td><code>import * as f from "./fibo"</code></td></tr>
+  <tr><td><code>from fibo import fib, fib2</code></td><td><code>fib</code>, <code>fib2</code> (not <code>fibo</code>)</td><td><code>import { fib, fib2 } from "./fibo"</code></td></tr>
+  <tr><td><code>from fibo import fib as fibonacci</code></td><td><code>fibonacci</code></td><td><code>import { fib as fibonacci } from ...</code></td></tr>
+  <tr><td><code>from fibo import *</code></td><td>every public name</td><td>no equivalent (closest: C# <code>using static</code>)</td></tr>
+</table>
+</div>
+
+<p>There is <strong>no <code>export</code> keyword</strong>. Every top-level name in a module can be imported. By <strong>convention</strong>, a leading underscore (<code>_helper</code>) means "internal". <code>from fibo import *</code> skips underscore names, and a list named <code>__all__</code> can define exactly what <code>*</code> imports (<a href="#import-star">6.4.1</a>). But <code>from fibo import _helper</code> still works — Python trusts you.</p>
+
+<p><strong>Don't use <code>import *</code> in real code</strong>: readers (and tools) cannot tell where a name came from, and it can silently overwrite your own names. It is acceptable in the REPL.</p>
+
+<p><strong>Pattern: Importing by name: plugins.</strong></p>
+
+<div class="highlight"><span class="lang">importlib.import_module</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> importlib
+<span class="gp">&gt;&gt;&gt; </span>name = <span class="s">"json"</span>                         <span class="c"># e.g. from a config file</span>
+<span class="gp">&gt;&gt;&gt; </span>mod = importlib.import_module(name)   <span class="c"># like `import json`, but the name is a string</span>
+<span class="gp">&gt;&gt;&gt; </span>mod.dumps([<span class="n">1</span>, <span class="n">2</span>])
+'[1, 2]'
+<span class="gp">&gt;&gt;&gt; </span>getattr(importlib.import_module(<span class="s">"math"</span>), <span class="s">"sqrt"</span>)(<span class="n">16</span>)   <span class="c"># module + attribute by name</span>
+4.0
+</pre></div>
+
+<p>This is the Python version of <code>Assembly.Load</code> + <code>Type.GetType</code>, or a dynamic <code>import()</code> in JS. Frameworks use it to load classes named in settings, for example <code>"myapp.backends.RedisCache"</code>: split at the last dot with <code>rpartition</code>, import the module, then <code>getattr</code> the class. Installed packages can also announce plugins to each other through <strong>entry points</strong> (<code>importlib.metadata.entry_points()</code>); that is how pytest finds its plugins.</p>
+
+<h3 id="binding-trap"><code>from x import y</code> copies a binding<a class="headerlink" href="#binding-trap">¶</a></h3>
+
+<p><strong>Predict the output:</strong></p>
+
+<div class="highlight"><span class="lang">config.py</span><pre>DEBUG = False
+</pre></div>
+<div class="highlight"><span class="lang">main.py</span><pre><span class="k">from</span> config <span class="k">import</span> DEBUG
+<span class="k">import</span> config
+
+config.DEBUG = True        <span class="c"># e.g. done by some setup code</span>
+print(DEBUG, config.DEBUG)
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+  <p><code>False True</code>. <code>from config import DEBUG</code> creates a new name <code>DEBUG</code> in <code>main</code> that points to the object <code>False</code> <em>at that moment</em>. Rebinding <code>config.DEBUG</code> later changes the module's attribute, not your copy of the name.</p>
+  <p>This differs from ES modules, where imported bindings are <em>live</em>. Rules of thumb:</p>
+  <ul>
+    <li>For values that can change (settings, state), use <code>import config</code> and read <code>config.DEBUG</code> each time.</li>
+    <li>When mocking in tests (<code>unittest.mock.patch</code>), patch the name <strong>where it is used</strong> (<code>"main.DEBUG"</code>), not where it was defined. This rule comes directly from this behavior.</li>
+  </ul>
+</details>
+
+<h3 id="import-style">Import style<a class="headerlink" href="#import-style">¶</a></h3>
+
+<p>The tutorial says putting imports at the top is "customary but not required". PEP 8 makes it a firm convention:</p>
+
+<div class="highlight"><pre><span class="s">"""Module docstring first."""</span>
+
+<span class="k">import</span> json                         <span class="c"># 1. standard library</span>
+<span class="k">import</span> sys
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+<span class="k">import</span> httpx                        <span class="c"># 2. third-party packages</span>
+<span class="k">import</span> numpy <span class="k">as</span> np                  <span class="c"># well-known aliases: np, pd (pandas), plt (matplotlib)</span>
+
+<span class="k">from</span> myapp.models <span class="k">import</span> User       <span class="c"># 3. your own code</span>
+</pre></div>
+
+<p>Three groups separated by blank lines, one module per <code>import</code> line, sorted. Don't do this by hand — ruff sorts imports automatically (rule set <code>I</code>, the old "isort").</p>
+
+<p>An import <strong>inside a function</strong> is allowed and has real uses: an optional or heavy dependency that only one function needs, or breaking an import cycle. It runs on each call, but after the first time it is just a <code>sys.modules</code> lookup.</p>
+
+<p><strong>Pattern: Optional and version-dependent imports.</strong></p>
+
+<div class="highlight"><span class="lang">Fall back when a module is missing</span><pre><span class="k">import</span> sys
+
+<span class="k">try</span>:
+    <span class="k">import</span> orjson <span class="k">as</span> fastjson        <span class="c"># faster third-party library, if installed</span>
+<span class="k">except</span> ImportError:
+    fastjson = <span class="k">None</span>
+
+<span class="k">if</span> sys.version_info &gt;= (<span class="n">3</span>, <span class="n">11</span>):
+    <span class="k">import</span> tomllib                   <span class="c"># standard library since 3.11</span>
+<span class="k">else</span>:
+    <span class="k">import</span> tomli <span class="k">as</span> tomllib          <span class="c"># same API, from PyPI, for older Pythons</span>
+
+print(tomllib.loads(<span class="s">'name = "demo"'</span>))   <span class="c"># {'name': 'demo'}</span>
+</pre></div>
+
+<p>Because <code>import</code> is a statement that runs, you can wrap it in <code>try</code> or <code>if</code>. This is how libraries support optional speed-ups and several Python versions. Compare <code>sys.version_info</code> with a <strong>tuple</strong>, never the string <code>sys.version</code>: <code>"3.9" &gt; "3.10"</code> is <code>True</code> as strings. Type checkers understand the <code>sys.version_info</code> check and analyze only the branch for your target version.</p>
+
+<h3 id="lazy">Lazy imports (Python 3.15)<a class="headerlink" href="#lazy">¶</a></h3>
+
+<p>Big applications can take seconds to start, because every top-level <code>import</code> loads and runs a module even if this run never uses it. <strong>New in Python 3.15</strong> (<a href="https://peps.python.org/pep-0810/">PEP 810</a>), the soft keyword <code>lazy</code> delays the real import until the name is first used:</p>
+
+<div class="highlight"><pre><span class="k">lazy import</span> json
+<span class="k">lazy from</span> pathlib <span class="k">import</span> Path
+
+print(<span class="s">"Starting up..."</span>)             <span class="c"># json and pathlib are not loaded yet</span>
+data = json.loads(<span class="s">'{"key": 1}'</span>)      <span class="c"># json is loaded here</span>
+</pre></div>
+
+<p>If a lazy import fails, the error appears at first use, and the traceback shows both places. On 3.14 and older this is a syntax error; the older workaround is an import inside the function that needs it.</p>
+
+<h3 id="cycles">Circular imports<a class="headerlink" href="#cycles">¶</a></h3>
+
+<p>Because importing <em>runs</em> a file, two modules that import each other at the top level can fail. In <code>app/orders.py</code>: <code>from app.customers import Customer</code>; in <code>app/customers.py</code>: <code>from app.orders import Order</code>. Importing <code>app.orders</code> starts running it, which starts importing <code>app.customers</code>, which asks for <code>Order</code> from a module that has not finished running yet:</p>
+
+<div class="highlight"><pre>ImportError: cannot import name 'Order' from partially initialized module 'app.orders'
+(most likely due to a circular import)
+</pre></div>
+
+<p>C# allows classes in different files to reference each other freely, so this is a new kind of error for you. Fixes, from best to worst:</p>
+<ol>
+  <li><strong>Restructure:</strong> move the shared piece into a third module that both import. A cycle often means a muddled design.</li>
+  <li><strong>Import the module, not the name:</strong> <code>import app.customers</code> and use <code>app.customers.Customer</code> inside functions. The lookup then happens later, when both modules are complete.</li>
+  <li>If you only need the name for <strong>type hints</strong>, import it under <code>if typing.TYPE_CHECKING:</code> (the type checker sees it; at run time it is skipped).</li>
+  <li>Move the import into the function that needs it.</li>
+</ol>
+
+<p><strong>Pattern: A typical small-application layout.</strong></p>
+
+<div class="highlight"><span class="lang">Imports go 'down' the tree; nothing imports cli.py</span><pre>myapp/
+├── __init__.py        # version, re-exports: from .service import OrderService
+├── __main__.py        # from myapp.cli import main; raise SystemExit(main())
+├── cli.py             # argument parsing only; calls service
+├── service.py         # business logic; imports models, repo
+├── repo.py            # database access; imports models
+└── models.py          # dataclasses; imports nothing from myapp
+</pre></div>
+
+<p>The rule that prevents most circular imports: decide on layers, like the projects of a .NET solution, and only import <em>downward</em>. <code>models</code> depends on nothing, <code>repo</code> on <code>models</code>, <code>service</code> on both, and the entry points on everything. Chapter 12 shows where this folder sits in a full project (the <code>src/</code> layout with <code>pyproject.toml</code>).</p>
+
+<h3 id="reload">Changing a module during a REPL session<a class="headerlink" href="#reload">¶</a></h3>
+
+<p>A module is imported once per process, so if you edit <code>fibo.py</code>, <code>import fibo</code> again does nothing. Restart the interpreter, or use <code>importlib.reload(fibo)</code> for a quick test. Be aware that <code>reload</code> runs the file again into the <em>same</em> module object; objects created earlier (and names copied with <code>from fibo import ...</code>) still point to the old code. IPython's <code>%autoreload</code> and test runners avoid this by starting fresh.</p>
+
+<h3 id="main">6.1.1. Executing modules as scripts<a class="headerlink" href="#main">¶</a></h3>
+
+<p>When you run a file directly (<code>python fibo.py 50</code>), Python runs it exactly as an import, with one difference: its <code>__name__</code> is set to <code>"__main__"</code> instead of <code>"fibo"</code>. So this block runs only when the file is the program, not when it is imported:</p>
+
+<div class="highlight"><pre><span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+    <span class="k">import</span> sys
+    fib(int(sys.argv[<span class="n">1</span>]))
+</pre></div>
+
+<div class="highlight"><pre>$ python3 fibo.py 50
+fibo: running top-level code
+0 1 1 2 3 5 8 13 21 34
+</pre></div>
+
+<p>This is the line you saw on the first page of these notes. It lets one file be both a <strong>library</strong> and a <strong>script</strong>. In professional code the standard pattern is a <code>main()</code> function, so that the script part is also testable:</p>
+
+<div class="highlight"><pre><span class="k">def</span> main() -&gt; int:
+    ...                      <span class="c"># parse arguments, do the work</span>
+    <span class="k">return</span> <span class="n">0</span>
+
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+    <span class="k">raise</span> SystemExit(main())   <span class="c"># exit code, like C# `static int Main()`</span>
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C#:</strong> the compiler requires exactly one entry point, <code>Main</code> (or top-level statements in one file).</p>
+  <p><strong>Python:</strong> there is no required entry point. Whatever file you run becomes <code>__main__</code>, and all its top-level code runs. <code>if __name__ == "__main__":</code> is only a <strong>convention</strong> built on that rule.</p>
+  <p><strong>Related:</strong> a package can contain a <code>__main__.py</code> file; then <code>python -m packagename</code> runs it (this is how <code>python -m pip</code> and <code>python -m venv</code> work). Installed command-line tools are declared in <code>pyproject.toml</code> instead — covered with packaging.</p>
+</div>
+
+<p><strong>Trap: The script that is imported as itself.</strong></p>
+
+<div class="highlight"><span class="lang">app.py — run with: python3 app.py</span><pre><span class="k">import</span> helper
+
+count = <span class="n">0</span>
+
+<span class="k">def</span> bump():
+    <span class="k">global</span> count
+    count += <span class="n">1</span>
+
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+    helper.work()
+    print(<span class="s">"main sees"</span>, count)
+</pre></div>
+
+<div class="highlight"><span class="lang">helper.py</span><pre><span class="k">import</span> app            <span class="c"># imports app.py AGAIN, as a second module named "app"</span>
+
+<span class="k">def</span> work():
+    app.bump()
+    print(<span class="s">"helper sees"</span>, app.count)
+</pre></div>
+
+<div class="highlight"><pre><span class="gp">$ </span>python3 app.py
+helper sees 1
+main sees 0
+</pre></div>
+
+<p>The file you run is loaded as the module <code>__main__</code>. When another module says <code>import app</code>, Python looks for <code>"app"</code> in <code>sys.modules</code>, does not find it (only <code>"__main__"</code> is there), and runs <code>app.py</code> a <strong>second time</strong> as a new module. Now there are two <code>count</code> variables, two copies of every class (so <code>isinstance</code> checks can fail), and all top-level code ran twice. The fix: keep the entry-point script thin. Put the shared code in a module that nobody runs directly, and have the script only import it and call <code>main()</code>.</p>
+
+<h3 id="search-path">6.1.2. The Module Search Path<a class="headerlink" href="#search-path">¶</a></h3>
+
+<p>For <code>import spam</code>, Python first checks modules built into the interpreter (<code>sys.builtin_module_names</code>, e.g. <code>sys</code>), then looks for <code>spam.py</code> (or a <code>spam/</code> package) in each folder of the list <strong><code>sys.path</code></strong>, in order. The first match wins. <code>sys.path</code> starts as:</p>
+
+<ol>
+  <li>the folder of the script you ran (with <code>python -m</code>, the current folder; in the REPL, the current folder),</li>
+  <li>the folders in the <code>PYTHONPATH</code> environment variable, if set,</li>
+  <li>the standard library folders,</li>
+  <li><strong><code>site-packages</code></strong> — where <code>pip</code> installs third-party packages. Inside a virtual environment, this is the venv's own <code>site-packages</code>; that is the whole trick of a venv.</li>
+</ol>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> sys, json
+<span class="gp">&gt;&gt;&gt; </span>sys.path              <span class="c"># see the real list on your machine</span>
+<span class="gp">&gt;&gt;&gt; </span>json.__file__         <span class="c"># where a module was loaded from</span>
+'/opt/homebrew/.../lib/python3.14/json/__init__.py'
+</pre></div>
+
+<h3 id="shadowing">The shadowing trap<a class="headerlink" href="#shadowing">¶</a></h3>
+
+<p>The script's folder comes <strong>before</strong> the standard library. <strong>Predict:</strong> you make a folder with two files and run <code>python3 game.py</code>.</p>
+
+<div class="highlight"><span class="lang">random.py</span><pre>print(<span class="s">"my random.py!"</span>)
+</pre></div>
+<div class="highlight"><span class="lang">game.py</span><pre><span class="k">import</span> random
+print(random.randint(<span class="n">1</span>, <span class="n">6</span>))
+</pre></div>
+
+<details>
+  <summary>Show answer</summary>
+<div class="highlight"><pre>my random.py!
+AttributeError: module 'random' has no attribute 'randint' (consider renaming
+'.../random.py' since it has the same name as the standard library module named
+'random' and prevents importing that standard library module)
+</pre></div>
+  <p><code>import random</code> found <strong>your</strong> <code>random.py</code> first. The helpful hint at the end is new in Python 3.13; older versions only show the <code>AttributeError</code>, which is very confusing. Never name your files after standard modules or packages you use: <code>random.py</code>, <code>json.py</code>, <code>email.py</code>, <code>test.py</code>, <code>code.py</code>, <code>queue.py</code>, <code>requests.py</code>, <code>numpy.py</code>…</p>
+</details>
+
+<p><code>sys.path</code> is a normal list, so programs <em>can</em> change it (<code>sys.path.append(...)</code>), and you will see that in old scripts. In a real project, don't: install your project into its venv instead (an "editable install", <code>pip install -e .</code>, covered with packaging), and imports work from anywhere — like a project reference in .NET.</p>
+
+<p><strong>Pattern: ask a module where it came from.</strong> When an import loads the wrong thing, a shadowing file like the one above, or a package from another venv, the module object tells you which file was used:</p>
+
+<div class="highlight"><span class="lang">__file__ and __spec__ show what was really imported</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> json
+<span class="gp">&gt;&gt;&gt; </span>json.__file__.endswith(<span class="s">"json/__init__.py"</span>)
+True
+<span class="gp">&gt;&gt;&gt; </span>json.__spec__.name, json.__spec__.origin == json.__file__
+('json', True)
+</pre></div>
+
+<p>In a shell, <code>python3 -c "import requests; print(requests.__file__)"</code> answers "which <code>requests</code> did I get?" in one line. Built-in modules such as <code>sys</code> have no <code>__file__</code>, because they are compiled into the interpreter.</p>
+
+<h3 id="pyc">6.1.3. "Compiled" Python files<a class="headerlink" href="#pyc">¶</a></h3>
+
+<p>As chapter 1 explained, CPython compiles each imported module to bytecode and caches it as <code>__pycache__/fibo.cpython-314.pyc</code> (the tag is the interpreter and version, so several Python versions can share one folder). Python compares the source's modification time with the cache and recompiles when needed. It is fully automatic.</p>
+
+<ul>
+  <li>The script you run directly is compiled every time and not cached; only imported modules are.</li>
+  <li>A <code>.pyc</code> makes <strong>loading</strong> faster, not running.</li>
+  <li><strong>Add <code>__pycache__/</code> to <code>.gitignore</code>.</strong> These are build artifacts, like <code>bin/</code> and <code>obj/</code>.</li>
+  <li><code>-O</code> drops <code>assert</code> statements; <code>-OO</code> also drops docstrings. Optimized files get an <code>opt-</code> tag in the name. Rarely used.</li>
+  <li>A <code>.pyc</code> is not a way to hide code: bytecode is easy to decompile. Python libraries are normally shipped as source.</li>
+  <li><code>python -m compileall folder/</code> precompiles a whole tree (used in Docker images).</li>
+</ul>
+
+<h2 id="standard">6.2. Standard Modules<a class="headerlink" href="#standard">¶</a></h2>
+
+<p>Python ships with a large standard library (the "Library Reference"). Some modules are compiled <strong>into</strong> the interpreter for speed or OS access, and some exist only on certain platforms (for example <code>winreg</code> on Windows). One module is always there: <strong><code>sys</code></strong>, the interface to the interpreter itself.</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> sys
+<span class="gp">&gt;&gt;&gt; </span>sys.ps1, sys.ps2       <span class="c"># the REPL prompts (only exist in interactive mode)</span>
+('&gt;&gt;&gt; ', '... ')
+<span class="gp">&gt;&gt;&gt; </span>sys.ps1 = <span class="s">'C&gt; '</span>
+C&gt; print(<span class="s">'Yuck!'</span>)
+Yuck!
+</pre></div>
+
+<p>Parts of <code>sys</code> you will actually use: <code>sys.argv</code> (chapter 2), <code>sys.exit()</code>, <code>sys.path</code>, <code>sys.modules</code>, <code>sys.executable</code>, <code>sys.version_info</code> (e.g. <code>if sys.version_info &gt;= (3, 12):</code>), <code>sys.platform</code>, and <code>sys.stdin</code>/<code>stdout</code>/<code>stderr</code>.</p>
+
+<h2 id="dir">6.3. The <code>dir()</code> Function<a class="headerlink" href="#dir">¶</a></h2>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> fibo
+<span class="gp">&gt;&gt;&gt; </span>dir(fibo)                 <span class="c"># sorted list of names defined in the module</span>
+['__builtins__', '__cached__', '__doc__', '__file__', '__loader__', '__name__',
+ '__package__', '__spec__', 'fib', 'fib2']
+<span class="gp">&gt;&gt;&gt; </span>a = [1, 2, 3]
+<span class="gp">&gt;&gt;&gt; </span>dir()                     <span class="c"># no argument: names in the current namespace</span>
+['__builtins__', '__doc__', '__loader__', '__name__', '__package__', '__spec__', 'a', 'fibo']
+</pre></div>
+
+<p>A module is just an object whose attributes are its global names. <code>dir(m)</code> lists them; <code>vars(m)</code> (or <code>m.__dict__</code>) returns the actual <strong>dict</strong> that stores them. This is literal: a module's namespace <em>is</em> a dict. You will see the same thing with classes and objects in chapter 9.</p>
+
+<p><code>dir()</code> does not show built-ins like <code>len</code> and <code>print</code>. They live in a module called <code>builtins</code>, which is the last step of the name lookup (the "B" in LEGB from chapter 4). <code>dir(builtins)</code> lists all of them — about 150 names, many of them exception classes. This is also why you can accidentally hide a built-in: <code>list = [1, 2]</code> creates a module-level name <code>list</code> that is found before the built-in one.</p>
+
+<h2 id="packages">6.4. Packages<a class="headerlink" href="#packages">¶</a></h2>
+
+<p>A <strong>package</strong> is a <strong>folder</strong> of modules, with dotted names: <code>sound.effects.echo</code> is the module <code>echo.py</code> inside the folder <code>effects/</code> inside the folder <code>sound/</code>.</p>
+
+<div class="highlight"><pre>sound/                          Top-level package
+      __init__.py               Initialize the sound package
+      formats/                  Subpackage for file format conversions
+              __init__.py
+              wavread.py
+              wavwrite.py
+              ...
+      effects/                  Subpackage for sound effects
+              __init__.py
+              echo.py
+              surround.py
+              reverse.py
+      filters/                  Subpackage for filters
+              __init__.py
+              equalizer.py
+              ...
+</pre></div>
+
+<ul>
+  <li>Python finds the top folder <code>sound/</code> through <code>sys.path</code>, just like a module.</li>
+  <li>A package is also a <strong>module object</strong>. Its code is the file <code>__init__.py</code>, which runs when the package (or anything inside it) is first imported. It can be empty.</li>
+  <li><code>__init__.py</code> marks the folder as a regular package. Without it you get a <strong>namespace package</strong> — an advanced feature for splitting one package across several folders. Some tools handle namespace packages differently, so always add <code>__init__.py</code> unless you know you need one.</li>
+</ul>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C#:</strong> namespaces are logical names; folders are only a convention; one class per file is a convention; code is grouped into assemblies.</p>
+  <p><strong>Python:</strong> the folder and file structure <strong>is</strong> the namespace structure — <code>sound.effects.echo</code> <em>must</em> be <code>sound/effects/echo.py</code>. And a module usually contains <strong>many</strong> functions and classes; there is no "one class per file" habit. Group related code in one module, and split when the file gets large.</p>
+  <p><strong>TS:</strong> a folder with an <code>index.ts</code> — <code>__init__.py</code> plays the role of <code>index.ts</code>.</p>
+</div>
+
+<p>Three ways to import from a package:</p>
+
+<div class="highlight"><pre><span class="k">import</span> sound.effects.echo                   <span class="c"># binds `sound`; use the full name</span>
+sound.effects.echo.echofilter(input, output, delay=<span class="n">0.7</span>, atten=<span class="n">4</span>)
+
+<span class="k">from</span> sound.effects <span class="k">import</span> echo            <span class="c"># binds `echo` (the submodule) — the recommended form</span>
+echo.echofilter(input, output, delay=<span class="n">0.7</span>, atten=<span class="n">4</span>)
+
+<span class="k">from</span> sound.effects.echo <span class="k">import</span> echofilter  <span class="c"># binds just the function</span>
+echofilter(input, output, delay=<span class="n">0.7</span>, atten=<span class="n">4</span>)
+</pre></div>
+
+<ul>
+  <li><code>from package import item</code>: <code>item</code> can be a name defined in the package's <code>__init__.py</code> (function, class, variable) <strong>or</strong> a submodule. Python checks the attribute first and then tries to load a submodule. If both fail: <code>ImportError</code>.</li>
+  <li><code>import a.b.c</code>: every part except the last must be a package, and the last must be a module or package — never a function or class.</li>
+  <li>Importing <code>sound.effects.echo</code> runs <code>sound/__init__.py</code>, then <code>sound/effects/__init__.py</code>, then <code>echo.py</code>.</li>
+</ul>
+
+<p><strong>Trap: import package does not import its submodules.</strong></p>
+
+<div class="highlight"><span class="lang">Submodules load only when someone imports them</span><pre><span class="k">import</span> xml
+xml.etree             <span class="c"># AttributeError: module 'xml' has no attribute 'etree'</span>
+
+<span class="k">import</span> xml.etree.ElementTree <span class="k">as</span> ET   <span class="c"># import the submodule itself</span>
+</pre></div>
+
+<p>A package's attributes are whatever its <code>__init__.py</code> defines, plus submodules that were already imported. <code>xml/__init__.py</code> does not import <code>etree</code>, so <code>xml.etree</code> does not exist yet. The tricky part: your code may <em>work by accident</em> because some other library imported <code>xml.etree</code> earlier. It then breaks in a test or in a smaller script. Always import the exact submodule you use. (<code>import os</code> followed by <code>os.path</code> works only because <code>os/__init__</code> imports <code>path</code> itself.)</p>
+
+<h3 id="public-api">Using <code>__init__.py</code> as the public API<a class="headerlink" href="#public-api">¶</a></h3>
+
+<p>The tutorial does not show this, but it is the most common job of <code>__init__.py</code> in real libraries: re-export the main names, so users don't need to know your internal file layout — like a TS "barrel" <code>index.ts</code>.</p>
+
+<div class="highlight"><span class="lang">myclient/__init__.py</span><pre><span class="k">from</span> .client <span class="k">import</span> Client
+<span class="k">from</span> .errors <span class="k">import</span> ApiError, NotFound
+
+__all__ = [<span class="s">"Client"</span>, <span class="s">"ApiError"</span>, <span class="s">"NotFound"</span>]
+</pre></div>
+
+<p>Users then write <code>from myclient import Client</code>, and you can move <code>Client</code> to another file later without breaking them. Keep <code>__init__.py</code> otherwise small: everything in it runs on every import of the package.</p>
+
+<p><strong>Pattern: Module-level __getattr__: deprecations and lazy attributes.</strong></p>
+
+<div class="highlight"><span class="lang">mylib/__init__.py (PEP 562, Python 3.7+)</span><pre><span class="k">import</span> warnings
+
+<span class="k">from</span> .client <span class="k">import</span> Client
+
+__all__ = [<span class="s">"Client"</span>]
+
+<span class="k">def</span> __getattr__(name):                    <span class="c"># called only for names NOT found normally</span>
+    <span class="k">if</span> name == <span class="s">"OldClient"</span>:
+        warnings.warn(<span class="s">"OldClient is deprecated; use Client"</span>,
+                      DeprecationWarning, stacklevel=<span class="n">2</span>)
+        <span class="k">return</span> Client
+    <span class="k">raise</span> AttributeError(<span class="s">f"module {__name__!r} has no attribute {name!r}"</span>)
+</pre></div>
+
+<p>A function named <code>__getattr__</code> at module level runs when someone accesses a name that does not exist in the module. Libraries use it to keep old names working with a warning, and to load heavy submodules only on first access. It must raise <code>AttributeError</code> for unknown names, otherwise <code>hasattr</code> and <code>from mylib import x</code> behave strangely.</p>
+
+<h3 id="import-star">6.4.1. Importing <code>*</code> From a Package<a class="headerlink" href="#import-star">¶</a></h3>
+
+<p><code>from sound.effects import *</code> does <strong>not</strong> scan the folder and import every submodule (that would be slow and could run unwanted code). Instead:</p>
+<ul>
+  <li>If the package's <code>__init__.py</code> defines <code>__all__</code>, a list of names, exactly those are imported: <code>__all__ = ["echo", "surround", "reverse"]</code> loads those three submodules.</li>
+  <li>If there is no <code>__all__</code>, you get the names defined in <code>__init__.py</code>, plus any submodules that happen to be loaded already by earlier imports.</li>
+  <li>A name defined in <code>__init__.py</code> wins over a submodule with the same name: if <code>__init__.py</code> defines a function <code>reverse</code>, then <code>"reverse"</code> in <code>__all__</code> means that function, not <code>reverse.py</code>.</li>
+</ul>
+
+<p>Beyond <code>import *</code>, <code>__all__</code> is useful as <strong>documentation of the public API</strong>, and type checkers and documentation tools respect it. As the tutorial says: <code>from package import specific_submodule</code> is the recommended style.</p>
+
+<h3 id="relative">6.4.2. Intra-package References<a class="headerlink" href="#relative">¶</a></h3>
+
+<p>Inside a package you can import siblings in two ways:</p>
+
+<div class="highlight"><span class="lang">sound/effects/surround.py</span><pre><span class="k">from</span> sound.effects <span class="k">import</span> echo     <span class="c"># absolute: full dotted name from the top package</span>
+
+<span class="k">from</span> . <span class="k">import</span> echo                 <span class="c"># relative: . = this package (sound.effects)</span>
+<span class="k">from</span> .. <span class="k">import</span> formats             <span class="c"># .. = parent package (sound)</span>
+<span class="k">from</span> ..filters <span class="k">import</span> equalizer
+</pre></div>
+
+<p>Relative imports look like TS <code>"./echo"</code> and <code>"../formats"</code>, but they work differently: the dots are resolved from the module's <strong>package name</strong> (its <code>__package__</code>), not from its file path. Only the <code>from ... import</code> form allows dots. Both styles are fine; PEP 8 prefers absolute imports, and many projects use relative imports inside a package.</p>
+
+<p><strong>The classic error:</strong> run a module that uses relative imports as a file.</p>
+
+<div class="highlight"><pre>$ python3 shop/cart.py              <span class="c"># cart.py contains: from .pricing import price</span>
+ImportError: attempted relative import with no known parent package
+
+$ python3 -m shop.cart              <span class="c"># run it as a module of its package instead</span>
+total 42
+</pre></div>
+
+<p>When you run a file directly, it becomes <code>__main__</code> with no package, so <code>.</code> means nothing. With <code>-m shop.cart</code> (from the folder that contains <code>shop/</code>), Python imports it as <code>shop.cart</code> and the relative import works. This is the <code>-m</code> rule from chapter 2. The tutorial's version of the advice: the main module should use absolute imports.</p>
+
+<h2 id="three-meanings">"Package" means two things<a class="headerlink" href="#three-meanings">¶</a></h2>
+
+<p>The tutorial does not warn you about this, and it confuses everyone:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Term</th><th>What it is</th><th>.NET analogy</th></tr>
+  <tr><td><strong>Module</strong></td><td>One <code>.py</code> file; what you <code>import</code></td><td>roughly one namespace's worth of code</td></tr>
+  <tr><td><strong>Import package</strong></td><td>A folder of modules with <code>__init__.py</code>; what you <code>import</code></td><td>a namespace hierarchy</td></tr>
+  <tr><td><strong>Distribution package</strong></td><td>What you <code>pip install</code> from PyPI: a <code>.whl</code> file (wheel) containing one or more import packages plus metadata</td><td>a NuGet package (<code>.nupkg</code>) containing assemblies</td></tr>
+</table>
+</div>
+
+<p>The distribution name and the import name are often <strong>different</strong>:</p>
+
+<div class="highlight"><pre>pip install Pillow          →  <span class="k">import</span> PIL
+pip install beautifulsoup4  →  <span class="k">import</span> bs4
+pip install scikit-learn    →  <span class="k">import</span> sklearn
+pip install python-dateutil →  <span class="k">import</span> dateutil
+pip install PyYAML          →  <span class="k">import</span> yaml
+</pre></div>
+
+<p>So when an import fails with <code>ModuleNotFoundError: No module named 'yaml'</code>, the fix is <code>pip install PyYAML</code>, not <code>pip install yaml</code>. Chapter 12 and the packaging topic continue from here.</p>
+
+<div class="admonition tip">
+  <p class="admonition-title">What to take from this chapter</p>
+  <ul>
+    <li>A module is a file and a singleton object. <code>import</code> runs the file once per process and caches it in <code>sys.modules</code>.</li>
+    <li>Top-level code runs on import — keep it free of side effects.</li>
+    <li>No <code>export</code>: everything is importable; <code>_name</code> means internal; <code>__all__</code> lists the public names.</li>
+    <li><code>from x import y</code> copies the binding at that moment; use <code>import x</code> + <code>x.y</code> for values that change.</li>
+    <li>Imports at the top, grouped stdlib / third-party / local; let ruff sort them. <code>lazy import</code> is new in 3.15.</li>
+    <li>Circular imports fail at run time; restructure, or import the module instead of the name.</li>
+    <li><code>if __name__ == "__main__": raise SystemExit(main())</code> is the standard script pattern.</li>
+    <li><code>sys.path</code> decides where imports come from; your script's folder comes first — don't name files <code>random.py</code> or <code>json.py</code>.</li>
+    <li>Ignore <code>__pycache__/</code> in git.</li>
+    <li>Folders with <code>__init__.py</code> are packages; the folder structure <em>is</em> the namespace.</li>
+    <li>Relative imports (<code>from . import x</code>) need the module to run as part of its package: <code>python -m pkg.mod</code>.</li>
+    <li>The name you <code>pip install</code> can differ from the name you <code>import</code>.</li>
+  </ul>
+</div>
+
+<div class="admonition seealso">
+  <p class="admonition-title">See also</p>
+  <ul>
+    <li><a href="https://docs.python.org/3/reference/import.html">The import system</a> — the full, formal description</li>
+    <li><a href="https://docs.python.org/3/library/sys_path_init.html">The initialization of the <code>sys.path</code> module search path</a></li>
+    <li><a href="https://docs.python.org/3/library/__main__.html"><code>__main__</code> — Top-level code environment</a></li>
+    <li><a href="https://peps.python.org/pep-0810/">PEP 810 — Explicit lazy imports</a> (3.15)</li>
+    <li><a href="https://packaging.python.org/en/latest/discussions/distribution-package-vs-import-package/">Distribution package vs. import package</a> (Packaging User Guide)</li>
+  </ul>
+</div>
+
+<p><strong>Next:</strong> <a href="07_input_and_output.html">7. Input and Output</a> — string formatting, files, and JSON.</p>
+
+</main>
+
+<div class="footer">
+  Study notes based on <a href="https://docs.python.org/3/tutorial/modules.html">The Python Tutorial — Modules</a> (© Python Software Foundation), rewritten for a C#/TypeScript developer.
+</div>
+
+</body>
+</html>

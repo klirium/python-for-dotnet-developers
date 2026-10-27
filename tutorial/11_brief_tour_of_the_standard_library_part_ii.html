@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3776ab">
+<title>11. Brief Tour of the Standard Library — Part II — for C# / TypeScript developers</title>
+<style>
+  /* Look and feel modelled on docs.python.org (pydoctheme) */
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+    --mono: menlo, consolas, monospace;
+    --bg: #ffffff;
+    --fg: #222222;
+    --muted: #555555;
+    --link: #0072aa;
+    --link-visited: #6363bb;
+    --link-hover: #0095c4;
+    --bar-bg: #f8f8f8;
+    --bar-border: #cccccc;
+    --heading: #1a1a1a;
+    --rule: #cccccc;
+    --code-bg: #ecf0f3;
+    --pre-bg: #eeffcc;
+    --pre-border: #aacc99;
+    --th-bg: #ededed;
+    --tip-bg: #ddffdd;
+    --tip-border: green;
+    --note-bg: #eeeeee;
+    --note-border: #cccccc;
+    --warn-bg: #ffe4e4;
+    --warn-border: red;
+    --seealso-bg: #ffffcc;
+    --seealso-border: #dddd66;
+    --cs-bg: #f3eefc;
+    --cs-border: #8a63d2;
+    --kw: #007020;
+    --str: #4070a0;
+    --num: #208050;
+    --com: #408090;
+    --prompt: #c65d09;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #222222;
+      --fg: rgba(255,255,255,0.87);
+      --muted: #aaaaaa;
+      --link: #77aaff;
+      --link-visited: #b48ae0;
+      --link-hover: #99c4ff;
+      --bar-bg: #333333;
+      --bar-border: #444444;
+      --heading: #ffffff;
+      --rule: #555555;
+      --code-bg: #424242;
+      --pre-bg: #333333;
+      --pre-border: #555555;
+      --th-bg: #333333;
+      --tip-bg: #2a442a;
+      --tip-border: #4caf50;
+      --note-bg: #333333;
+      --note-border: #555555;
+      --warn-bg: #4a2a2a;
+      --warn-border: #e57373;
+      --seealso-bg: #3d3d24;
+      --seealso-border: #8a8a3a;
+      --cs-bg: #2f2840;
+      --cs-border: #a688e0;
+      --kw: #66d9a6;
+      --str: #8cb4ff;
+      --num: #9ad49a;
+      --com: #8aa8b0;
+      --prompt: #f0a060;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:visited { color: var(--link-visited); }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  .related {
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+    padding: 6px 16px;
+    font-size: 0.9em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+  .related .sep { color: var(--muted); margin: 0 4px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 8px 24px 48px; }
+  h1, h2, h3 { color: var(--heading); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2em; margin: 0.6em 0 0.5em; }
+  h2 { font-size: 1.5em; margin: 1.8em 0 0.6em; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 1.2em; margin: 1.4em 0 0.4em; }
+  .headerlink { visibility: hidden; margin-left: 6px; font-size: 0.8em; }
+  h1:hover .headerlink, h2:hover .headerlink, h3:hover .headerlink { visibility: visible; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .highlight {
+    margin: 12px 0;
+    overflow-x: auto;
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 3px;
+  }
+  .highlight pre { margin: 0; padding: 8px 12px; font-family: var(--mono); font-size: 0.88em; line-height: 1.45; }
+  .highlight .lang { display: block; font-size: 0.75em; color: var(--muted); padding: 4px 12px 0; font-family: var(--sans); }
+  .highlight .k { color: var(--kw); font-weight: bold; }
+  .highlight .s { color: var(--str); }
+  .highlight .n { color: var(--num); }
+  .highlight .c { color: var(--com); font-style: italic; }
+  .highlight .gp { color: var(--prompt); font-weight: bold; }
+
+  .admonition { margin: 16px 0; padding: 2px 14px 6px; border: 1px solid var(--note-border); background: var(--note-bg); border-radius: 3px; }
+  .admonition-title { font-weight: bold; margin: 8px 0 4px; }
+  .admonition p, .admonition ul { margin: 6px 0; }
+  .admonition.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+  .admonition.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+  .admonition.seealso { background: var(--seealso-bg); border-color: var(--seealso-border); }
+  .admonition.compare { background: var(--cs-bg); border-color: var(--cs-border); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { border: 1px solid var(--rule); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); font-weight: 600; }
+
+  details { margin: 10px 0 16px; border: 1px dashed var(--pre-border); border-radius: 3px; padding: 6px 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--link); }
+
+  .footer {
+    border-top: 1px solid var(--bar-border);
+    background: var(--bar-bg);
+    padding: 12px 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) { .body { padding: 8px 16px 40px; } }
+</style>
+</head>
+<body>
+
+<div class="related">
+  <div>
+    <a href="https://docs.python.org/3/">Python 3 docs</a><span class="sep">»</span>
+    <a href="index.html">The Python Tutorial</a><span class="sep">»</span>
+    11. Brief Tour of the Standard Library — Part II
+  </div>
+  <div>
+    <a href="https://docs.python.org/3/tutorial/stdlib2.html">original</a>
+    <span class="sep">|</span>
+    <a href="10_brief_tour_of_the_standard_library.html">← previous</a>
+    <span class="sep">|</span>
+    <a href="index.html">contents</a>
+    <span class="sep">|</span>
+    <a href="12_virtual_environments_and_packages.html">next →</a>
+  </div>
+</div>
+
+<main class="body">
+
+<h1 id="top">11. Brief Tour of the Standard Library — Part II<a class="headerlink" href="#top">¶</a></h1>
+
+<p>The second tour covers modules for "professional" needs: output formatting, templates, binary data, <strong>threads</strong>, <strong>logging</strong>, weak references, specialized lists and <strong>decimal</strong> arithmetic. Two sections here matter far more than their length suggests: <a href="#threading">multi-threading</a>, because Python's threads behave very differently from .NET threads, and <a href="#logging">logging</a>, which every real application needs.</p>
+
+<h2 id="output">11.1. Output Formatting<a class="headerlink" href="#output">¶</a></h2>
+
+<h3 id="reprlib"><code>reprlib</code> and <code>pprint</code><a class="headerlink" href="#reprlib">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> reprlib
+<span class="gp">&gt;&gt;&gt; </span>reprlib.repr(set(<span class="s">'supercalifragilisticexpialidocious'</span>))     <span class="c"># a shortened repr</span>
+"{'a', 'c', 'd', 'e', 'f', 'g', ...}"
+<span class="gp">&gt;&gt;&gt; </span>reprlib.repr(list(range(100)))
+'[0, 1, 2, 3, 4, 5, ...]'
+</pre></div>
+
+<p><code>reprlib.repr</code> cuts long or deeply nested values — useful in log messages, so one huge list does not flood the log. <code>pprint</code> ("pretty print") adds line breaks and indentation when a value does not fit on one line:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> pprint
+<span class="gp">&gt;&gt;&gt; </span>t = [[[[<span class="s">'black'</span>, <span class="s">'cyan'</span>], <span class="s">'white'</span>, [<span class="s">'green'</span>, <span class="s">'red'</span>]], [[<span class="s">'magenta'</span>, <span class="s">'yellow'</span>], <span class="s">'blue'</span>]]]
+<span class="gp">&gt;&gt;&gt; </span>pprint.pprint(t, width=30)
+[[[['black', 'cyan'],
+   'white',
+   ['green', 'red']],
+  [['magenta', 'yellow'],
+   'blue']]]
+<span class="gp">&gt;&gt;&gt; </span>pprint.pp(config)        <span class="c"># 3.8+: like pprint() but keeps dict order (pprint() sorts dict keys)</span>
+</pre></div>
+
+<p>Use it in the REPL and debugging to inspect nested JSON-like data — similar to the debugger's tree view or <code>console.dir</code>. (For JSON specifically, <code>json.dumps(data, indent=2)</code> also works well.)</p>
+
+<h3 id="textwrap"><code>textwrap</code><a class="headerlink" href="#textwrap">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> textwrap
+<span class="gp">&gt;&gt;&gt; </span>doc = <span class="s">"""The wrap() method is just like fill() except that it returns
+<span class="gp">... </span>a list of strings instead of one big string with newlines to separate
+<span class="gp">... </span>the wrapped lines."""</span>
+<span class="gp">&gt;&gt;&gt; </span>print(textwrap.fill(doc, width=40))
+The wrap() method is just like fill()
+except that it returns a list of strings
+instead of one big string with newlines
+to separate the wrapped lines.
+<span class="gp">&gt;&gt;&gt; </span>textwrap.shorten(<span class="s">"Hello world, this is long"</span>, width=15)
+'Hello [...]'
+<span class="gp">&gt;&gt;&gt; </span>textwrap.dedent(<span class="s">"    a\n      b\n"</span>)     <span class="c"># remove common leading indentation</span>
+'a\n  b\n'
+</pre></div>
+
+<p><code>dedent</code> is the one you will use most: it fixes indented triple-quoted strings inside functions (chapter 3 noted that Python, unlike C# raw strings, does not strip indentation for you). <code>indent(text, "&gt; ")</code> adds a prefix to every line.</p>
+
+<h3 id="locale"><code>locale</code> — culture-specific formats<a class="headerlink" href="#locale">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> locale
+<span class="gp">&gt;&gt;&gt; </span>locale.setlocale(locale.LC_ALL, <span class="s">'en_US.UTF-8'</span>)    <span class="c"># Windows name: 'English_United States.1252'</span>
+'en_US.UTF-8'
+<span class="gp">&gt;&gt;&gt; </span>conv = locale.localeconv()                        <span class="c"># a dict of the locale's conventions</span>
+<span class="gp">&gt;&gt;&gt; </span>x = 1234567.8
+<span class="gp">&gt;&gt;&gt; </span>locale.format_string(<span class="s">"%d"</span>, x, grouping=True)
+'1,234,567'
+<span class="gp">&gt;&gt;&gt; </span>locale.format_string(<span class="s">"%s%.*f"</span>, (conv[<span class="s">'currency_symbol'</span>], conv[<span class="s">'frac_digits'</span>], x), grouping=True)
+'$1,234,567.80'
+<span class="gp">&gt;&gt;&gt; </span>locale.setlocale(locale.LC_ALL, <span class="s">'de_DE.UTF-8'</span>)
+<span class="gp">&gt;&gt;&gt; </span>locale.format_string(<span class="s">"%.2f"</span>, x, grouping=True)
+'1.234.567,80'
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C#:</strong> culture is per thread (<code>CultureInfo.CurrentCulture</code>) or passed per call (<code>x.ToString("N2", culture)</code>).</p>
+  <p><strong>Python:</strong> <code>setlocale</code> changes a <strong>process-wide</strong> C-library setting. It is not thread-safe, it can affect other libraries, and locale names differ between operating systems (<code>de_DE.UTF-8</code> vs <code>German_Germany.1252</code>). Normal formatting (<code>f"{x:,.2f}"</code>) ignores the locale completely (chapter 7).</p>
+  <p><strong>In practice:</strong> for user-facing formatting in several languages, use the third-party <strong>Babel</strong> library (<code>format_currency(x, "EUR", locale="de_DE")</code>), which works per call like .NET. Translations of UI strings use <code>gettext</code> or Babel.</p>
+</div>
+
+<h2 id="templating">11.2. Templating<a class="headerlink" href="#templating">¶</a></h2>
+
+<p><code>string.Template</code> (introduced in chapter 7) uses <code>$name</code> placeholders. It is simple enough for end users to edit, and it cannot run code or read attributes — so templates from users or config files are safe.</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> string <span class="k">import</span> Template
+<span class="gp">&gt;&gt;&gt; </span>t = Template(<span class="s">'${village}folk send $$10 to $cause.'</span>)   <span class="c"># ${} when letters follow; $$ = literal $</span>
+<span class="gp">&gt;&gt;&gt; </span>t.substitute(village=<span class="s">'Nottingham'</span>, cause=<span class="s">'the ditch fund'</span>)
+'Nottinghamfolk send $10 to the ditch fund.'
+<span class="gp">&gt;&gt;&gt; </span>t = Template(<span class="s">'Return the $item to $owner.'</span>)
+<span class="gp">&gt;&gt;&gt; </span>t.substitute(item=<span class="s">'unladen swallow'</span>)
+KeyError: 'owner'
+<span class="gp">&gt;&gt;&gt; </span>t.safe_substitute(item=<span class="s">'unladen swallow'</span>)               <span class="c"># leaves missing ones alone</span>
+'Return the unladen swallow to $owner.'
+</pre></div>
+
+<p>A subclass can change the delimiter — a small example of customizing behavior through a class attribute (chapter 9):</p>
+
+<div class="highlight"><pre><span class="k">import</span> time, os.path
+<span class="k">from</span> string <span class="k">import</span> Template
+
+<span class="k">class</span> BatchRename(Template):
+    delimiter = <span class="s">'%'</span>                       <span class="c"># class attribute overrides the base's '$'</span>
+
+photofiles = [<span class="s">'img_1074.jpg'</span>, <span class="s">'img_1076.jpg'</span>, <span class="s">'img_1077.jpg'</span>]
+t = BatchRename(<span class="s">'Ashley_%n%f'</span>)          <span class="c"># the tutorial reads this from input()</span>
+date = time.strftime(<span class="s">'%d%b%y'</span>)
+<span class="k">for</span> i, filename <span class="k">in</span> enumerate(photofiles):
+    base, ext = os.path.splitext(filename)
+    print(f<span class="s">"{filename} --&gt; {t.substitute(d=date, n=i, f=ext)}"</span>)
+<span class="c"># img_1074.jpg --&gt; Ashley_0.jpg</span>
+<span class="c"># img_1076.jpg --&gt; Ashley_1.jpg</span>
+<span class="c"># img_1077.jpg --&gt; Ashley_2.jpg</span>
+</pre></div>
+
+<p>The tutorial suggests templates for separating logic from output formats such as HTML reports. For real HTML, e-mails or config files with loops and conditions, Python projects use <strong>Jinja2</strong> (Flask's and Ansible's template engine) — comparable to Razor or Handlebars.</p>
+
+<h2 id="struct">11.3. Working with Binary Data Record Layouts<a class="headerlink" href="#struct">¶</a></h2>
+
+<p><code>struct</code> converts between Python values and packed binary data, described by a <strong>format string</strong>:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> struct
+<span class="gp">&gt;&gt;&gt; </span>packed = struct.pack(<span class="s">'&lt;IHb'</span>, 1, 2, -3)     <span class="c"># &lt; little-endian; I = uint32, H = uint16, b = int8</span>
+<span class="gp">&gt;&gt;&gt; </span>packed
+b'\x01\x00\x00\x00\x02\x00\xfd'
+<span class="gp">&gt;&gt;&gt; </span>struct.unpack(<span class="s">'&lt;IHb'</span>, packed)               <span class="c"># always returns a tuple</span>
+(1, 2, -3)
+<span class="gp">&gt;&gt;&gt; </span>(1024).to_bytes(4, <span class="s">'little'</span>), int.from_bytes(<span class="s">b'\x00\x04'</span>, <span class="s">'big'</span>)   <span class="c"># single ints</span>
+(b'\x00\x04\x00\x00', 4)
+</pre></div>
+
+<p>The tutorial's example reads the first three file headers of a ZIP archive by hand (the <code>zipfile</code> module does this properly). Each local file header starts with a fixed layout, so the code skips 14 bytes, unpacks 16 bytes as <code>'&lt;IIIHH'</code> (CRC-32, compressed size, uncompressed size, file name length, extra field length), then slices out the name:</p>
+
+<div class="highlight"><pre><span class="k">import</span> struct
+
+<span class="k">with</span> open(<span class="s">'myfile.zip'</span>, <span class="s">'rb'</span>) <span class="k">as</span> f:
+    data = f.read()
+
+start = <span class="n">0</span>
+<span class="k">for</span> i <span class="k">in</span> range(<span class="n">3</span>):                       <span class="c"># show the first 3 file headers</span>
+    start += <span class="n">14</span>
+    fields = struct.unpack(<span class="s">'&lt;IIIHH'</span>, data[start:start+<span class="n">16</span>])
+    crc32, comp_size, uncomp_size, filenamesize, extra_size = fields
+    start += <span class="n">16</span>
+    filename = data[start:start+filenamesize]
+    start += filenamesize
+    extra = data[start:start+extra_size]
+    print(filename, hex(crc32), comp_size, uncomp_size)
+    start += extra_size + comp_size      <span class="c"># skip to the next header</span>
+
+<span class="c"># b'a.txt' 0x3610a686 5 5     (for a zip I created with three small files)</span>
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> <code>BinaryReader.ReadUInt32()</code> or <code>BinaryPrimitives.ReadUInt32LittleEndian(span)</code>, or <code>MemoryMarshal.Cast</code> to a <code>[StructLayout]</code> struct.</p>
+  <p><strong>Python:</strong> one format string describes the whole record. The first character sets byte order and alignment: <code>&lt;</code> little-endian, <code>&gt;</code> or <code>!</code> big-endian/network, <code>@</code> (default) native order <strong>with C alignment padding</strong> — always specify <code>&lt;</code> or <code>&gt;</code> for file and network formats. Codes: <code>b/B</code> 8-bit, <code>h/H</code> 16-bit, <code>i/I</code> 32-bit, <code>q/Q</code> 64-bit (lower case = signed), <code>f/d</code> float/double, <code>4s</code> 4 bytes.</p>
+</div>
+
+<p>Slicing <code>bytes</code> (<code>data[start:start+16]</code>) makes a copy. For large binary buffers, <code>memoryview(data)[a:b]</code> slices without copying — like <code>Span&lt;byte&gt;</code>.</p>
+
+<p><strong>Trap: forgetting the byte-order character adds padding.</strong> Without a prefix, <code>struct</code> uses <code>@</code>, which means the native byte order <em>and</em> C struct alignment. Fields are padded to their natural boundaries, so the record has a different size from what the file format says:</p>
+
+<div class="highlight"><span class="lang">calcsize shows the padding</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> struct
+<span class="gp">&gt;&gt;&gt; </span>struct.calcsize(<span class="s">"BI"</span>)       <span class="c"># native: 1 byte, 3 padding bytes, 4 bytes</span>
+8
+<span class="gp">&gt;&gt;&gt; </span>struct.calcsize(<span class="s">"&lt;BI"</span>)      <span class="c"># standard sizes, no padding</span>
+5
+<span class="gp">&gt;&gt;&gt; </span>struct.unpack(<span class="s">"&lt;BI"</span>, <span class="s">b"\x01\x02\x00\x00\x00"</span>)
+(1, 2)
+<span class="gp">&gt;&gt;&gt; </span>struct.unpack(<span class="s">"BI"</span>, <span class="s">b"\x01\x02\x00\x00\x00"</span>)
+Traceback (most recent call last):
+  ...
+struct.error: unpack requires a buffer of 8 bytes
+</pre></div>
+
+<p>This is the difference between <code>[StructLayout(LayoutKind.Sequential, Pack = 1)]</code> and the default layout in C#. Native mode exists for talking to C code on the same machine. For files and network protocols, always start the format with <code>&lt;</code> or <code>&gt;</code>, and check the record size with <code>calcsize</code> once.</p>
+
+<h2 id="threading">11.4. Multi-threading<a class="headerlink" href="#threading">¶</a></h2>
+
+<p>The tutorial's example runs a ZIP job in a background thread while the main program continues:</p>
+
+<div class="highlight"><pre><span class="k">import</span> threading, zipfile
+
+<span class="k">class</span> AsyncZip(threading.Thread):
+    <span class="k">def</span> __init__(self, infile, outfile):
+        super().__init__()
+        self.infile = infile
+        self.outfile = outfile
+
+    <span class="k">def</span> run(self):                                   <span class="c"># runs in the new thread</span>
+        <span class="k">with</span> zipfile.ZipFile(self.outfile, <span class="s">'w'</span>, zipfile.ZIP_DEFLATED) <span class="k">as</span> f:
+            f.write(self.infile)
+        print(<span class="s">'Finished background zip of:'</span>, self.infile)
+
+background = AsyncZip(<span class="s">'mydata.txt'</span>, <span class="s">'myarchive.zip'</span>)
+background.start()
+print(<span class="s">'The main program continues to run in foreground.'</span>)
+background.join()                                  <span class="c"># wait, like Thread.Join()</span>
+print(<span class="s">'Main program waited until background was done.'</span>)
+</pre></div>
+
+<p>Subclassing <code>Thread</code> works, but it is the old style. Usually you pass a function: <code>threading.Thread(target=work, args=(...)).start()</code>. And most of the time you don't create threads yourself at all — you use a <strong>pool</strong> (<a href="#futures">below</a>).</p>
+
+<h3 id="gil">The GIL: why Python threads are different<a class="headerlink" href="#gil">¶</a></h3>
+
+<p>Standard CPython has a <strong>Global Interpreter Lock (GIL)</strong>: only one thread executes Python bytecode at any moment. Threads take turns. A thread releases the GIL while it waits for I/O (network, disk, <code>sleep</code>) and many C libraries (NumPy, compression, hashing) release it during heavy work. The consequences, measured on a normal Python 3.14:</p>
+
+<div class="highlight"><pre><span class="c"># I/O-bound: 5 tasks that each wait 0.2 s, in a pool of 5 threads</span>
+5 sleeps of 0.2s took 0.2s              <span class="c"># real parallelism while waiting</span>
+
+<span class="c"># CPU-bound: 4 pure-Python loops</span>
+CPU: sequential 0.33s, 4 threads 0.30s  <span class="c"># NO speed-up: only one thread runs Python at a time</span>
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>.NET:</strong> threads run truly in parallel on all cores; <code>Parallel.For</code> speeds up CPU work.</p>
+  <p><strong>Python (standard build):</strong> threads help with <strong>I/O-bound</strong> work (HTTP calls, database queries, file access), but not with <strong>CPU-bound</strong> pure-Python code. For CPU work, use <strong>processes</strong> (<code>ProcessPoolExecutor</code>, <code>multiprocessing</code>) — each process has its own interpreter and its own GIL — or push the work into a C-backed library like NumPy.</p>
+  <p><strong>Node:</strong> closer to Python's situation — one JS thread, async I/O, and worker threads for CPU work.</p>
+</div>
+
+<p>This is changing. Python 3.13 introduced an optional <strong>free-threaded</strong> build without the GIL (<a href="https://peps.python.org/pep-0703/">PEP 703</a>); since 3.14 it is officially supported (<a href="https://peps.python.org/pep-0779/">PEP 779</a>), installed as a separate executable such as <code>python3.14t</code>. It is <strong>not</strong> the default build yet, and some C extensions still need updates. You can check what you are running with <code>sys._is_gil_enabled()</code>. Python 3.14 also added <code>concurrent.interpreters</code> and <code>InterpreterPoolExecutor</code>: several isolated interpreters in one process, each with its own GIL.</p>
+
+<div class="admonition warning">
+  <p class="admonition-title">The GIL does not make your code thread-safe</p>
+  <p>The GIL protects the interpreter's internals, not your data. <code>counter += 1</code> is several bytecode steps (read, add, store), and a thread switch can happen between them, so updates can be lost. Shared mutable state still needs a lock — exactly as in C#. And on the free-threaded build, there is no GIL at all.</p>
+</div>
+
+<h3 id="sync">Coordinating threads<a class="headerlink" href="#sync">¶</a></h3>
+
+<p>The <code>threading</code> module has the usual primitives: <code>Lock</code>, <code>RLock</code>, <code>Event</code>, <code>Condition</code>, <code>Semaphore</code>, <code>Barrier</code>. Locks are context managers:</p>
+
+<div class="highlight"><pre>lock = threading.Lock()
+counter = <span class="n">0</span>
+
+<span class="k">def</span> increment():
+    <span class="k">global</span> counter
+    <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">100_000</span>):
+        <span class="k">with</span> lock:                 <span class="c"># C#: lock (sync) { counter++; }</span>
+            counter += <span class="n">1</span>
+</pre></div>
+
+<p>The tutorial's advice is the best part of this section: <strong>don't share state; send messages</strong>. Let one thread own a resource and feed it work through a <code>queue.Queue</code>, which is thread-safe (like <code>BlockingCollection&lt;T&gt;</code> or <code>Channel&lt;T&gt;</code>):</p>
+
+<div class="highlight"><pre><span class="k">import</span> queue, threading
+
+q = queue.Queue()
+
+<span class="k">def</span> worker():
+    <span class="k">while</span> (item := q.get()) <span class="k">is not</span> None:    <span class="c"># blocks until an item arrives</span>
+        print(<span class="s">"processed"</span>, item)
+        q.task_done()
+    q.task_done()
+
+threading.Thread(target=worker, daemon=True).start()   <span class="c"># daemon = don't keep the process alive</span>
+<span class="k">for</span> item <span class="k">in</span> [<span class="s">"a"</span>, <span class="s">"b"</span>]:
+    q.put(item)
+q.put(None)                                <span class="c"># a "sentinel" that tells the worker to stop</span>
+q.join()                                   <span class="c"># wait until every item is marked done</span>
+</pre></div>
+
+<h3 id="futures">Thread and process pools: <code>concurrent.futures</code><a class="headerlink" href="#futures">¶</a></h3>
+
+<p>The tutorial skips the API you will use most. <code>concurrent.futures</code> runs functions in a pool and gives back <strong>futures</strong> — the closest thing to <code>Task.Run</code> and <code>Task&lt;T&gt;</code>:</p>
+
+<div class="highlight"><pre><span class="k">from</span> concurrent.futures <span class="k">import</span> ThreadPoolExecutor, ProcessPoolExecutor, as_completed
+
+<span class="k">with</span> ThreadPoolExecutor(max_workers=<span class="n">8</span>) <span class="k">as</span> pool:           <span class="c"># I/O-bound work</span>
+    pages = list(pool.map(download, urls))                <span class="c"># results in input order</span>
+
+<span class="k">with</span> ProcessPoolExecutor() <span class="k">as</span> pool:                     <span class="c"># CPU-bound work, one process per core</span>
+    futures = [pool.submit(resize, path) <span class="k">for</span> path <span class="k">in</span> images]   <span class="c"># submit = Task.Run</span>
+    <span class="k">for</span> fut <span class="k">in</span> as_completed(futures):                     <span class="c"># like Task.WhenAny in a loop</span>
+        print(fut.result())                               <span class="c"># .result() = .Result; re-raises exceptions</span>
+</pre></div>
+
+<p>The <code>with</code> block waits for all work to finish (<code>shutdown(wait=True)</code>). With processes, arguments and results are <strong>pickled</strong> and sent between processes, so they must be picklable, and the worker function must be importable (defined at module level). On macOS and Windows, a script that starts processes must protect its top-level code with <code>if __name__ == "__main__":</code> (chapter 6), because each child process imports the main module again.</p>
+
+<p><strong>Trap: an exception in a submitted task is silent until you ask for the result.</strong> The pool catches the exception and stores it in the future. If nobody calls <code>.result()</code>, nobody ever sees it:</p>
+
+<div class="highlight"><span class="lang">The error disappears</span><pre><span class="k">from</span> concurrent.futures <span class="k">import</span> ThreadPoolExecutor
+
+<span class="k">def</span> parse(text):
+    <span class="k">return</span> int(text)
+
+<span class="k">with</span> ThreadPoolExecutor() <span class="k">as</span> pool:
+    <span class="k">for</span> text <span class="k">in</span> [<span class="s">"1"</span>, <span class="s">"x"</span>, <span class="s">"3"</span>]:
+        pool.submit(parse, text)        <span class="c"># result never read: the ValueError for "x" is lost</span>
+print(<span class="s">"done, no error shown"</span>)
+</pre></div>
+
+<p>This is the same as a C# <code>Task</code> that nobody awaits. <code>pool.map</code> has the opposite problem: it re-raises the first exception while you iterate, and the results after it are lost. When some tasks may fail, keep a mapping from each future to its input, and handle each result on its own:</p>
+
+<div class="highlight"><span class="lang">Per-task error handling with as_completed</span><pre><span class="k">from</span> concurrent.futures <span class="k">import</span> ThreadPoolExecutor, as_completed
+
+<span class="k">def</span> parse(text):
+    <span class="k">return</span> int(text)
+
+inputs = [<span class="s">"1"</span>, <span class="s">"x"</span>, <span class="s">"3"</span>]
+results, errors = {}, {}
+<span class="k">with</span> ThreadPoolExecutor(max_workers=<span class="n">4</span>) <span class="k">as</span> pool:
+    future_to_input = {pool.submit(parse, t): t <span class="k">for</span> t <span class="k">in</span> inputs}
+    <span class="k">for</span> fut <span class="k">in</span> as_completed(future_to_input):
+        t = future_to_input[fut]
+        <span class="k">try</span>:
+            results[t] = fut.result()
+        <span class="k">except</span> ValueError <span class="k">as</span> e:
+            errors[t] = e
+
+print(sorted(results.items()))     <span class="c"># [('1', 1), ('3', 3)]</span>
+print(list(errors))                <span class="c"># ['x']</span>
+</pre></div>
+
+<p><code>fut.result(timeout=5)</code> waits at most 5 seconds and raises <code>TimeoutError</code> after that. Be aware that a running thread cannot be killed; the timeout only stops <em>waiting</em>. To make a thread stop, it must check a flag such as a <code>threading.Event</code>, much like a C# <code>CancellationToken</code>.</p>
+
+<h3 id="which-concurrency">Threads, processes or asyncio?<a class="headerlink" href="#which-concurrency">¶</a></h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Tool</th><th>Good for</th><th>Closest .NET idea</th></tr>
+  <tr><td><code>asyncio</code> (<code>async</code>/<code>await</code>)</td><td>many concurrent I/O operations (thousands of sockets) in one thread</td><td><code>async</code>/<code>await</code> with <code>Task</code> (but single-threaded, like Node)</td></tr>
+  <tr><td>threads / <code>ThreadPoolExecutor</code></td><td>I/O with blocking libraries; background jobs</td><td><code>Task.Run</code>, <code>ThreadPool</code></td></tr>
+  <tr><td>processes / <code>ProcessPoolExecutor</code></td><td>CPU-bound pure Python</td><td><code>Parallel.For</code> (but with process isolation)</td></tr>
+  <tr><td>free-threaded build (3.13t/3.14t)</td><td>CPU-bound threads, if all your libraries support it</td><td>ordinary .NET threads</td></tr>
+</table>
+</div>
+
+<p>Asyncio gets its own topic later. The short version: in Python, <code>async</code> is a separate, explicit world — an <code>async def</code> function needs an event loop (<code>asyncio.run(main())</code>), and calling blocking code from it freezes everything.</p>
+
+<h2 id="logging">11.5. Logging<a class="headerlink" href="#logging">¶</a></h2>
+
+<div class="highlight"><pre><span class="k">import</span> logging
+logging.debug(<span class="s">'Debugging information'</span>)
+logging.info(<span class="s">'Informational message'</span>)
+logging.warning(<span class="s">'Warning:config file %s not found'</span>, <span class="s">'server.conf'</span>)
+logging.error(<span class="s">'Error occurred'</span>)
+logging.critical(<span class="s">'Critical error -- shutting down'</span>)
+</pre></div>
+
+<div class="highlight"><pre>WARNING:root:Warning:config file server.conf not found
+ERROR:root:Error occurred
+CRITICAL:root:Critical error -- shutting down
+</pre></div>
+
+<p>By default, only <code>WARNING</code> and above are shown, on <code>stderr</code>, in the format <code>LEVEL:loggername:message</code>. The levels are <code>DEBUG</code> (10), <code>INFO</code> (20), <code>WARNING</code> (30), <code>ERROR</code> (40), <code>CRITICAL</code> (50) — the same idea as .NET's <code>LogLevel</code>.</p>
+
+<p>The tutorial stops here. This is how logging is used in real applications:</p>
+
+<div class="highlight"><span class="lang">myapp/payments.py — in every module</span><pre><span class="k">import</span> logging
+
+log = logging.getLogger(__name__)          <span class="c"># named after the module: "myapp.payments"</span>
+
+<span class="k">def</span> charge(order_id: int, amount: float) -&gt; None:
+    log.info(<span class="s">"charging order %s: %.2f"</span>, order_id, amount)   <span class="c"># %-args: formatted only if enabled</span>
+    <span class="k">try</span>:
+        ...
+    <span class="k">except</span> PaymentError:
+        log.exception(<span class="s">"charge failed for order %s"</span>, order_id) <span class="c"># ERROR + traceback</span>
+        <span class="k">raise</span>
+</pre></div>
+
+<div class="highlight"><span class="lang">main.py — configure ONCE, at the entry point</span><pre><span class="k">import</span> logging
+
+<span class="k">def</span> main() -&gt; None:
+    logging.basicConfig(
+        level=logging.INFO,
+        format=<span class="s">"%(asctime)s %(levelname)-8s %(name)s: %(message)s"</span>,
+    )
+    logging.getLogger(<span class="s">"httpx"</span>).setLevel(logging.WARNING)    <span class="c"># quieter third-party logs</span>
+    ...
+</pre></div>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>.NET equivalent:</strong> <code>ILogger&lt;PaymentsService&gt;</code> injected by DI, configured once in <code>Program.cs</code> with providers and level filters per category.</p>
+  <p><strong>Python:</strong> <code>logging.getLogger(__name__)</code> at module level instead of DI. Loggers form a <strong>hierarchy by dotted name</strong>: <code>"myapp.payments"</code> passes its records up to <code>"myapp"</code> and then to the root logger, so you configure handlers once on the root (or on <code>"myapp"</code>) and set levels per branch — like log categories in <code>appsettings.json</code>.</p>
+  <p><strong>Parts:</strong> <em>loggers</em> (where you log), <em>handlers</em> (where records go: console, file, rotating file, syslog, HTTP…), <em>formatters</em> (the text layout), <em>filters</em>.</p>
+</div>
+
+<p>Rules that save trouble:</p>
+<ul>
+  <li><strong>Libraries never configure logging</strong> (no <code>basicConfig</code> in library code). They only call <code>getLogger(__name__)</code>. The application decides where logs go.</li>
+  <li>Pass values as arguments (<code>log.info("x=%s", x)</code>), not f-strings — formatting is skipped when the level is disabled (chapter 7).</li>
+  <li>Use <code>log.exception(...)</code> inside <code>except</code> to include the traceback (chapter 8).</li>
+  <li>Configuration can come from a dict or file with <code>logging.config.dictConfig</code> — the "user editable configuration file" the tutorial mentions.</li>
+  <li>For JSON / structured logs (like Serilog), people use <strong>structlog</strong> or a JSON formatter; <strong>loguru</strong> is a popular simpler alternative.</li>
+</ul>
+
+<p><strong>Trap: a second <code>basicConfig</code> does nothing.</strong> <code>basicConfig</code> only configures the root logger if it has no handlers yet. And the module-level functions (<code>logging.info()</code>, <code>logging.warning()</code>…) call <code>basicConfig()</code> for you, with the defaults, the first time they find no handler. So one early log call, often inside an imported module, decides the configuration:</p>
+
+<div class="highlight"><span class="lang">The first call wins</span><pre><span class="k">import</span> logging
+
+logging.warning(<span class="s">"starting"</span>)                       <span class="c"># implicitly calls basicConfig()</span>
+logging.basicConfig(level=logging.DEBUG)          <span class="c"># ignored: root already has a handler</span>
+logging.debug(<span class="s">"you will not see this"</span>)
+
+logging.basicConfig(level=logging.DEBUG, force=<span class="k">True</span>)   <span class="c"># 3.8+: remove old handlers, configure again</span>
+logging.debug(<span class="s">"now you do"</span>)
+</pre></div>
+
+<p>The cure is the rule above: configure logging once, as the <strong>first</strong> thing in <code>main()</code>, and in modules use <code>log = logging.getLogger(__name__)</code> rather than the module-level functions. A typical application setup:</p>
+
+<div class="highlight"><span class="lang">A realistic basicConfig</span><pre><span class="k">import</span> logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format=<span class="s">"%(asctime)s %(levelname)-8s %(name)s: %(message)s"</span>,
+)
+logging.getLogger(<span class="s">"urllib3"</span>).setLevel(logging.WARNING)     <span class="c"># quiet a chatty library</span>
+log = logging.getLogger(__name__)
+log.info(<span class="s">"loaded %d rows"</span>, <span class="n">42</span>)
+<span class="c"># 2026-10-28 14:05:01,123 INFO     __main__: loaded 42 rows</span>
+</pre></div>
+
+<p><code>%(name)s</code> prints the logger name, which is the dotted module name, so every line shows where it came from. Setting the level of one library's logger is the Python version of <code>"Logging": { "LogLevel": { "System.Net.Http": "Warning" } }</code> in <code>appsettings.json</code>.</p>
+
+<h2 id="weakref">11.6. Weak References<a class="headerlink" href="#weakref">¶</a></h2>
+
+<p>How CPython frees memory: every object has a <strong>reference count</strong>; when it drops to zero, the object is freed <em>immediately</em>. A separate <strong>cycle collector</strong> (<code>gc</code> module) finds groups of objects that refer only to each other. This is a CPython implementation detail — PyPy, for example, uses a tracing GC like .NET — so never rely on <em>when</em> an object is freed (that is why chapter 7 insists on <code>with</code> for files).</p>
+
+<p>A normal reference keeps an object alive. A <strong>weak reference</strong> does not. <code>WeakValueDictionary</code> is a dict whose entries disappear when their object dies — useful for caches of objects that are expensive to create:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> weakref
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span> A:
+<span class="gp">... </span>    <span class="k">def</span> __init__(self, value):
+<span class="gp">... </span>        self.value = value
+<span class="gp">... </span>    <span class="k">def</span> __repr__(self):
+<span class="gp">... </span>        <span class="k">return</span> str(self.value)
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span>a = A(10)                       <span class="c"># a strong reference</span>
+<span class="gp">&gt;&gt;&gt; </span>d = weakref.WeakValueDictionary()
+<span class="gp">&gt;&gt;&gt; </span>d[<span class="s">'primary'</span>] = a                <span class="c"># does not keep the object alive</span>
+<span class="gp">&gt;&gt;&gt; </span>d[<span class="s">'primary'</span>]
+10
+<span class="gp">&gt;&gt;&gt; </span><span class="k">del</span> a                           <span class="c"># remove the name a...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'primary'</span> <span class="k">in</span> d                  <span class="c"># ...but the REPL's _ still holds the object it just displayed</span>
+True
+<span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> gc
+<span class="gp">&gt;&gt;&gt; </span>gc.collect()                    <span class="c"># the official tutorial's step: no cycles here, so it frees nothing (0)</span>
+0
+<span class="gp">&gt;&gt;&gt; </span><span class="s">'primary'</span> <span class="k">in</span> d                  <span class="c"># the last strong reference is gone</span>
+False
+</pre></div>
+
+<p><strong>Trap: the REPL keeps objects alive.</strong> The REPL stores the last displayed value in <code>_</code> (chapter 2), and that is a normal strong reference. After <code>d['primary']</code> showed <code>10</code>, <code>_</code> kept the object alive, so <code>del a</code> was not enough. Displaying <code>True</code> then replaced <code>_</code>, which released the object. The official tutorial calls <code>gc.collect()</code> right after <code>del a</code>. That works for the same reason: its printed result replaces <code>_</code>. There is no reference cycle for it to collect. In a script there is no <code>_</code>, and CPython frees the object at the moment of <code>del a</code>.</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# equivalent:</strong> <code>WeakReference&lt;T&gt;</code>; <code>weakref.WeakKeyDictionary</code> ≈ <code>ConditionalWeakTable</code> (attach data to objects you don't own).</p>
+  <p><strong>Important difference:</strong> not every object supports weak references. Instances of your own classes do; <code>int</code>, <code>str</code>, <code>list</code> and <code>dict</code> do <strong>not</strong> (<code>TypeError: cannot create weak reference to 'list' object</code>).</p>
+</div>
+
+<p>You will rarely need <code>weakref</code> directly. For ordinary caching, use <code>functools.cache</code> / <code>lru_cache</code> (a decorator, chapter 9) — but note that those hold strong references to arguments and results.</p>
+
+<h2 id="lists">11.7. Tools for Working with Lists<a class="headerlink" href="#lists">¶</a></h2>
+
+<h3 id="array"><code>array</code><a class="headerlink" href="#array">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> array <span class="k">import</span> array
+<span class="gp">&gt;&gt;&gt; </span>a = array(<span class="s">'H'</span>, [4000, 10, 700, 22222])     <span class="c"># 'H' = unsigned 16-bit, same codes as struct</span>
+<span class="gp">&gt;&gt;&gt; </span>sum(a)
+26932
+<span class="gp">&gt;&gt;&gt; </span>a[1:3]
+array('H', [10, 700])
+<span class="gp">&gt;&gt;&gt; </span>a.append(70000)
+OverflowError: unsigned short is greater than maximum
+</pre></div>
+
+<p>A <code>list</code> stores references to full Python <code>int</code> objects (each one a separate heap object). An <code>array</code> stores the raw numbers compactly, like a C# <code>ushort[]</code> or a JS <code>Uint16Array</code>, and enforces the type. In practice, numeric arrays are almost always <strong>NumPy</strong> arrays, which add fast vectorized math.</p>
+
+<h3 id="deque"><code>deque</code><a class="headerlink" href="#deque">¶</a></h3>
+
+<p>Covered in chapter 5: fast appends and pops at <strong>both</strong> ends (O(1)), slower access in the middle. The classic use is a breadth-first search queue:</p>
+
+<div class="highlight"><pre><span class="k">from</span> collections <span class="k">import</span> deque
+
+<span class="k">def</span> breadth_first_search(start):
+    unsearched = deque([start])
+    <span class="k">while</span> unsearched:
+        node = unsearched.popleft()
+        <span class="k">for</span> m <span class="k">in</span> gen_moves(node):
+            <span class="k">if</span> is_goal(m):
+                <span class="k">return</span> m
+            unsearched.append(m)
+</pre></div>
+
+<h3 id="bisect"><code>bisect</code> — binary search on sorted lists<a class="headerlink" href="#bisect">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> bisect
+<span class="gp">&gt;&gt;&gt; </span>scores = [(100, <span class="s">'perl'</span>), (200, <span class="s">'tcl'</span>), (400, <span class="s">'lua'</span>), (500, <span class="s">'python'</span>)]
+<span class="gp">&gt;&gt;&gt; </span>bisect.insort(scores, (300, <span class="s">'ruby'</span>))         <span class="c"># insert, keeping the list sorted</span>
+<span class="gp">&gt;&gt;&gt; </span>scores
+[(100, 'perl'), (200, 'tcl'), (300, 'ruby'), (400, 'lua'), (500, 'python')]
+<span class="gp">&gt;&gt;&gt; </span>bisect.bisect_left([1, 3, 5], 4)              <span class="c"># position where 4 would go</span>
+2
+</pre></div>
+
+<p>Like <code>List&lt;T&gt;.BinarySearch</code> (which returns the bitwise complement of the insertion point; Python returns the position directly). Finding the position is O(log n), but <code>insort</code> still shifts items, so insertion is O(n). Since 3.10 the functions accept <code>key=</code>. For a real sorted collection, the third-party <strong>sortedcontainers</strong> package is the standard choice (like <code>SortedList&lt;K,V&gt;</code>).</p>
+
+<p><strong>Pattern: a lookup table for ranges.</strong> <code>bisect</code> is also a neat way to map a number to a band (grades, tax brackets, price tiers) without an <code>if</code>/<code>elif</code> chain:</p>
+
+<div class="highlight"><span class="lang">Score to grade</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> bisect
+<span class="gp">&gt;&gt;&gt; </span>BREAKPOINTS = [<span class="n">60</span>, <span class="n">70</span>, <span class="n">80</span>, <span class="n">90</span>]          <span class="c"># lower bounds of D, C, B, A</span>
+<span class="gp">&gt;&gt;&gt; </span>GRADES = <span class="s">"FDCBA"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> grade(score):
+<span class="gp">... </span>    <span class="k">return</span> GRADES[bisect.bisect_right(BREAKPOINTS, score)]
+...
+<span class="gp">&gt;&gt;&gt; </span>[grade(s) <span class="k">for</span> s <span class="k">in</span> [<span class="n">33</span>, <span class="n">60</span>, <span class="n">77</span>, <span class="n">89</span>, <span class="n">90</span>, <span class="n">100</span>]]
+['F', 'D', 'C', 'B', 'A', 'A']
+</pre></div>
+
+<p><code>bisect_right</code> returns how many breakpoints are less than or equal to the score, which is exactly the index into <code>GRADES</code>. The choice between <code>bisect_right</code> and <code>bisect_left</code> decides which side a boundary value belongs to: with <code>bisect_right</code>, 90 is an A.</p>
+
+<h3 id="heapq"><code>heapq</code> — priority queues<a class="headerlink" href="#heapq">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> heapq <span class="k">import</span> heapify, heappop, heappush
+<span class="gp">&gt;&gt;&gt; </span>data = [1, 3, 5, 7, 9, 2, 4, 6, 8, 0]
+<span class="gp">&gt;&gt;&gt; </span>heapify(data)                       <span class="c"># rearrange the list into heap order, in place</span>
+<span class="gp">&gt;&gt;&gt; </span>heappush(data, -5)
+<span class="gp">&gt;&gt;&gt; </span>[heappop(data) <span class="k">for</span> i <span class="k">in</span> range(3)]  <span class="c"># the three smallest</span>
+[-5, 0, 1]
+</pre></div>
+
+<p><code>heapq</code> is not a class: it is a set of functions that treat a plain <code>list</code> as a <strong>min-heap</strong> (smallest at index 0). This is Python's <code>PriorityQueue&lt;TElement, TPriority&gt;</code>. Store <code>(priority, item)</code> tuples so items are ordered by priority — tuples compare item by item (chapter 5). If two priorities can be equal and the items cannot be compared, add a counter: <code>(priority, next(counter), item)</code>. For "top N" queries, <code>heapq.nlargest(10, items, key=...)</code> and <code>nsmallest</code> are simplest.</p>
+
+<p><strong>Trap: equal priorities compare the items.</strong> Here is the problem the counter solves, and the fix:</p>
+
+<div class="highlight"><span class="lang">A tie falls through to the second tuple item</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">import</span> heapq, itertools
+<span class="gp">&gt;&gt;&gt; </span>tasks = []
+<span class="gp">&gt;&gt;&gt; </span>heapq.heappush(tasks, (<span class="n">1</span>, {<span class="s">"job"</span>: <span class="s">"email"</span>}))
+<span class="gp">&gt;&gt;&gt; </span>heapq.heappush(tasks, (<span class="n">1</span>, {<span class="s">"job"</span>: <span class="s">"backup"</span>}))     <span class="c"># same priority: compares the dicts</span>
+Traceback (most recent call last):
+  ...
+TypeError: '&lt;' not supported between instances of 'dict' and 'dict'
+<span class="gp">&gt;&gt;&gt; </span>tasks, counter = [], itertools.count()
+<span class="gp">&gt;&gt;&gt; </span>heapq.heappush(tasks, (<span class="n">1</span>, next(counter), {<span class="s">"job"</span>: <span class="s">"email"</span>}))
+<span class="gp">&gt;&gt;&gt; </span>heapq.heappush(tasks, (<span class="n">1</span>, next(counter), {<span class="s">"job"</span>: <span class="s">"backup"</span>}))
+<span class="gp">&gt;&gt;&gt; </span>heapq.heappop(tasks)[-<span class="n">1</span>]                          <span class="c"># FIFO among equal priorities</span>
+{'job': 'email'}
+</pre></div>
+
+<p>The counter is always unique, so the comparison never reaches the item, and equal priorities come out in insertion order. Tests with distinct priorities never hit this case, so it typically fails in production. For a max-heap, push negated priorities: <code>(-priority, next(counter), item)</code>.</p>
+
+<h2 id="decimal">11.8. Decimal Floating-Point Arithmetic<a class="headerlink" href="#decimal">¶</a></h2>
+
+<p><code>float</code> is binary, so values like 0.1 or 1.05 cannot be stored exactly. <code>Decimal</code> stores decimal digits, which matters for money, for rounding rules set by law or contract, and whenever results must match a calculation done by hand:</p>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> decimal <span class="k">import</span> Decimal
+<span class="gp">&gt;&gt;&gt; </span>round(Decimal(<span class="s">'0.70'</span>) * Decimal(<span class="s">'1.05'</span>), 2)    <span class="c"># 5% tax on 70 cents</span>
+Decimal('0.74')
+<span class="gp">&gt;&gt;&gt; </span>round(.70 * 1.05, 2)                          <span class="c"># float: 0.7349999... rounds down</span>
+0.73
+<span class="gp">&gt;&gt;&gt; </span>Decimal(<span class="s">'0.70'</span>) * Decimal(<span class="s">'1.05'</span>)              <span class="c"># keeps significant digits: 2 + 2 places</span>
+Decimal('0.7350')
+<span class="gp">&gt;&gt;&gt; </span>Decimal(<span class="s">'1.00'</span>) % Decimal(<span class="s">'.10'</span>)
+Decimal('0.00')
+<span class="gp">&gt;&gt;&gt; </span>1.00 % 0.10
+0.09999999999999995
+<span class="gp">&gt;&gt;&gt; </span>0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 == 1.0
+False
+</pre></div>
+
+<p>(The tutorial writes <code>from decimal import *</code>; import the names you need instead.)</p>
+
+<div class="admonition compare">
+  <p class="admonition-title">Compare</p>
+  <p><strong>C# <code>decimal</code>:</strong> a built-in 128-bit type with a fixed 28–29 significant digits, the <code>m</code> literal suffix, and fast hardware-like arithmetic.</p>
+  <p><strong>Python <code>Decimal</code>:</strong> a library class with <strong>configurable precision</strong> (default 28 digits) and configurable rounding, set by a <strong>context</strong>. It is slower than <code>float</code>, has no literal syntax, and keeps trailing zeros (<code>Decimal('0.7350')</code>) as significant information, although <code>Decimal('1.10') == Decimal('1.1')</code> is still <code>True</code>.</p>
+</div>
+
+<h3 id="decimal-rules">Rules for working with <code>Decimal</code><a class="headerlink" href="#decimal-rules">¶</a></h3>
+
+<ul>
+  <li><strong>Create from strings or ints, not floats.</strong> <code>Decimal(0.1)</code> is <code>Decimal('0.1000000000000000055511151231257827021181583404541015625')</code> — the float's exact binary value.</li>
+  <li><strong>Don't mix with float.</strong> <code>Decimal('1.1') + 1.1</code> raises <code>TypeError</code> (mixing with <code>int</code> is fine). That is a feature: it stops float errors from leaking in.</li>
+  <li><strong>Round money with <code>quantize</code></strong> and an explicit rounding mode. The default is <code>ROUND_HALF_EVEN</code> (banker's rounding, like C# <code>Math.Round</code>); many business rules want <code>ROUND_HALF_UP</code>:</li>
+</ul>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> decimal <span class="k">import</span> Decimal, ROUND_HALF_UP
+<span class="gp">&gt;&gt;&gt; </span>cent = Decimal(<span class="s">'0.01'</span>)
+<span class="gp">&gt;&gt;&gt; </span>Decimal(<span class="s">'2.665'</span>).quantize(cent)                        <span class="c"># half-even: to the even digit</span>
+Decimal('2.66')
+<span class="gp">&gt;&gt;&gt; </span>Decimal(<span class="s">'2.665'</span>).quantize(cent, rounding=ROUND_HALF_UP)  <span class="c"># "school" rounding</span>
+Decimal('2.67')
+</pre></div>
+
+<p><strong>Trap: comparing Decimal with float.</strong> Mixing them in arithmetic raises an error, but comparison is allowed, and it compares the <em>exact</em> values:</p>
+
+<div class="highlight"><span class="lang">== between Decimal and float</span><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> decimal <span class="k">import</span> Decimal
+<span class="gp">&gt;&gt;&gt; </span>Decimal(<span class="s">"0.5"</span>) == <span class="n">0.5</span>         <span class="c"># 0.5 is exact in binary</span>
+True
+<span class="gp">&gt;&gt;&gt; </span>Decimal(<span class="s">"0.1"</span>) == <span class="n">0.1</span>         <span class="c"># the float is 0.1000000000000000055...</span>
+False
+<span class="gp">&gt;&gt;&gt; </span>Decimal(<span class="s">"0.1"</span>) == Decimal(str(<span class="n">0.1</span>))
+True
+</pre></div>
+
+<p>So a test like <code>assert total == 0.3</code> fails for <code>total = Decimal("0.3")</code>, while the same check with <code>0.5</code> passes, which is confusing. Compare a <code>Decimal</code> with another <code>Decimal</code> built from a string. When a float arrives from outside, convert it with <code>Decimal(str(x))</code>, which uses the short repr (<code>'0.1'</code>), not the exact binary value.</p>
+
+<h3 id="context">Precision and the context<a class="headerlink" href="#context">¶</a></h3>
+
+<div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="k">from</span> decimal <span class="k">import</span> getcontext, localcontext
+<span class="gp">&gt;&gt;&gt; </span>getcontext().prec, getcontext().rounding
+(28, 'ROUND_HALF_EVEN')
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> localcontext() <span class="k">as</span> ctx:          <span class="c"># change precision only inside this block</span>
+<span class="gp">... </span>    ctx.prec = 36
+<span class="gp">... </span>    print(Decimal(1) / Decimal(7))
+<span class="gp">...</span>
+0.142857142857142857142857142857142857
+<span class="gp">&gt;&gt;&gt; </span>Decimal(1) / Decimal(7)                <span class="c"># back to 28 digits</span>
+Decimal('0.1428571428571428571428571429')
+</pre></div>
+
+<p>The tutorial sets <code>getcontext().prec = 36</code> globally. The context belongs to the current thread (and async task), so prefer <code>localcontext()</code> to change it temporarily — a context manager again (chapter 8).</p>
+
+<p>Integration notes: <code>json</code> cannot write <code>Decimal</code> (chapter 7), but <code>json.loads(text, parse_float=Decimal)</code> reads numbers as <code>Decimal</code>; database drivers usually return SQL <code>NUMERIC</code> columns as <code>Decimal</code>; and pydantic validates <code>Decimal</code> fields. An alternative for money is to store integer cents.</p>
+
+<div class="admonition tip">
+  <p class="admonition-title">What to take from this chapter</p>
+  <ul>
+    <li><code>pprint.pp</code> to inspect nested data; <code>reprlib</code> to keep logs short; <code>textwrap.dedent</code> for indented strings.</li>
+    <li><code>locale</code> is process-global; for multi-language formatting use Babel.</li>
+    <li><code>struct</code> with an explicit byte order (<code>&lt;</code>/<code>&gt;</code>) for binary formats.</li>
+    <li>Threads help with I/O, not with CPU-bound Python (the GIL). Use <code>ProcessPoolExecutor</code> for CPU work; free-threaded builds are coming.</li>
+    <li>The GIL does not protect your data: lock shared state, or better, use a <code>queue.Queue</code>.</li>
+    <li><code>concurrent.futures</code> is the everyday API: <code>map</code>, <code>submit</code>, <code>as_completed</code>.</li>
+    <li><code>log = logging.getLogger(__name__)</code> in every module; configure once in <code>main()</code>; libraries never configure.</li>
+    <li>CPython frees objects by reference counting; don't rely on timing. Weak references for caches; not all types support them.</li>
+    <li><code>heapq</code> = priority queue on a list; <code>bisect</code> = binary search; <code>array</code>/NumPy for compact numbers.</li>
+    <li><code>Decimal</code> from strings, never mixed with float, rounded with <code>quantize</code> and an explicit mode.</li>
+  </ul>
+</div>
+
+<div class="admonition seealso">
+  <p class="admonition-title">See also</p>
+  <ul>
+    <li><a href="https://docs.python.org/3/howto/logging.html">Logging HOWTO</a> and <a href="https://docs.python.org/3/howto/logging-cookbook.html">Logging Cookbook</a></li>
+    <li><a href="https://docs.python.org/3/library/concurrent.futures.html"><code>concurrent.futures</code></a> and <a href="https://docs.python.org/3/library/threading.html"><code>threading</code></a></li>
+    <li><a href="https://docs.python.org/3/howto/free-threading-python.html">Python support for free threading</a></li>
+    <li><a href="https://docs.python.org/3/library/decimal.html"><code>decimal</code></a> — read the "Quick-start tutorial" section</li>
+    <li><a href="https://docs.python.org/3/library/struct.html"><code>struct</code></a> format characters</li>
+  </ul>
+</div>
+
+<p><strong>Next:</strong> <a href="12_virtual_environments_and_packages.html">12. Virtual Environments and Packages</a> — <code>venv</code> and <code>pip</code>.</p>
+
+</main>
+
+<div class="footer">
+  Study notes based on <a href="https://docs.python.org/3/tutorial/stdlib2.html">The Python Tutorial — Brief Tour of the Standard Library, Part II</a> (© Python Software Foundation), rewritten for a C#/TypeScript developer.
+</div>
+
+</body>
+</html>
